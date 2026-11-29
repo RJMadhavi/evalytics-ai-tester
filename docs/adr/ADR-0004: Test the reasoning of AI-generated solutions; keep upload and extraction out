@@ -1,0 +1,46 @@
+# ADR-0004: Test the reasoning of AI-generated solutions; keep upload and extraction out
+
+- **Status:** Accepted. Partly supersedes ADR-0001 (module M06 only). Amends the totals in ADR-0003.
+- **Date:** 2026-11-28
+- **Deciders:** Madhavi Joshi (project owner)
+- **Affects:** module M06; goal G6; epic E11; sprint S5; agent stage A4; plan sections 5.3, 5.8, 9, 9.4, 10
+
+## Context
+
+ADR-0001 deferred all AI-feature testing, mainly because of the small trial quota and the cost of building a golden PDF corpus.
+The project still needs to say something about the AI itself. What matters most for a coaching academy is whether the AI
+reasons correctly when it presents a solution to a problem in Math, Physics, Chemistry or Biology.
+
+That needs only questions typed in by hand, so it does not need the upload feature, which stays out.
+
+## Decision
+
+1. **M06 (AI explanations) is back in scope** for reasoning quality only. Proposed priority P1.
+2. **M05 (PDF/DOCX upload and extraction) stays out.** So do M07 (equation converter), M13 (Genie) and M14 (translation).
+3. Questions are entered manually. Target set: 40 questions, 10 per subject, with an answer key and a reference solution for each,
+   each key checked against a second source. Method, metrics and rubric are in plan section 5.8.
+4. The AI quota needs to be raised by the owner to about 60 generations (40 questions plus about 16 repeats).
+   Calls are sequential and throttled under `docs/governance/CAPACITY-RULES.md`. The AI is never load tested.
+5. Agents never trigger AI generation on their own. It happens only in the planned evaluation run.
+6. Epic E11 drops from 52 h to 28 h. Sprint S5 is reinstated for about 2 working days.
+
+## Consequences
+
+- **Still untested, and reported as untested:** extraction accuracy, the "under 10 seconds" claim, equation conversion,
+  Genie accuracy and data-leak risk, and translation.
+- The reasoning results describe this app on a hand-made set of about 10 questions per subject. They come with confidence
+  intervals and make no claim about AI in general. Differences between subjects are indicative only.
+- If the owner cannot raise the quota, the trial's 5 generations give an anecdotal result, and the report says so.
+- Fast-track effort rises by about 17 h, to about **173 h, roughly 22 working days** (plan section 9.4 holds the current figures).
+  The full plan is about 511 h.
+- The question set is written during S1 and S3 so it is ready for S5. The owner's answer on quota is needed before S5.
+
+## Alternatives considered
+
+- **Keep all AI testing deferred (ADR-0001 as it stood).** Rejected: it leaves the product's central AI claim untested.
+- **Judge solutions with an LLM only.** Rejected: unreliable on its own. Deterministic checks and human review are used as well.
+- **Use real exam content.** Rejected: only synthetic data is used.
+
+## Revisit when
+
+S5 has run and the results are in, or the owner changes the AI quota.

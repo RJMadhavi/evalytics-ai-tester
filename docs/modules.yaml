@@ -16,9 +16,9 @@
 # and say why, so it shows up in the "untested areas" part of the final report.
 
 version: 1
-updated: 2026-11-27
+updated: 2026-11-28
 # Epic numbers follow TEST-PLAN.md v0.3.0 section 9: E07 UI automation, E09 API, E10 security,
-# E13 load testing, E14 stress testing.
+# E11 AI reasoning evaluation, E13 load testing (E14 stress testing is deferred, ADR-0002).
 
 modules:
   - id: M01
@@ -53,11 +53,10 @@ modules:
     skipped_on: 2026-11-27
 
   - id: M06
-    name: AI explanations
-    scope: skipped
-    priority: P2          # proposed
-    reason: AI feature, descoped by choice (uses AI quota).
-    skipped_on: 2026-11-27
+    name: AI explanations (reasoning quality of generated solutions)
+    scope: in
+    priority: P1          # proposed (ADR-0004)
+    epics: [E11]
 
   - id: M07
     name: Equation converter
@@ -82,7 +81,7 @@ modules:
     name: Exam taking (student)
     scope: in
     priority: P0
-    epics: [E07, E13, E14]
+    epics: [E07, E13]
 
   - id: M11
     name: Results and analytics

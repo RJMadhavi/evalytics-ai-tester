@@ -1,21 +1,19 @@
 # Evalytics QA: Agile Test Project
 
-[![CI](https://github.com/<your-username>/evalytics-ai-tester/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-username>/evalytics-ai-tester/actions)
-![Status](https://img.shields.io/badge/status-Sprint%200-blue)
-![SUT](https://img.shields.io/badge/SUT-Evalytics%20v1.1.0-lightgrey)
+[![CI](https://github.com/RJMadhavi/evalytics-ai-tester/actions/workflows/ci.yml/badge.svg)](https://github.com/RJMadhavi/evalytics-ai-tester/actions) ![Status](https://img.shields.io/badge/status-Sprint%200-blue) ![SUT](https://img.shields.io/badge/SUT-Evalytics%20v1.1.0-lightgrey)
 
-This project tests [Evalytics](https://evalytics.in), an AI-powered online exam portal for coaching academies. It combines manual and automated testing across functional, API, security, performance, accessibility and AI-quality areas, and finishes by setting up AI agents that test the application.
+This project tests [Evalytics](https://evalytics.in), an AI-powered online exam portal for coaching academies. It combines manual and automated testing across functional, API, security, performance, accessibility and AI-reasoning areas, and finishes by setting up AI agents that test the application.
 
-> **Authorization:** Testing is performed with the written permission of the Evalytics owner. See [`docs/governance/AUTHORIZATION.md`](docs/governance/AUTHORIZATION.md) for scope and permitted test types. Testing is limited to my own QA academy tenant using synthetic data only. No real student data is accessed, stored or published.
+> **Authorization:** Testing is performed with the permission of the Evalytics owner, and load testing only within limits he confirms in writing. See [`docs/governance/AUTHORIZATION.md`](docs/governance/AUTHORIZATION.md) for scope and permitted test types. Testing is limited to my own QA academies using synthetic data only. No real student data is accessed, stored or published.
 
 ## Goals
 
 1. **Functional testing:** verify every module of the app against its documented behaviour.
 2. **Unit testing (if possible):** the app's source code is not available, so unit tests apply only if the owner shares code or components. Otherwise, this covers unit tests for this repo's own test utilities, scorers and agent code.
-3. **Load testing:** measure behaviour under expected concurrent use, such as a class taking an exam at once. Run on staging, or within limits the owner approves in writing.
-4. **Stress testing:** find where the app degrades as load grows beyond normal. Same restrictions as load testing, and never against production without approval.
+3. **Load testing:** measure behaviour under expected concurrent use, such as a class taking an exam at once. There is no staging environment, so this runs on dedicated QA academies in gradual steps (target up to 500 students), within the capacity rules and only as far as the owner confirms in writing.
+4. **Stress testing (deferred):** find where the app degrades as load grows beyond normal. Not run while there is no staging environment, and never against production (see ADR-0002).
 5. **Security testing:** authorized and non-destructive checks of authentication, authorization, session handling, lockout and tenant isolation.
-6. **Testing the underlying AI functionality:** question extraction, explanations, equation conversion, translation and the Genie assistant, evaluated with golden datasets and rubrics.
+6. **Testing the underlying AI functionality (narrowed):** the reasoning of the AI's step-by-step solutions to Math, Physics, Chemistry and Biology problems is tested (see ADR-0004). Upload and extraction, equation conversion, translation and the Genie assistant are out of scope for now (see ADR-0001).
 7. **Accessibility testing:** WCAG 2.2 AA checks, automated and manual, including keyboard and screen-reader use.
 8. **API testing:** contract, negative and authorization tests on the endpoints the app uses.
 9. **AI agents for testing:** set up agents that test the existing features and also pick up new ones as the app changes, and benchmark them against the scripted tests.
@@ -24,23 +22,23 @@ This project tests [Evalytics](https://evalytics.in), an AI-powered online exam 
 
 The repo is a Git-based "Jira": every work item is a Markdown file with YAML front matter, changed through pull requests. Sprints are tracked on the **EvalyticsQA** GitHub Project board.
 
-| Jira concept | Where it lives | ID |
-|--------------|----------------|----|
-| Epic | `backlog/epics/` | `EVA-E##` |
-| Story | `backlog/stories/` | `EVA-S####` |
-| Task | `backlog/tasks/` | `EVA-T####` |
-| Bug (defect in the SUT) | `backlog/bugs/` | `EVA-B####` |
-| Spike | `backlog/spikes/` | `EVA-SP####` |
-| Test case | `test-cases/` | `EVA-TC####` |
-| Test run | `reports/runs/` | `EVA-TR####` |
-| Sprint | `sprints/sprint-NN/` | `S##` |
+| Jira concept            | Where it lives       | ID           |
+| ----------------------- | -------------------- | ------------ |
+| Epic                    | `backlog/epics/`     | `EVA-E##`    |
+| Story                   | `backlog/stories/`   | `EVA-S####`  |
+| Task                    | `backlog/tasks/`     | `EVA-T####`  |
+| Bug (defect in the SUT) | `backlog/bugs/`      | `EVA-B####`  |
+| Spike                   | `backlog/spikes/`    | `EVA-SP####` |
+| Test case               | `test-cases/`        | `EVA-TC####` |
+| Test run                | `reports/runs/`      | `EVA-TR####` |
+| Sprint                  | `sprints/sprint-NN/` | `S##`        |
 
-Work is organised in 2-week Scrum-style sprints, each with a plan, review, retro and burndown under `sprints/`. Commits follow Conventional Commits and reference item IDs, for example `test(exam): add auto-submit deadline spec [EVA-S0012]`.
+Work is organised in Scrum-style sprints, each with a plan, review, retro and burndown under `sprints/`. The project runs as a fast-track: ten sprints of 1 to 3 working days each, about 22 working days in total (test plan, section 9.4). Commits follow Conventional Commits and reference item IDs, for example `test(exam): add auto-submit deadline spec [EVA-S0012]`.
 
 ## Repository layout
 
-```
-docs/          Test plan, estimates, governance, risk register, ADRs
+```text
+docs/          Test plan, module list (modules.yaml), estimates, governance (authorization, capacity rules), risk register, ADRs
 backlog/       Epics, stories, tasks, bugs, spikes
 sprints/       Per-sprint plan, review, retro, burndown
 test-cases/    Manual and automated case specifications
@@ -48,9 +46,10 @@ charters/      Exploratory and agent charters
 automation/
   ui/          Playwright UI tests
   api/         API and contract tests
-  performance/ Load and stress scripts
-  ai-eval/     Golden datasets and scorers for AI features
+  performance/ Load scripts (stress scripts only if a staging environment appears)
+  ai-eval/     Question sets, reference solutions and scorers for the AI reasoning evaluation
   agents/      Agent harness, prompts, guardrails
+scripts/       Helper scripts (for example coverage_check.py)
 reports/       Run summaries and dashboards
 .github/       Issue/PR templates and CI workflows
 ```
@@ -58,54 +57,70 @@ reports/       Run summaries and dashboards
 ## Test approach at a glance
 
 - **Risk-based:** tenant isolation, exam timing and scoring, and authentication are the highest priority.
-- **AI features:** non-deterministic output is evaluated with golden datasets, rubric scoring and metamorphic tests rather than exact-match assertions.
-- **Performance:** load and stress tests are small, scripted and throttled, and run only where the owner has approved it.
+- **AI features:** non-deterministic output is evaluated with a hand-made question set that has reference solutions, deterministic answer checks and rubric scoring with human review, rather than exact-match assertions. Only the reasoning of generated solutions is tested for now (ADR-0001, ADR-0004).
+- **Performance:** load tests are scripted, throttled and gradual (target up to 500 students, only as far as the owner approves in writing), with abort rules. Stress testing is deferred while there is no staging environment.
 - **AI agents:** built in stages after the scripted baseline exists, so there is ground truth to measure them against.
 
-Full detail: [`docs/test-plan/TEST-PLAN.md`](docs/test-plan/TEST-PLAN.md)
+Full detail: [`docs/testplan/TEST-PLAN.md`](docs/testplan/TEST-PLAN.md)
+
+## Out of scope for now
+
+These modules are not being tested. They will be listed as untested in the final report, not as passed.
+
+| Module                                             | Reason                                                                  |
+| -------------------------------------------------- | ----------------------------------------------------------------------- |
+| M05 Question bank (PDF/DOCX upload, AI extraction) | AI feature, deferred (ADR-0001). Questions are entered by hand instead. |
+| M07 Equation converter                             | AI feature, deferred (ADR-0001)                                         |
+| M13 Genie AI assistant                             | AI feature, deferred (ADR-0001)                                         |
+| M14 Multilingual (AI-translated exams)             | AI feature, deferred (ADR-0001)                                         |
+
+M06 AI explanations is in scope for reasoning quality only (ADR-0004). Run `python scripts/coverage_check.py` for the live list.
 
 ## Agent testing roadmap
 
-| Stage | Description | Status |
-|-------|-------------|--------|
-| A1 | Agent-assisted test authoring | Not started |
-| A2 | Agent-executed scripted charters | Not started |
-| A3 | Persona-based exploratory agents | Not started |
-| A4 | Oracle agents for AI features (Genie, extraction) | Not started |
-| A5 | Orchestrated multi-agent nightly run in CI, including checks on newly released features | Not started |
+| Stage | Description                                                                                                                                                                             | Status      |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| A1    | Agent-assisted test authoring                                                                                                                                                           | Not started |
+| A2    | Agent-executed scripted charters                                                                                                                                                        | Not started |
+| A3    | Persona-based exploratory agents                                                                                                                                                        | Not started |
+| A4    | Oracle agents that check scoring, results and analytics against hand-calculated answer keys, and AI-generated solutions against reference solutions (other AI-feature oracles deferred) | Not started |
+| A5    | Orchestrated multi-agent nightly run in CI, including checks on newly released features                                                                                                 | Not started |
 
-Agent guardrails: domain allow-list, action allow-list (no account deletion or payment), rate and spend caps, kill switch, observe-and-report only.
+Agent guardrails: domain allow-list, action allow-list (no account deletion or payment, no upload, Genie or translation, and no AI explanation generation outside the planned evaluation run), rate and spend caps, kill switch, observe-and-report only.
 
 ## Project status
 
-| Sprint | Theme | Status |
-|--------|-------|--------|
-| S0 | Foundations and recon | In progress |
-| S1 | Test design and manual baseline | Planned |
-| S2 | Automation framework and P0 smoke | Planned |
-| S3 | P0/P1 functional automation | Planned |
-| S4 | Security and API | Planned |
-| S5 | AI-feature evaluation | Planned |
-| S6 | i18n, cross-browser, accessibility | Planned |
-| S7 | Load and stress testing | Planned |
-| S8 | Agents A1 to A3 | Planned |
-| S9 | Agents A4 to A5 and hardening | Planned |
+| Sprint | Theme                                        | Status      |
+| ------ | -------------------------------------------- | ----------- |
+| S0     | Foundations and recon                        | In progress |
+| S1     | Test design and manual functional baseline   | Planned     |
+| S2     | Automation framework and P0 smoke            | Planned     |
+| S3     | P0/P1 functional automation                  | Planned     |
+| S4     | Security and API                             | Planned     |
+| S5     | AI reasoning evaluation (M06 only, ADR-0004) | Planned     |
+| S6     | Cross-browser and accessibility              | Planned     |
+| S7     | Load testing (stress deferred, ADR-0002)     | Planned     |
+| S8     | Agents A1 to A3                              | Planned     |
+| S9     | Agents A4 to A5 and hardening                | Planned     |
 
 Estimates are re-baselined after Sprint 0. See the test plan, section 9.
 
 ## Responsible testing
 
-- Only my own QA tenant is tested, with synthetic data and dedicated test mailboxes.
-- Automation is throttled to avoid affecting real users.
-- Load, stress and security testing run on staging if available, or within limits agreed in writing with the owner.
+- Only my own QA academies (including dedicated load-test academies) are tested, with synthetic data and dedicated test mailboxes.
+- Automation is throttled to avoid affecting server capacity or real users, and follows the rules in [`docs/governance/CAPACITY-RULES.md`](docs/governance/CAPACITY-RULES.md).
+- There is no staging environment. Load and security testing run on my own QA academies within limits agreed with the owner, load limits are confirmed in writing before any load test, and stress testing is not run.
+- AI features are used only where planned: AI explanations are generated in planned evaluation runs within the quota the owner agrees. Upload, Genie, equation conversion and translation are not used.
 - Security findings are kept private and disclosed to the owner before anything is published. Public write-ups redact tenant-specific details.
 
 ## Documentation
 
 - [Master Test Plan](docs/testplan/TEST-PLAN.md)
 - [Authorization and scope](docs/governance/AUTHORIZATION.md)
+- [Capacity rules for automation](docs/governance/CAPACITY-RULES.md)
+- [Module list and scope](docs/modules.yaml)
 - [Risk register](docs/risk-register.md)
-- [Architecture decision records](docs/adr/)
+- [Architecture decision records](docs/adr)
 
 ## About
 

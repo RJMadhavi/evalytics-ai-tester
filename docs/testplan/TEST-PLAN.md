@@ -5,7 +5,7 @@ version: 0.3.0-draft
 status: Draft
 owner: MadhaviJ
 created: 2026-11-14
-updated: 2026-11-27
+updated: 2026-11-28
 supersedes: 0.2.0-draft
 sut: https://evalytics.in (v1.1.0 observed)
 methodology: Agile (Scrum-style, 2-week sprints)
@@ -15,7 +15,7 @@ methodology: Agile (Scrum-style, 2-week sprints)
 
 ## 1. Purpose and Goals
 
-**Purpose:** Verify the quality of Evalytics, an AI-powered online exam portal for coaching academies, across functional, non-functional and security dimensions (AI-functionality testing is deferred, ADR-0001), and set up AI agents that keep testing the application as it changes.
+**Purpose:** Verify the quality of Evalytics, an AI-powered online exam portal for coaching academies, across functional, non-functional and security dimensions (AI testing is limited to the reasoning of generated solutions, ADR-0001 and ADR-0004), and set up AI agents that keep testing the application as it changes.
 
 **Goals**
 
@@ -26,12 +26,12 @@ methodology: Agile (Scrum-style, 2-week sprints)
 | G3 | **Load testing** | Documented response, error and correctness figures at expected concurrent exam load, run only where the owner has approved |
 | G4 | **Stress testing** (deferred, ADR-0002) | Documented breaking point, failure behaviour and recovery. Runs only on a staging environment, so it is deferred while none exists |
 | G5 | **Security testing** | Authorized, non-destructive checks of authentication, authorization, session, lockout and tenant isolation completed; findings reported privately |
-| G6 | **Testing the underlying AI functionality** (deferred, ADR-0001) | Out of scope for now. M05, M06, M07, M13 and M14 are listed as untested in the final report; the strategy in 5.3 is kept for later |
+| G6 | **Testing the underlying AI functionality** (narrowed, ADR-0004) | Reasoning quality of the AI's step-by-step solutions (M06) in Math, Physics, Chemistry and Biology, reported per subject with sample sizes and confidence intervals. Upload and extraction, equation conversion, Genie and translation (M05, M07, M13, M14) are deferred and listed as untested |
 | G7 | **Accessibility testing** | WCAG 2.2 AA findings for key student and teacher flows, automated and manual |
 | G8 | **API testing** | Contract, negative and authorization tests on the discovered endpoints |
 | G9 | **AI agents that test existing and new features** | Agents run charters and exploration, file reproducible reports, detect new or changed features, and are benchmarked against the scripted suite |
 
-**Non-goals:** AI-feature testing for now (ADR-0001), stress testing against production while no staging environment exists (ADR-0002), denial-of-service testing aimed at harming the service, load or stress testing production without written owner approval, testing third-party services (email, payment gateway) beyond integration touchpoints, destructive tests against other tenants.
+**Non-goals:** AI upload and extraction, equation conversion, Genie and translation testing for now (ADR-0001, ADR-0004), stress testing against production while no staging environment exists (ADR-0002), denial-of-service testing aimed at harming the service, load or stress testing production without written owner approval, testing third-party services (email, payment gateway) beyond integration touchpoints, destructive tests against other tenants.
 
 ## 2. Authorization and Ethical Guardrails
 
@@ -40,12 +40,12 @@ You've stated you're authorized. Record that in the repo anyway, because it prot
 - [ ] Store a written authorization note (email or message from the owner) in `docs/governance/AUTHORIZATION.md`, with scope, dates, and permitted test types, especially **security, load and stress**.
 - [ ] Test only in **your own** academy/tenant. The landing page shows testimonials from real students at "Pinnacle" academies, so real users and real data exist in production. Never touch other tenants beyond *deliberate, owner-approved* isolation probes using accounts you control on both sides.
 - [ ] Use dedicated test mailboxes only. The platform sends real emails and calendar invites.
-- [ ] AI features are out of scope for now (ADR-0001): do not use upload, AI generation, Genie or translation. Throttle automation so tests and agents don't degrade the service for real users.
+- [ ] Do not use upload, Genie, equation conversion or translation (ADR-0001). AI explanations (M06) are generated only in the planned evaluation runs, one call at a time, within the quota the owner agreed (ADR-0004). Throttle automation so tests and agents don't degrade the service for real users.
 - [ ] **Load and stress tests need their own written approval:** maximum virtual users, request rates, start and end time, and a named contact who can stop the test. Run on staging. If only production exists, run in a window agreed with the owner when no real exams are scheduled.
 - [ ] Load-test students live only in dedicated academies (`eva-load-<n>`), use synthetic names (`loadtest-sNNN`), and are listed in a CSV so the owner can delete them afterwards. Accounts are created slowly, in small batches.
 - [ ] Bulk-created students use a mail domain I control with a catch-all inbox, or the owner switches off emails for the load-test academies.
 - [ ] **Capacity rule from the owner:** automation must not impact server capacity. All automation follows `docs/governance/CAPACITY-RULES.md` (one browser at a time, throttled requests, gradual load steps, abort rules). The owner's approval is currently verbal; get it confirmed in writing before any load test.
-- [ ] Agent guardrails: allow-list of domains, rate limits, a kill switch, and no autonomous exploitation. Agents observe and report. Agents never use upload, AI generation, Genie or translation (ADR-0001).
+- [ ] Agent guardrails: allow-list of domains, rate limits, a kill switch, and no autonomous exploitation. Agents observe and report. Agents never use upload, Genie or translation (ADR-0001), and trigger AI explanation generation only inside the planned evaluation run (ADR-0004).
 - [ ] Ask whether a staging environment exists. If yes, run all load, stress and security work there.
 
 ## 3. System Under Test: Initial Reconnaissance
@@ -62,7 +62,7 @@ Based on the public pages (home, pricing, login). Authenticated areas are **not 
 
 ### 3.2 Feature inventory (test-object candidates)
 
-`docs/modules.yaml` is the source of truth for module scope and priority; this table is a summary. M05, M06, M07, M13 and M14 are out of scope by choice (ADR-0001).
+`docs/modules.yaml` is the source of truth for module scope and priority; this table is a summary. M05, M07, M13 and M14 are out of scope by choice (ADR-0001). M06 is in scope for reasoning quality only (ADR-0004).
 
 | ID | Module | Key behaviours claimed |
 |----|--------|------------------------|
@@ -71,7 +71,7 @@ Based on the public pages (home, pricing, login). Authenticated areas are **not 
 | M03 | Roles and approvals | Owner approves teachers/students, separate teacher login, role isolation |
 | M04 | Enrollment and batches | Request, approve/reject, unenroll with mandatory reason (shown to student), invite code |
 | M05 | Question bank (out of scope, ADR-0001) | PDF/DOCX upload, AI MCQ extraction (tables, diagrams, formulas), difficulty tags (E/M/H), edit |
-| M06 | AI explanations (out of scope, ADR-0001) | Auto step-by-step solution per question |
+| M06 | AI explanations (reasoning quality, ADR-0004) | Auto step-by-step solution per question |
 | M07 | Equation converter (out of scope, ADR-0001) | Unicode / image / OMML → LaTeX with preview |
 | M08 | Test paper builder | Manual pick, random by chapter/difficulty mix, duration, marking scheme, reuse |
 | M09 | Exam scheduling | Date/time windows, email + calendar invite, 10-min warning, auto-submit |
@@ -97,10 +97,10 @@ Based on the public pages (home, pricing, login). Authenticated areas are **not 
 ## 4. Scope
 
 ### 4.1 In scope
-Functional (all modules above except the deferred AI modules in 4.2), UI/UX, unit tests for this repo's code (and for the app if source is shared), API/network layer, authentication/authorization, tenant isolation, responsive/mobile, cross-browser, accessibility, load and stress testing (with approval), email notification content, data integrity of scoring and analytics, and the AI-agent testing layer.
+Functional (all modules above except the deferred AI modules in 4.2), UI/UX, unit tests for this repo's code (and for the app if source is shared), API/network layer, authentication/authorization, tenant isolation, AI explanation reasoning quality (M06), responsive/mobile, cross-browser, accessibility, load and stress testing (with approval), email notification content, data integrity of scoring and analytics, and the AI-agent testing layer.
 
 ### 4.2 Out of scope (initially)
-AI features M05, M06, M07, M13 and M14, and anything that depends on AI quota or AI translation (deferred by choice, ADR-0001), and stress testing while no staging environment exists (ADR-0002). Payment gateway internals, email-provider deliverability, infrastructure-level attacks, and WhatsApp alerts (marked "Coming soon"). Re-assess after Sprint 0.
+AI features M05, M07, M13 and M14, and anything that depends on AI translation (deferred by choice, ADR-0001), and stress testing while no staging environment exists (ADR-0002). Payment gateway internals, email-provider deliverability, infrastructure-level attacks, and WhatsApp alerts (marked "Coming soon"). Re-assess after Sprint 0.
 
 ## 5. Test Approach
 
@@ -114,6 +114,7 @@ AI features M05, M06, M07, M13 and M14, and anything that depends on AI quota or
 | Behaviour under concurrent exam load | High | Medium | **P1** | A whole class submits at the same deadline |
 | Genie data access and grounding | High | High | **P1** | LLM hallucination/leak (deferred, ADR-0001) |
 | AI extraction accuracy | High | High | **P1** | Garbage in leads to wrong answer keys (deferred, ADR-0001) |
+| AI explanation correctness (M06) | High | High | **P1** | A wrong or key-contradicting solution misleads students (priority is a proposal) |
 | Role/approval workflows | High | Medium | **P1** | Privilege boundaries |
 | Accessibility of exam flow | Medium | Medium | **P2** | Timer, keyboard use, math content |
 | Scheduling, invites, notifications | Medium | Medium | **P2** | Time zones, windows |
@@ -130,14 +131,14 @@ AI features M05, M06, M07, M13 and M14, and anything that depends on AI quota or
 | G3 | Load | Scripted concurrent exam-taking flow at expected class sizes | k6 |
 | G4 | Stress (deferred, ADR-0002) | Step and spike ramps to find the breaking point; recovery checks. Needs a staging environment | k6 |
 | G5 | Security (authorized, non-destructive) | OWASP ASVS L1 and Top 10 checklist, IDOR/tenant probes | Burp CE / ZAP in passive mode, manual |
-| G6 | AI quality (deferred, ADR-0001) | Golden datasets, rubric/LLM-as-judge, metamorphic tests | Python eval harness |
+| G6 | AI quality (reasoning of solutions, M06, see 5.8) | Hand-made question set with reference solutions, deterministic answer checks, rubric scoring with human review | Python eval harness |
 | G7 | Accessibility | WCAG 2.2 AA automated + manual keyboard/screen-reader | axe-core, NVDA/VoiceOver |
 | G8 | API | Contract and negative tests after endpoint discovery | Playwright APIRequest or pytest + httpx, schemathesis if OpenAPI exists |
 | G9 | AI-agent testing | Charter-driven and exploratory autonomous agents | See section 6 |
 
 ### 5.3 AI feature test strategy (M05, M06, M07, M13, M14)
 
-> **Deferred (ADR-0001).** This section is kept as the strategy for when AI testing is re-enabled. Do not run these tests against the trial quota.
+> **Mostly deferred (ADR-0001, ADR-0004).** Only the explanations bullet applies now, and it is detailed in section 5.8. The golden PDF corpus, extraction metrics, Genie and translation stay deferred and are kept here for later.
 
 LLM features are non-deterministic, so exact-match assertions don't work.
 - **Golden corpus:** 15-20 PDFs (clean, scanned, two-column, table-heavy, diagram-heavy, chemistry structures, Hindi/Marathi) with a hand-built ground-truth JSON of questions, options, and answer keys.
@@ -182,6 +183,31 @@ Unit tests need access to the code under test, and the Evalytics source is not a
 - Authorization checks (shared with G5): student calling teacher endpoints, one tenant calling another's identifiers, expired or tampered tokens.
 - Behaviour checks: idempotent auto-save and submit, server-side time enforcement for exam windows, lockout and rate-limit responses.
 
+### 5.8 AI reasoning test strategy (M06, ADR-0004)
+
+**Scope:** the step-by-step solutions the AI shows for questions in Math, Physics, Chemistry and Biology. Not in scope: upload and extraction (M05), equation conversion (M07), Genie (M13) and translation (M14).
+
+**Question set.** Hand-made and entered manually, so no upload is needed. Target 40 questions, 10 per subject, each with 4 easy, 4 medium and 2 hard. Every question has a four-option answer key and a reference solution (steps and final answer). Each key is checked against a second source (a textbook answer or an independent solver) before use. Disputed items are dropped and logged.
+- **Math:** multi-step algebra, calculus or probability, with a numeric answer, and one where a common mistake lands on a listed wrong option.
+- **Physics:** formula selection, units, signs and vectors, significant figures.
+- **Chemistry:** balancing equations, stoichiometry, molar calculations, formulas and units.
+- **Biology:** cause-and-effect and process-order reasoning, terminology, and interpreting a described experiment (text only, no diagrams).
+- **Traps and conflicts:** a few misleadingly worded questions, and 2 per subject where the entered key is deliberately wrong (own tenant only), to see whether the explanation follows the key, follows the truth, or flags the conflict.
+
+**How a solution is judged.** Two layers.
+1. Deterministic checks where possible: final numeric answer against the reference (with a tolerance), final option against the key, units present and correct, chemical equation balanced by atom count.
+2. A rubric, scored 0 to 2 on each of: correct final answer; correct method or principle; each step follows from the previous one; units, significant figures and notation; conclusion matches the answer key; clear enough for a student. One human reviewer scores every solution. An LLM judge may help with the steps, but a human re-scores at least 20% and the agreement is reported. A small local model is not used as the judge.
+
+**Metrics, per subject and overall:** final-answer accuracy; key-consistency (the explanation's answer equals the key); contradiction rate (the explanation contradicts the key); step validity rate; unit and formula error rate; hallucinated facts (Chemistry and Biology); run-to-run consistency (8 questions generated 2 more times); generation time (observed only). Report counts with 95% confidence intervals. With 10 questions per subject, differences between subjects are indicative only.
+
+**Failure tags:** wrong final answer; right answer by wrong reasoning; invalid step; unit or sign error; misread question; contradicts the key; hallucinated fact; incomplete solution. Each failure becomes a defect (EVA-B####) with the question, the output, the expected result and the tag. Severity is S2 by default, and S1 if it would change a score.
+
+**Limits.**
+- The AI quota must be raised: about 60 generations (40 questions plus about 16 repeats). With only the trial's 5, the result is anecdotal and is reported that way.
+- Calls are sequential and throttled (`docs/governance/CAPACITY-RULES.md`), and the AI is never load tested.
+- Results describe this app on this hand-made set. They are not a claim about AI in general.
+- The tester wrote the questions and reference solutions. The second-source check reduces that bias but does not remove it.
+
 ## 6. AI-Agent Testing Layer (G9)
 
 ### 6.1 Philosophy
@@ -194,7 +220,7 @@ Agents don't replace the deterministic suite. They add **breadth, exploration, c
 | A1 | **Agent-assisted authoring:** LLM drafts test cases and page objects from the feature inventory; human reviews | 50+ reviewed cases in Git |
 | A2 | **Agent-executed scripted charters:** Agent follows a written charter in a real browser (Playwright MCP / browser-use style), reports pass/fail with evidence | ≥80% agreement with scripted tests on the same scenarios |
 | A3 | **Exploratory agents:** Persona-based agents (new teacher, anxious student on a slow phone, adversarial student, Marathi-speaking user) explore freely within guardrails | Agents find ≥1 defect the scripted suite missed |
-| A4 | **Oracle agents:** Agents verify deterministic outputs (scoring, results, analytics) against hand-calculated answer keys. AI-feature oracles (Genie, extraction) are deferred (ADR-0001) | Metrics dashboard produced per run |
+| A4 | **Oracle agents:** Agents verify deterministic outputs (scoring, results, analytics) against hand-calculated answer keys, and check AI-generated solutions (M06) against the reference solutions. Other AI-feature oracles (Genie, extraction) are deferred (ADR-0001) | Metrics dashboard produced per run |
 | A5 | **Orchestrated multi-agent run in CI with change detection:** Planner, executor, triager, and reporter agents. A change-detection agent notices a new version string, new pages or menu items, or changed pages, drafts charters for them, and runs a first exploration | Nightly run publishes a report PR; a new or changed feature gets a drafted charter and a first report within one run |
 
 ### 6.3 Handling new features
@@ -205,7 +231,7 @@ Agents don't replace the deterministic suite. They add **breadth, exploration, c
 ### 6.4 Agent design requirements
 - Structured outputs (JSON schema) for steps, evidence (screenshots/HAR/trace), verdict, and confidence
 - Deterministic replay: store prompts, model version, seed/temperature, and traces for every run
-- Guardrails: domain allow-list, action allow-list (no account deletion, no payment, no upload, AI generation, Genie or translation), spending and rate caps (see `docs/governance/CAPACITY-RULES.md`), kill switch
+- Guardrails: domain allow-list, action allow-list (no account deletion, no payment, no upload, Genie or translation, and no AI explanation generation outside the planned evaluation run), spending and rate caps (see `docs/governance/CAPACITY-RULES.md`), kill switch
 - Triage step to de-duplicate and rate-limit bug filing (LLM false positives are the main risk)
 - Metrics: defects found, false-positive rate, cost per run, run-to-run variance, coverage vs scripted suite
 
@@ -217,7 +243,7 @@ Agents don't replace the deterministic suite. They add **breadth, exploration, c
 | Tenants | `eva-qa-<n>.evalytics.in` (own trial academy; ask owner for upgraded limits); load-test academies `eva-load-<n>.evalytics.in`, created only after load and stress approval is confirmed |
 | Accounts | 1 owner, 2 teachers (one pending), 6+ students across 2 tenants for isolation tests; scripted student accounts (`loadtest-sNNN`, up to 500) for load tests, created in small batches and listed in a CSV |
 | Email | Plus-addressed Gmail or a disposable test inbox with API (e.g., Mailosaur / MailHog equivalent); a catch-all domain for bulk accounts, or emails switched off by the owner for load-test academies |
-| Data | Synthetic only. A hand-made 20-question set with a known answer key (golden PDFs deferred, ADR-0001). No real student data |
+| Data | Synthetic only. A hand-made question set with a known answer key and a reference solution for each (target 40, 10 per subject: Math, Physics, Chemistry, Biology; at least 20 double as the exam-flow set); golden PDFs deferred (ADR-0001). No real student data |
 | Devices/browsers | Chrome, Firefox, Safari/WebKit, Edge; Android Chrome and iOS Safari (real or emulated) |
 | Observability | Playwright traces, HAR, video on failure; Git-stored run artifacts (summaries, not heavy binaries; use Git LFS or release assets for large files) |
 | Time handling | Scheduling tests need clock awareness (IST vs browser time zone, DST for non-IST testers) |
@@ -232,8 +258,8 @@ Everything lives in one repo (`evalytics-ai-tester`). Work items are files, so h
 evalytics-ai-tester/
 ├── README.md
 ├── docs/
-│   ├── test-plan/TEST-PLAN.md            # this document
-│   ├── test-plan/ESTIMATES.md            # (generated from backlog)
+│   ├── testplan/TEST-PLAN.md             # this document
+│   ├── testplan/ESTIMATES.md             # (generated from backlog)
 │   ├── governance/AUTHORIZATION.md
 │   ├── governance/CAPACITY-RULES.md      # limits that keep automation light on the server
 │   ├── risk-register.md
@@ -319,7 +345,7 @@ Use a short window (e.g., 12 min) in the QA tenant; verify server-side time, not
 
 **Method:** Bottom-up three-point estimate per epic (expected = (O + 4M + P) / 6), then a single sanity check against capacity. The numbers below are **planning estimates before authenticated reconnaissance**. They will be re-baselined after Sprint 0 (task EVA-T0002), and the plan expects roughly ±25% accuracy at this stage.
 
-**Assumptions:** one primary QA engineer (you), AI coding assistants available, access to an upgraded trial or staging tenant, no blocking environment issues, owner approval for load testing within his condition that automation must not impact server capacity (verbal, written confirmation pending), no staging environment (so no stress testing), and **no access to the app's source code** (unit testing covers repo code only, see 5.4). AI features are out of scope (ADR-0001).
+**Assumptions:** one primary QA engineer (you), AI coding assistants available, access to an upgraded trial or staging tenant, no blocking environment issues, owner approval for load testing within his condition that automation must not impact server capacity (verbal, written confirmation pending), no staging environment (so no stress testing), and **no access to the app's source code** (unit testing covers repo code only, see 5.4). Upload and extraction, equation conversion, Genie and translation are out of scope (ADR-0001), and the owner raises the AI quota for the reasoning evaluation (ADR-0004).
 
 | Epic | Description | Goal | Hours |
 |------|-------------|------|------:|
@@ -333,32 +359,32 @@ Use a short window (e.g., 12 min) in the QA tenant; verify server-side time, not
 | EVA-E08 | Unit testing: repo code, plus app components if source is shared | G2 | 14 |
 | EVA-E09 | API testing | G8 | 24 |
 | EVA-E10 | Security testing (authorized, non-destructive) | G5 | 28 |
-| EVA-E11 | AI functionality testing, including translation and multilingual (deferred, ADR-0001) | G6 | 0 |
+| EVA-E11 | AI reasoning quality of generated solutions (M06): Math, Physics, Chemistry, Biology. Other AI features deferred (ADR-0001, ADR-0004) | G6 | 28 |
 | EVA-E12 | Accessibility testing | G7 | 14 |
 | EVA-E13 | Load testing | G3 | 20 |
 | EVA-E14 | Stress testing (deferred while no staging environment exists, ADR-0002) | G4 | 0 |
 | EVA-E15 | **AI-agent testing layer** (A1-A5, including change detection) | G9 | 72 |
 | EVA-E16 | Reporting and dashboards | all | 14 |
 | EVA-E17 | Agile ceremonies and project management (~2.5h/week) | all | 24 |
-| | **Subtotal** | | **416** |
-| | Contingency (15%) | | 62 |
-| | **Total** | | **≈ 478 h** |
+| | **Subtotal** | | **444** |
+| | Contingency (15%) | | 67 |
+| | **Total** | | **≈ 511 h** |
 
-Compared with version 0.1.0 (518 h), the total rose by about 36 hours. Unit, load and stress testing were added, accessibility became its own epic, and the agent layer grew to cover change detection. The showcase write-up was removed. Version 0.3.0 defers AI functionality testing (E11, 52 h, ADR-0001) and stress testing (E14, 14 h, ADR-0002, no staging environment), so the total drops by about 76 h to about 478 h.
+Compared with version 0.1.0 (518 h), the total rose by about 36 hours. Unit, load and stress testing were added, accessibility became its own epic, and the agent layer grew to cover change detection. The showcase write-up was removed. Version 0.3.0 narrows AI functionality testing to the reasoning of generated solutions (E11 drops from 52 h to 28 h, ADR-0001 and ADR-0004) and defers stress testing (E14, 14 h, ADR-0002, no staging environment), so the total drops by about 43 h to about 511 h.
 
 ### 9.1 Duration by capacity
 
 | Weekly productive hours | Calendar duration | 2-week sprints |
 |------------------------:|------------------:|---------------:|
-| 15 h (side project) | ~32 weeks | ~16 |
-| 20 h | ~24 weeks | ~12 |
-| 30 h | ~16 weeks | ~8 |
-| 40 h (full-time) | ~12 weeks | ~6 |
-| Fast-track (about 151 h) at 40 h | ~4 weeks | see 9.4 |
-| Fast-track (about 151 h) at 20 h | ~8 weeks | see 9.4 |
+| 15 h (side project) | ~34 weeks | ~17 |
+| 20 h | ~26 weeks | ~13 |
+| 30 h | ~17 weeks | ~9 |
+| 40 h (full-time) | ~13 weeks | ~7 |
+| Fast-track (about 173 h) at 40 h | ~4 weeks | see 9.4 |
+| Fast-track (about 173 h) at 20 h | ~9 weeks | see 9.4 |
 
 ### 9.2 Effort distribution
-~12% planning and design, ~28% framework and functional automation, ~14% security, API and accessibility testing (AI-feature testing deferred, ADR-0001), ~4% load testing (stress deferred), ~13% agents (post-baseline), and the remainder in exploratory, reporting and project management. Percentages are approximate and will be re-baselined after Sprint 0. Agents are deliberately built **after** the scripted baseline exists, so you have a ground truth to measure them against.
+~12% planning and design, ~28% framework and functional automation, ~13% security, API and accessibility testing, ~5% AI reasoning testing (other AI features deferred), ~4% load testing (stress deferred), ~13% agents (post-baseline), and the remainder in exploratory, reporting and project management. Percentages are approximate and will be re-baselined after Sprint 0. Agents are deliberately built **after** the scripted baseline exists, so you have a ground truth to measure them against.
 
 ### 9.3 Estimate-reduction levers
 - AI-assisted test authoring (can shave 15-25% off E03, E07)
@@ -368,7 +394,7 @@ Compared with version 0.1.0 (518 h), the total rose by about 36 hours. Unit, loa
 
 ### 9.4 Fast-track variant (ADR-0003)
 
-Target: about 151 h, about 19 working days at 8 h/day, estimate accuracy about ±30%. The ten sprints are compressed into four bursts. Hours are a proposal and will be re-baselined after Sprint 0.
+Target: about 173 h, about 22 working days at 8 h/day, estimate accuracy about ±30%. The ten sprints are kept, each compressed to 1-3 working days, and every sprint still gets a short plan, review, retro and burndown. Hours are a proposal and will be re-baselined after Sprint 0.
 
 | Epic | Fast-track hours | Note |
 |------|-----------------:|------|
@@ -382,23 +408,31 @@ Target: about 151 h, about 19 working days at 8 h/day, estimate accuracy about �
 | EVA-E08 | 3 | Unit tests for repo scripts (for example the coverage check) |
 | EVA-E09 | 6 | Inspect network calls, test a handful |
 | EVA-E10 | 10 | Isolation, lockout, session only |
-| EVA-E11 | 0 | Deferred (ADR-0001) |
+| EVA-E11 | 14 | 40 hand-made questions with reference solutions, rubric and harness, runs and scoring, report (other AI features deferred) |
 | EVA-E12 | 5 | axe on key pages, keyboard pass of the exam flow |
 | EVA-E13 | 12 | k6 exam flow, ladder up to a target of 500 students, only as far as the owner approves |
 | EVA-E14 | 0 | Deferred: no staging environment (ADR-0002) |
 | EVA-E15 | 14 | A1-A2 plus one exploratory persona; no nightly CI run |
 | EVA-E16 | 6 | Short report and README |
-| EVA-E17 | 3 | A 15-minute weekly check |
-| | **131** | Subtotal |
-| | 20 | Contingency (15%) |
-| | **≈ 151 h** | Total |
+| EVA-E17 | 8 | Plan, review, retro and burndown for each sprint, kept short (about 45 minutes per sprint) |
+| | **150** | Subtotal |
+| | 23 | Contingency (15%) |
+| | **≈ 173 h** | Total |
 
-| Burst | Covers | Working days |
-|-------|--------|--------------|
-| 1 | S0 and the start of S1 | 1-5 |
-| 2 | S1-S3 | 6-10 |
-| 3 | S4-S7, trimmed | 11-15 |
-| 4 | S8-S9 | 16-19 |
+| Sprint | Theme | Working days |
+|--------|-------|--------------|
+| S0 | Foundations and recon | 1-2 |
+| S1 | Test design and manual functional baseline | 3-5 |
+| S2 | Automation framework and P0 smoke | 6-7 |
+| S3 | P0/P1 functional automation | 8-10 |
+| S4 | Security and API | 11-12 |
+| S5 | AI reasoning evaluation (M06 only, ADR-0004) | 13-14 |
+| S6 | Cross-browser and accessibility | 15 |
+| S7 | Load testing (stress deferred) | 16-18 |
+| S8 | Agents A1-A3 | 19-20 |
+| S9 | Agents A4-A5 and wrap-up | 21-22 |
+
+Each sprint closes with a review, a retro and a final burndown row before the next one starts. The S5 question set (40 questions with reference solutions) is written during S1 and S3 so it is ready, and the owner's AI quota answer is needed before S5.
 
 Not negotiable when rushing: written authorization, testing only the own tenant, throttled runs, security findings kept private, and agents built last so the scripted tests act as the answer key.
 
@@ -407,17 +441,17 @@ Not negotiable when rushing: written authorization, testing only the own tenant,
 | Sprint | Theme | Key outputs |
 |--------|-------|-------------|
 | **S0** | Foundations and recon | Repo, board, authorization note, tenants, sitemap, endpoint map, refined estimates, risk register v1 |
-| **S1** | Test design and manual functional baseline | Traceability matrix, 60+ cases, first exploratory sessions, first bug reports |
+| **S1** | Test design and manual functional baseline | Traceability matrix, 60+ cases, first exploratory sessions, first bug reports, AI reasoning question set started |
 | **S2** | Automation framework and P0 smoke | CI green, unit-test setup, auth + enrollment + academy creation smoke suite |
 | **S3** | P0/P1 functional automation | Question bank, paper builder, scheduling, exam taking, results |
 | **S4** | Security and API | Isolation and authz suite, API checks, findings report (private) |
-| **S5** | AI functionality evaluation (deferred, ADR-0001) | Skipped for now; revisit if the owner grants quota |
+| **S5** | AI reasoning evaluation (M06 only, ADR-0004) | Question set, rubric and runs for Math, Physics, Chemistry and Biology; reasoning metrics per subject. Extraction, Genie and translation stay deferred |
 | **S6** | Cross-browser, accessibility (i18n deferred with M14) | Compatibility matrix, WCAG findings |
 | **S7** | Load testing (stress deferred, ADR-0002) | Approved load scenarios within the capacity rules, load report |
 | **S8** | Agents A1-A3 | Agent harness, charter execution, persona exploration, comparison to scripted suite |
 | **S9** | Agents A4-A5 and hardening | Oracle agents, change detection, nightly CI run, flake reduction, final report |
 
-Re-plan every sprint using actual velocity (hours completed vs planned). At 20 h/week the same plan runs to about 12 sprints, so later themes shift out accordingly. Fast-track (section 9.4, ADR-0003): sprints are compressed into four bursts. Stress testing in S7 is deferred until a staging environment exists (ADR-0002).
+Re-plan every sprint using actual velocity (hours completed vs planned). At 20 h/week the same plan runs to about 13 sprints, so later themes shift out accordingly. Fast-track (section 9.4, ADR-0003): each sprint is compressed to 1-3 working days (about 22 in total), with a short plan, review, retro and burndown for each; S5 covers only AI reasoning (ADR-0004). Stress testing in S7 is deferred until a staging environment exists (ADR-0002).
 
 ## 11. Entry and Exit Criteria
 
@@ -429,7 +463,7 @@ Re-plan every sprint using actual velocity (hours completed vs planned). At 20 h
 - Automated regression suite stable (<5% flaky across 10 runs)
 - Unit tests for repo code running in CI
 - Load report delivered with the approved scenarios, limits and findings (stress testing deferred, ADR-0002)
-- AI features deferred (ADR-0001): the final report lists M05, M06, M07, M13 and M14 as not tested, not as passed
+- AI reasoning quality (M06) reported per subject with sample sizes and confidence intervals (ADR-0004); the final report lists M05, M07, M13 and M14 as not tested, not as passed
 - Accessibility findings documented against WCAG 2.2 AA for the key flows
 - Agent benchmark report: coverage, defects, false-positive rate, cost, and new-feature detection results
 - All artifacts committed, sprints closed with review and retro
@@ -442,7 +476,7 @@ Re-plan every sprint using actual velocity (hours completed vs planned). At 20 h
 
 ## 13. Metrics and Reporting
 
-Requirement/risk coverage, pass rate by run, defect density and escape analysis, automation ROI (hours saved vs invested), flake rate, load and stress figures (p95 latency, error rate, breaking point), accessibility issues by severity, AI metrics (deferred), mean time to detect for agents vs scripts, agent false-positive rate, new-feature detection time, cost per agent run, sprint velocity and burndown.
+Requirement/risk coverage, pass rate by run, defect density and escape analysis, automation ROI (hours saved vs invested), flake rate, load and stress figures (p95 latency, error rate, breaking point), accessibility issues by severity, AI reasoning metrics, mean time to detect for agents vs scripts, agent false-positive rate, new-feature detection time, cost per agent run, sprint velocity and burndown.
 
 ## 14. Risks and Mitigations
 
@@ -456,7 +490,9 @@ Requirement/risk coverage, pass rate by run, defect density and escape analysis,
 | Owner authorization is verbal only | Med | High | Get written confirmation of the load limits before any load test; record the verbal approval in `AUTHORIZATION.md` |
 | No source code, so unit testing of the app is impossible | High | Low | Three-tier approach in 5.4; record outcome in an ADR |
 | Owner limits or declines load and stress testing | Med | Med | Reduce to single scenarios (see 9.3); document the gap |
-| AI features are not tested (deferred, ADR-0001), so extraction, explanation, Genie and translation risks stay open | High | Med | List M05, M06, M07, M13, M14 as untested in the final report; revisit if the owner grants quota |
+| Upload and extraction, equation conversion, Genie and translation are not tested (deferred, ADR-0001), so those risks stay open | High | Med | List M05, M07, M13, M14 as untested in the final report; revisit if the owner grants quota |
+| AI quota too small for the reasoning evaluation | High | Med | Ask the owner to raise it to about 60 generations; fall back to a few questions per subject and report the result as anecdotal |
+| Reference solutions written by the tester contain errors | Med | High | Second-source check of every answer key; disputed items dropped and logged |
 | Authorization scope ambiguity (security testing) | Med | High | Written scope; non-destructive only |
 | Email-dependent flows are hard to automate | Med | Med | Mailbox API, plus-addressing |
 | Time-based flows are slow/flaky | High | Med | Short exam windows in QA tenant; server-time assertions |
@@ -479,7 +515,9 @@ Requirement/risk coverage, pass rate by run, defect density and escape analysis,
 9. Which weekly capacity should the plan be committed to (Section 9.1)?
 10. Does the owner publish release notes or announce new features, so the change-detection agent has a second signal?
 11. Is there a bulk student import or seed route, and can emails be switched off for the load-test academies?
-12. Will the owner grant extra AI quota later, so AI-feature testing (ADR-0001) can be re-enabled?
+12. Will the owner grant extra AI quota later, so the deferred AI features (ADR-0001) can be re-enabled?
+13. Can the owner raise the AI quota to about 60 explanation generations for the reasoning evaluation (ADR-0004), and how many calls per day may I make?
+14. Does an explanation generation count against the trial's 5 "AI generations", or is there a separate counter?
 
 ## 16. Traceability Seeds
 
@@ -491,4 +529,4 @@ Each module (M01-M18) becomes at least one Epic-linked story set. Each story lin
 |---------|------|--------|--------|
 | 0.1.0 | 2026-11-14 | MadhaviJ | Initial draft from public-page recon |
 | 0.2.0 | 2026-11-15 | MadhaviJ | Goals rewritten to nine goals (added unit, load, stress, accessibility, API as explicit goals); strategies added for G2, G3/G4, G7, G8; agent layer extended with change detection; estimates re-baselined to about 554 h; sprint roadmap aligned with README; learning and showcase items removed |
-| 0.3.0 | 2026-11-27 | MadhaviJ | AI-feature testing deferred (ADR-0001); load testing conditions and capacity rules recorded, stress testing deferred because there is no staging environment (ADR-0002); fast-track schedule added as 9.4 (ADR-0003); modules.yaml and coverage script added; estimates re-baselined to about 478 h |
+| 0.3.0 | 2026-11-28 | MadhaviJ | AI testing narrowed to the reasoning of generated solutions (ADR-0001, ADR-0004); load testing conditions and capacity rules recorded, stress testing deferred because there is no staging environment (ADR-0002); fast-track schedule added as 9.4 (ADR-0003); modules.yaml and coverage script added; estimates re-baselined to about 511 h |

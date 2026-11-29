@@ -28,6 +28,7 @@ and every step up has to earn its place by the step before it being clean.
 | API checks | At most 2 requests per second. Stop a script after 3 errors (5xx or 429) in a row. |
 | Agents | One agent at a time. At most 30 steps and 10 minutes per charter. At least 3 seconds between actions. No crawling outside own academies. |
 | Change detection | At most once a day, at most 20 page loads. |
+| AI explanation calls (M06) | One at a time, at least 10 seconds apart, only in the planned evaluation runs and only up to the quota the owner agreed. Never in loops, never during load tests, never triggered by an agent on its own. Stop if a call fails twice in a row. |
 | Two suites at once | Never. Finish one before starting the next. |
 | Real exams | Never run anything bigger than a single user while a real exam may be running. Ask the owner for the exam schedule or quiet hours. |
 | Nightly or scheduled runs | None until the owner has agreed to the schedule in writing. |
