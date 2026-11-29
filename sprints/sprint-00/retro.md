@@ -1,38 +1,29 @@
-# Sprint 0 Retrospective
+# Sprint 0 retro
 
-Held on: <date>. Look at how the work was done, not only what was done. Edit the suggestions below so they match what you actually felt.
+## Went well
+- Every scope decision was written down as an ADR with its reason, so the history is clear.
+- The owner's condition (do not impact server capacity) became concrete rules in CAPACITY-RULES.md.
+- Sprint ceremonies were kept even though the schedule was compressed.
+- Checking the documents against the live repo found a broken badge, two different plan folder names and stale README text.
 
-## What went well
+## Did not go well
+- The scope changed several times inside one sprint (AI testing, load and stress testing, no staging environment, sprint length), so the plan was rewritten more than once.
+- The README and the plan drifted apart, and the plan folder name (`testplan` vs `test-plan`) was inconsistent in the documents.
+- Approval from the owner is only verbal so far.
+- Pull request #1 (automation framework) has been open since 27 October without a review.
+- Hours were not tracked daily, so the burndown is only a start and an end point.
 
-- The branch, pull request and automatic check routine caught problems before `main`, and it became a habit.
-- Safety rules for automated tests were built before the first run against the real site.
-- Observations were recorded as hypotheses with a status, not as confirmed defects.
-- Problems were diagnosed step by step (the network block) instead of by guessing.
-
-## What did not go well
-
-- Too many items were in progress at once (up to four), and several waited on the owner.
-- Some work happened without a story or issue on the board (the automation scaffold, the AI tools), so the board understates the effort.
-- Commits straight to `main` were mixed with pull requests.
-- A number was reported before it was checked (a test count), which cost a round of corrections.
-- Dependencies on the owner were noticed late.
-
-## What I will change in Sprint 1 (choose one or two)
-
-| Change | How I will know it worked |
-|--------|---------------------------|
-| Work-in-progress limit of three items | The board never shows more than three In Progress |
-| Create the issue before starting any work | No pull request without a linked issue |
-| Send the owner a short update every week | Four updates by the end of Sprint 1 |
-| Check every figure against CI or the board before reporting it | No corrections needed |
-
-## Things I learned about Agile
-
-- 
-- 
+## Start / stop / continue
+- Start: sending the owner one consolidated list of questions, early in the sprint.
+- Start: tracking hours every day in burndown.csv.
+- Stop: changing the plan without updating the README in the same pull request.
+- Continue: ADRs for decisions, and checking links before merging.
 
 ## Actions
-
-| Action | Who | When |
-|--------|-----|------|
-| Chosen changes written into the Sprint 1 plan | Me | Start of Sprint 1 |
+| Action | Owner | Due | Done |
+|---|---|---|---|
+| Get the owner's written confirmation of load limits, seat limit and quiet hours | MadhaviJ | ____ | |
+| Review PR #1 as a one-hour spike and decide merge, reuse or close | MadhaviJ | ____ | |
+| Add a Markdown link check to CI so broken links fail a pull request | MadhaviJ | ____ | |
+| Add "README and plan updated together" to the Definition of Done | MadhaviJ | ____ | |
+| Log hours in burndown.csv at the end of each day | MadhaviJ | every day | |
