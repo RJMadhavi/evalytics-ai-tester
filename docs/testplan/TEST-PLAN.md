@@ -258,8 +258,8 @@ Everything lives in one repo (`evalytics-ai-tester`). Work items are files, so h
 evalytics-ai-tester/
 ├── README.md
 ├── docs/
-│   ├── test-plan/TEST-PLAN.md            # this document
-│   ├── test-plan/ESTIMATES.md            # (generated from backlog)
+│   ├── testplan/TEST-PLAN.md             # this document
+│   ├── testplan/ESTIMATES.md             # (generated from backlog)
 │   ├── governance/AUTHORIZATION.md
 │   ├── governance/CAPACITY-RULES.md      # limits that keep automation light on the server
 │   ├── risk-register.md
