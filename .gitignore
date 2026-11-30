@@ -160,3 +160,8 @@ automation/ui-artifacts/
 __pycache__/
 .pytest_cache/
 .venv/
+
+Evalytics-main/
+*.zip
+PRIVATE-*
+security/
