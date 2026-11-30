@@ -18,7 +18,7 @@ and every step up has to earn its place by the step before it being clean.
 | Who can stop a run, and how to reach them | | |
 | Can he watch server load (CPU, memory, response times) during steps above 100? | Yes, preferred | |
 | Seat limit raised to 500, or bulk creation of students by him | | |
-| Allow-listing of the load tool's IP address, if bot protection or rate limiting exists | | |
+| Exempting or raising the sign-in limit (20 per minute, 100 per hour per address) and allow-listing the load tool's address during the test window | | |
 
 ## Rules for all automation
 
@@ -44,6 +44,8 @@ allow-list it.
 bulk-creates them. Otherwise create them by script slowly, about one every 2 seconds, which is roughly 17 minutes for 500.
 New students need owner approval, so plan for that step too. Handle email first: a catch-all test domain, or emails
 switched off for these academies (ADR-0002).
+
+**Sign-in is the bottleneck.** The app limits student sign-in to 20 per minute and 100 per hour per address, so 500 students cannot sign in from one address in under five hours. Either the owner exempts or raises that limit for the load tool's address during the test window, or the students sign in slowly over several hours before the test. Inside the exam the limits are per user (auto-save 90 per minute, submit 5 per minute), which is not a problem.
 
 **Steps (concurrent students).**
 
