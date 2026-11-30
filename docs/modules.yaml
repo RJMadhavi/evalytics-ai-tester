@@ -17,6 +17,7 @@
 
 version: 1
 updated: 2026-11-28
+# M05 was split on 2026-11-28 after the source review: M05a manual entry (in scope), M05b upload and extraction (skipped).
 # Epic numbers follow TEST-PLAN.md v0.3.0 section 9: E07 UI automation, E09 API, E10 security,
 # E11 AI reasoning evaluation, E13 load testing (E14 stress testing is deferred, ADR-0002).
 
@@ -45,11 +46,17 @@ modules:
     priority: P1
     epics: [E07]
 
-  - id: M05
-    name: Question bank (PDF/DOCX upload, AI extraction)
+  - id: M05a
+    name: Question bank, manual entry and editing
+    scope: in
+    priority: P1          # proposed: every exam test needs questions
+    epics: [E07]
+
+  - id: M05b
+    name: Question upload and AI extraction (PDF/DOCX)
     scope: skipped
     priority: P1
-    reason: AI feature, descoped by choice. Questions are added manually instead.
+    reason: AI feature, descoped by choice. Questions are entered by hand (M05a) instead.
     skipped_on: 2026-11-27
 
   - id: M06
