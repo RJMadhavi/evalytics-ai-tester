@@ -9,7 +9,7 @@ This project tests [Evalytics](https://evalytics.in), an AI-powered online exam 
 ## Goals
 
 1. **Functional testing:** verify every module of the app against its documented behaviour.
-2. **Unit testing (if possible):** the app's source code is not available, so unit tests apply only if the owner shares code or components. Otherwise, this covers unit tests for this repo's own test utilities, scorers and agent code.
+2. **Unit testing:** unit tests for this repo's own test utilities, scorers and agent code, and for the app's pure logic (scoring, window and enrollment rules). The app's source is shared for review only and is never copied into this repo.
 3. **Load testing:** measure behaviour under expected concurrent use, such as a class taking an exam at once. There is no staging environment, so this runs on dedicated QA academies in gradual steps (target up to 500 students), within the capacity rules and only as far as the owner confirms in writing.
 4. **Stress testing (deferred):** find where the app degrades as load grows beyond normal. Not run while there is no staging environment, and never against production (see ADR-0002).
 5. **Security testing:** authorized and non-destructive checks of authentication, authorization, session handling, lockout and tenant isolation.
@@ -67,12 +67,12 @@ Full detail: [`docs/testplan/TEST-PLAN.md`](docs/testplan/TEST-PLAN.md)
 
 These modules are not being tested. They will be listed as untested in the final report, not as passed.
 
-| Module                                             | Reason                                                                  |
-| -------------------------------------------------- | ----------------------------------------------------------------------- |
-| M05 Question bank (PDF/DOCX upload, AI extraction) | AI feature, deferred (ADR-0001). Questions are entered by hand instead. |
-| M07 Equation converter                             | AI feature, deferred (ADR-0001)                                         |
-| M13 Genie AI assistant                             | AI feature, deferred (ADR-0001)                                         |
-| M14 Multilingual (AI-translated exams)             | AI feature, deferred (ADR-0001)                                         |
+| Module                                            | Reason                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| M05b Question upload and AI extraction (PDF/DOCX) | AI feature, deferred (ADR-0001). Questions are entered by hand instead (M05a, in scope). |
+| M07 Equation converter                            | AI feature, deferred (ADR-0001)                                                          |
+| M13 Genie AI assistant                            | AI feature, deferred (ADR-0001)                                                          |
+| M14 Multilingual (AI-translated exams)            | AI feature, deferred (ADR-0001)                                                          |
 
 M06 AI explanations is in scope for reasoning quality only (ADR-0004). Run `python scripts/coverage_check.py` for the live list.
 
@@ -119,6 +119,8 @@ Estimates are re-baselined after Sprint 0. See the test plan, section 9.
 - [Authorization and scope](docs/governance/AUTHORIZATION.md)
 - [Capacity rules for automation](docs/governance/CAPACITY-RULES.md)
 - [Module list and scope](docs/modules.yaml)
+- [Sitemap (recon)](docs/recon/sitemap.md)
+- [Student workflows (recon)](docs/recon/student-workflows.md)
 - [Risk register](docs/risk-register.md)
 - [Architecture decision records](docs/adr)
 
