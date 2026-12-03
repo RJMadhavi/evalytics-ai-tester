@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--headless",
+        "--browser", "chromium",
+        "--isolated",
+        "--allowed-origins", "https://eva-qa-1.evalytics.in",
+        "--output-dir", "reports/agent-runs/evidence"
+      ]
+    }
+  }
+}
