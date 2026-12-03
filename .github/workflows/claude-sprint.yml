@@ -1,0 +1,69 @@
+# Open or close a sprint. Claude prepares the files and opens a PR; you review and merge.
+# Copy to .github/workflows/claude-sprint.yml
+name: Sprint (open / close)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "open or close"
+        type: choice
+        options: [open, close]
+        required: true
+      sprint:
+        description: "Sprint number, e.g. 1"
+        type: string
+        required: true
+      capacity_hours:
+        description: "Hours available this sprint (used when opening)"
+        type: string
+        required: false
+
+concurrency:
+  group: sprint-ceremony
+  cancel-in-progress: false
+
+jobs:
+  sprint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history and tags for velocity and review
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            You are running a sprint ceremony for this repository. Follow CLAUDE.md:
+            hard rules in section 2, sprint process in section 5.2, conventions in section 4.
+
+            Task: ${{ inputs.action }} sprint ${{ inputs.sprint }} (use a two-digit folder, e.g. sprint-01).
+            Capacity in hours (open only): ${{ inputs.capacity_hours }}
+
+            If the task is "open":
+            - Compute velocity from earlier sprints' burndown.csv (or plan at 80% of capacity for the first sprints).
+            - Select Ready backlog items by priority (P0 first) and dependencies, without overcommitting.
+            - Create sprints/sprint-NN/plan.md (goal, capacity, committed items with hours, risks, not committed)
+              and burndown.csv. Set `sprint:` and `status:` in each committed item's front matter.
+
+            If the task is "close":
+            - Write sprints/sprint-NN/review.md (planned vs done, defects found, metrics with run IDs)
+              and retro.md (keep / stop / try). Finalise burndown.csv.
+            - Move unfinished items back to Backlog or Ready with a note and list the carry-over.
+            - Update reports/dashboard.md and reports/traceability.md (run the scripts in scripts/ if they exist).
+
+            Always:
+            - Work on branch claude/sprint-NN-${{ inputs.action }} and open a PR into main with `gh pr create`.
+            - Do not merge and do not create tags. In the PR body, list your inputs, assumptions, and anything not measured.
+            - Never invent numbers. If data is missing, write "not measured".
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git checkout -b:*),Bash(git push:*),Bash(gh pr create:*),Bash(gh pr view:*),Bash(ls:*),Bash(python scripts/:*)"
