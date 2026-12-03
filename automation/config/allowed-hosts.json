@@ -1,0 +1,6 @@
+{
+  "_comment": "Only these hosts may be contacted by agents and automation. Replace the placeholder with your own QA tenant(s).",
+  "hosts": [
+    "eva-qa-1.evalytics.in"
+  ]
+}
