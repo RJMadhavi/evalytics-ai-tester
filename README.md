@@ -92,7 +92,7 @@ Agent guardrails: domain allow-list, action allow-list (no account deletion or p
 
 | Sprint | Theme                                        | Status      |
 | ------ | -------------------------------------------- | ----------- |
-| S0     | Foundations and recon                        | In progress |
+| S0     | Foundations and recon                        | Partially achieved — closed with carryovers |
 | S1     | Test design and manual functional baseline   | Planned     |
 | S2     | Automation framework and P0 smoke            | Planned     |
 | S3     | P0/P1 functional automation                  | Planned     |
@@ -112,6 +112,10 @@ Estimates are re-baselined after Sprint 0. See the test plan, section 9.
 - There is no staging environment. Load and security testing run on my own QA academies within limits agreed with the owner, load limits are confirmed in writing before any load test, and stress testing is not run.
 - AI features are used only where planned: AI explanations are generated in planned evaluation runs within the quota the owner agrees. Upload, Genie, equation conversion and translation are not used.
 - Security findings are kept private and disclosed to the owner before anything is published. Public write-ups redact tenant-specific details.
+
+## Sprint working guide
+
+See [Practical guide to working with sprints](docs/sprint-working-guide.md) for what to record in `plan.md`, `notes.md`, `burndown.csv`, `review.md` and `retro.md`. Sprint 0 is the worked example.
 
 ## Documentation
 
