@@ -1,29 +1,44 @@
-# Sprint 0 retro
+# Sprint 0 retrospective
 
-## Went well
-- Every scope decision was written down as an ADR with its reason, so the history is clear.
-- The owner's condition (do not impact server capacity) became concrete rules in CAPACITY-RULES.md.
-- Sprint ceremonies were kept even though the schedule was compressed.
-- Checking the documents against the live repo found a broken badge, two different plan folder names and stale README text.
+**Sprint outcome:** Partially Achieved — Closed with carryovers.
 
-## Did not go well
-- The scope changed several times inside one sprint (AI testing, load and stress testing, no staging environment, sprint length), so the plan was rewritten more than once.
-- The README and the plan drifted apart, and the plan folder name (`testplan` vs `test-plan`) was inconsistent in the documents.
-- Approval from the owner is only verbal so far.
-- Pull request #1 (automation framework) has been open since 27 October without a review.
-- Hours were not tracked daily, so the burndown is only a start and an end point.
+This retrospective records what the repository and sprint notes support. It does not turn assumptions into completed work.
+
+## What went well
+
+- Work and decisions were recorded in repository documentation, including ADRs.
+- Sprint notes captured blockers and next steps rather than presenting blocked work as complete.
+- The repository contains a sitemap, risk register, sprint notes, review and retrospective.
+- The closeout identifies specific carryovers so they can be planned instead of silently disappearing.
+
+## What did not go well
+
+- Scope and sprint-plan details changed during the sprint; the plan, README and other records did not always stay aligned.
+- The sprint plan front matter gives an end date of 2026-11-28, while the earlier review says 2026-11-27. The repository does not resolve the discrepancy.
+- Actual hours were not tracked consistently. The burndown has only two historical observations, and the original CSV contained a duplicate header.
+- Several story files still show Ready and unchecked acceptance criteria even where notes or GitHub issues report work as delivered or closed.
+- Owner authorization remains Draft; written approval has not been established in this repository.
+- PR #1 remains open without a recorded final decision in this closeout.
 
 ## Start / stop / continue
-- Start: sending the owner one consolidated list of questions, early in the sprint.
-- Start: tracking hours every day in burndown.csv.
-- Stop: changing the plan without updating the README in the same pull request.
-- Continue: ADRs for decisions, and checking links before merging.
+
+| Start | Stop | Continue |
+|---|---|---|
+| Record a short work-session note on each workday. | Treat a closed GitHub issue as automatic proof that every acceptance criterion is met. | Record decisions and their rationale in ADRs. |
+| Update burndown.csv with an actual remaining-effort estimate and a short explanation. | Change sprint dates or scope in one document without reconciling related sprint records. | Keep blockers, authorization limits and carryovers visible. |
+| Link evidence (PR, commit, test report, document) to each completed story. | Fill historical gaps by guessing dates, hours or completion. | Use pull requests to review repository changes. |
+| Review carryovers before committing the next sprint. | Treat Draft authorization or proposed capacity limits as approval. | Keep credentials and sensitive security details out of the repository. |
 
 ## Actions
-| Action | Owner | Due | Done |
+
+| Action | Owner as previously recorded | Due date | Status at closeout |
 |---|---|---|---|
-| Get the owner's written confirmation of load limits, seat limit and quiet hours | MadhaviJ | ____ | |
-| Review PR #1 as a one-hour spike and decide merge, reuse or close | MadhaviJ | ____ | |
-| Add a Markdown link check to CI so broken links fail a pull request | MadhaviJ | ____ | |
-| Add "README and plan updated together" to the Definition of Done | MadhaviJ | ____ | |
-| Log hours in burndown.csv at the end of each day | MadhaviJ | every day | |
+| Get written confirmation of load limits, seat limit and quiet hours | MadhaviJ | Not recorded | Open — owner confirmation required |
+| Review PR #1 and decide merge, reuse or close | MadhaviJ | Not recorded | Open — decision not recorded |
+| Add a Markdown link check to CI | MadhaviJ | Not recorded | Open — not verified as delivered |
+| Add "README and plan updated together" to the Definition of Done | MadhaviJ | Not recorded | Open — not verified as delivered |
+| Record remaining effort in burndown.csv at the end of each workday | MadhaviJ | Each workday (as originally written) | Process improvement for future sprints |
+
+## Learning for Sprint 1
+
+At the start of each sprint, confirm the goal, dates, capacity, commitment and acceptance criteria. During the sprint, log brief notes and update remaining effort. At the end, compare planned work with evidence, state what was not completed, move it to the backlog, and record one or two concrete process improvements.
