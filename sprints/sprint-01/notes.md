@@ -48,13 +48,13 @@ Evidence: sprints/sprint-01/plan.md; Sprint 0 closeout PR #27.
 
 ### 2. P0/P1 Test-Readiness Matrix
 
-**Status: Draft created; review in progress**
+**Status: Reviewed and merged; baseline accepted**
 
 - Created the Sprint 1 P0/P1 Test-Readiness Matrix covering all 217 candidate test cases.
 - Added proposed P0, P1, P2 and P3 classifications.
 - Documented readiness gates, execution constraints and known blockers.
 - Identified an initial shortlist of 140 proposed P0/P1 cases.
-- Created PR #30 for review. PR remains unmerged pending approval.
+- Created PR #30; the QA owner reviewed and merged it. The matrix is accepted as the Sprint 1 baseline.
 
 ### 3. M01 — Academy Creation and Onboarding Review
 
@@ -65,8 +65,9 @@ Evidence: sprints/sprint-01/plan.md; Sprint 0 closeout PR #27.
 - User review decisions recorded during discussion:
   - EVA-TC0042 — P0
   - EVA-TC0048 — P0
-- Remaining M01 priorities and their rationale are still under review.
-- No GitHub changes have been made for these review decisions.
+  - EVA-TC0046 — P1; public landing page and sign-in page remain available, but authentication for the pending academy is denied with the invalid login/password message and protected academy resources remain inaccessible.
+- TC0046's test description and expected results were refined based on the QA owner's workflow clarification.
+- M01 review continues for the remaining cases; no test execution has occurred.
 - No M01 test cases have been executed.
 
 ### 4. Outstanding Work
