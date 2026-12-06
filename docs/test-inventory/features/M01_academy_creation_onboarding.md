@@ -56,7 +56,7 @@ Verify the public academy registration journey and the transition from a submitt
 
 ## 4. Detailed candidate test cases
 
-All cases below are **design candidates**, not execution results. Case-level priority is **TBD**; the module's P2 priority is proposed and does not automatically determine every case's risk. Use synthetic academy names, subdomains and test mailboxes only.
+All cases below are **design candidates**, not execution results. Case-level priorities are tracked in the Sprint 1 P0/P1 Test-Readiness Matrix; the module's P2 priority is proposed and does not automatically determine every case's risk. Use synthetic academy names, subdomains and test mailboxes only.
 
 ### M01.01 — Entry and navigation
 
@@ -137,7 +137,7 @@ All cases below are **design candidates**, not execution results. Case-level pri
 | EVA-TC0043 | Verify approval activates academy | Pending synthetic academy; authorized approver | Approver approves request | Academy becomes active and assigned subdomain resolves to correct tenant; approval workflow and role need confirmation | Workflow / integration |
 | EVA-TC0044 | Verify rejection behavior | Pending synthetic academy; authorized approver | Approver rejects request | Academy is not activated; user-facing status/reason follows approved policy. Rejection reason behavior is TBD | Negative workflow |
 | EVA-TC0045 | Verify first owner login after approval | Approved academy and owner credentials | Open academy host and log in | Owner reaches the correct academy context and owner landing/dashboard; ties to M02 and EVA-S0006 | End-to-end |
-| EVA-TC0046 | Verify unapproved academy cannot be accessed | Pending synthetic academy | Attempt normal owner login/host access with own test account | Access follows documented pending-state policy; no unintended active tenant is exposed | Security / workflow |
+| EVA-TC0046 | Verify public landing-page access but deny authenticated access for an unapproved academy | Pending synthetic academy with registered owner credentials; controlled test account | (1) Open the pending academy's host. (2) Confirm the public landing page loads. (3) Select Sign In and confirm the sign-in page loads. (4) Enter the registered username/password. (5) Attempt direct navigation to the academy dashboard and other protected routes without a valid authenticated session. | Public landing page and sign-in page remain accessible. Login is rejected with the application's invalid login/password message. The user is not authenticated and cannot reach the dashboard or protected academy resources; direct protected-route navigation does not bypass the restriction. Do not expose credentials or sensitive account details in the error. | Security / workflow |
 | EVA-TC0047 | Verify initial owner dashboard and setup | Approved academy, owner logged in | Inspect dashboard, navigation, setup prompts and academy settings | Owner sees the documented owner experience; inventory every screen/menu per EVA-S0006. Detailed screen coverage belongs in M03/M01 follow-on | Exploratory |
 | EVA-TC0048 | Verify academy data isolation after provisioning | Two tester-controlled synthetic academies, separate approval | Create/use both controlled tenants and compare host/data context | Each host and owner session maps to its own tenant; detailed cross-tenant probes are governed under M18 and require explicit scope | Integration / security |
 
