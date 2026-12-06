@@ -6,6 +6,8 @@
 
 This folder contains the feature-based test inventory proposed for the Evalytics application.
 
+**Inventory count:** 18 in-scope feature modules, one deferred module (M05b), and 217 candidate test cases across the in-scope feature documents. These are design candidates, not executed tests.
+
 ## How to use this inventory
 
 1. Start with [Master Inventory Approach](MASTER_TEST_INVENTORY_APPROACH.md).
