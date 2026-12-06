@@ -31,7 +31,7 @@ methodology: Agile (Scrum-style, 2-week sprints)
 | G8 | **API testing** | Contract, negative and authorization tests on the discovered endpoints |
 | G9 | **AI agents that test existing and new features** | Agents run charters and exploration, file reproducible reports, detect new or changed features, and are benchmarked against the scripted suite |
 
-**Non-goals:** AI upload and extraction, equation conversion, Genie and translation testing for now (ADR-0001, ADR-0004), stress testing against production while no staging environment exists (ADR-0002), denial-of-service testing aimed at harming the service, load or stress testing production without written owner approval, testing third-party services (email, payment gateway) beyond integration touchpoints, destructive tests against other tenants.
+**Non-goals:** AI question upload and extraction (M05b) only (ADR-0005), stress testing against production while no staging environment exists (ADR-0002), denial-of-service testing aimed at harming the service, load or stress testing production without written owner approval, testing third-party services (email, payment gateway) beyond integration touchpoints, destructive tests against other tenants.
 
 ## 2. Authorization and Ethical Guardrails
 
@@ -40,7 +40,7 @@ You've stated you're authorized. Record that in the repo anyway, because it prot
 - [ ] Store a written authorization note (email or message from the owner) in `docs/governance/AUTHORIZATION.md`, with scope, dates, and permitted test types, especially **security, load and stress**.
 - [ ] Test only in **your own** academy/tenant. The landing page shows testimonials from real students at "Pinnacle" academies, so real users and real data exist in production. Never touch other tenants beyond *deliberate, owner-approved* isolation probes using accounts you control on both sides.
 - [ ] Use dedicated test mailboxes only. The platform sends real emails and calendar invites.
-- [ ] Do not use upload, Genie, equation conversion or translation (ADR-0001). AI explanations (M06) are generated only in the planned evaluation runs, one call at a time, within the quota the owner agreed (ADR-0004). Throttle automation so tests and agents don't degrade the service for real users.
+- [ ] Do not use M05b upload and extraction (ADR-0005). M06, M07, M13 and M14 are tested only in planned evaluation runs, within the quota and cost limits confirmed by the owner. Check the quota ledger before use and throttle all calls so testing does not degrade service.
 - [ ] **Load and stress tests need their own written approval:** maximum virtual users, request rates, start and end time, and a named contact who can stop the test. Run on staging. If only production exists, run in a window agreed with the owner when no real exams are scheduled.
 - [ ] Load-test students live only in dedicated academies (`eva-load-<n>`), use synthetic names (`loadtest-sNNN`), and are listed in a CSV so the owner can delete them afterwards. Accounts are created slowly, in small batches.
 - [ ] Bulk-created students use a mail domain I control with a catch-all inbox, or the owner switches off emails for the load-test academies.
@@ -92,7 +92,7 @@ Based on the public pages (home, pricing, login). Authenticated areas are **not 
 3. **Plan description:** Academy and Pro both say "from 4 teachers · 10 students", so the lower bound doesn't differentiate them. Possible copy issue.
 4. **Seat definitions:** Solo is capped at 50 students, but what happens when the 51st student requests enrollment? Needs a boundary test.
 5. **Marketing claims to verify:** "under 10 seconds" extraction, "instant" results, "tamper-proof sessions", "protected against repeated login attempts", "academy data fully isolated", and "zero third-party trackers". Not verified in this version: the "under 10 seconds" extraction claim (M05b deferred, ADR-0001).
-6. **Genie accuracy risk:** An LLM answering from live data is a hallucination and data-leak risk (cross-tenant, cross-student). Genie testing is deferred (ADR-0001), so this risk stays untested.
+6. **Genie accuracy risk:** An LLM answering from academy data can hallucinate or disclose cross-tenant/cross-student data. Genie is now in scope under ADR-0005; use synthetic reference data and explicit tenant-boundary checks.
 7. **Testimonial list** appears duplicated on the page (likely a carousel loop); check for accessibility and rendering issues.
 
 ## 4. Scope
@@ -113,13 +113,13 @@ M05b AI question upload and extraction (PDF/DOCX) remains deferred. Stress testi
 | Exam timing, auto-submit, auto-save, scoring correctness | Critical | Medium | **P0** | Core product value; disputes |
 | Authentication, lockout, session binding | High | Medium | **P0** | Security claims |
 | Behaviour under concurrent exam load | High | Medium | **P1** | A whole class submits at the same deadline |
-| Genie data access and grounding | High | High | **P1** | LLM hallucination/leak (deferred, ADR-0001) |
+| Genie data access and grounding | High | High | **P1** | LLM hallucination/leak; active M13 evaluation required (ADR-0005) |
 | AI extraction accuracy | High | High | **P1** | Garbage in leads to wrong answer keys (deferred, ADR-0001) |
 | AI explanation correctness (M06) | High | High | **P1** | A wrong or key-contradicting solution misleads students (priority is a proposal) |
 | Role/approval workflows | High | Medium | **P1** | Privilege boundaries |
 | Accessibility of exam flow | Medium | Medium | **P2** | Timer, keyboard use, math content |
 | Scheduling, invites, notifications | Medium | Medium | **P2** | Time zones, windows |
-| Multilingual rendering and translation | Medium | High | **P2** | Devanagari and Kannada fonts, LaTeX in translation (deferred, ADR-0001) |
+| Multilingual rendering and translation | Medium | High | **P2** | Devanagari and Kannada fonts, LaTeX in translation; active M14 evaluation required (ADR-0005) |
 | Pricing/billing UI | Medium | Low | **P3** | Mostly display unless billing is live |
 
 ### 5.2 Test levels and types
@@ -236,7 +236,7 @@ Agents don't replace the deterministic suite. They add **breadth, exploration, c
 ### 6.4 Agent design requirements
 - Structured outputs (JSON schema) for steps, evidence (screenshots/HAR/trace), verdict, and confidence
 - Deterministic replay: store prompts, model version, seed/temperature, and traces for every run
-- Guardrails: domain allow-list, action allow-list (no account deletion, no payment, no upload, Genie or translation, and no AI explanation generation outside the planned evaluation run), spending and rate caps (see `docs/governance/CAPACITY-RULES.md`), kill switch
+- Guardrails: domain allow-list, action allow-list (no account deletion, no payment, no M05b extraction, and no autonomous AI-quota use), spending and rate caps (see `docs/governance/CAPACITY-RULES.md`), kill switch. M06/M07/M13/M14 checks occur only in planned, owner-approved evaluation sessions.
 - Triage step to de-duplicate and rate-limit bug filing (LLM false positives are the main risk)
 - Metrics: defects found, false-positive rate, cost per run, run-to-run variance, coverage vs scripted suite
 
@@ -350,7 +350,7 @@ Use a short window (e.g., 12 min) in the QA tenant; verify server-side time, not
 
 **Method:** Bottom-up three-point estimate per epic (expected = (O + 4M + P) / 6), then a single sanity check against capacity. The numbers below are **planning estimates before authenticated reconnaissance**. They will be re-baselined after Sprint 0 (task EVA-T0002), and the plan expects roughly ±25% accuracy at this stage.
 
-**Assumptions:** one primary QA engineer (you), AI coding assistants available, access to an upgraded trial or staging tenant, no blocking environment issues, owner approval for load testing within his condition that automation must not impact server capacity (verbal, written confirmation pending), no staging environment (so no stress testing), and the app's source is available for review only and is never copied into this public repo (see 5.4). Upload and extraction, equation conversion, Genie and translation are out of scope (ADR-0001), and the owner raises the AI quota for the reasoning evaluation (ADR-0004).
+**Assumptions:** one primary QA engineer (you), AI coding assistants available, access to an upgraded trial or staging tenant, no blocking environment issues, owner approval for load testing within his condition that automation must not impact server capacity (verbal, written confirmation pending), no staging environment (so no stress testing), and the app's source is available for review only and is never copied into this public repo (see 5.4). M05b upload and extraction remains out of scope (ADR-0005). M06/M07/M13/M14 are in scope; quota and cost limits for their evaluation runs must be confirmed before execution.
 
 | Epic | Description | Goal | Hours |
 |------|-------------|------|------:|
@@ -375,7 +375,7 @@ Use a short window (e.g., 12 min) in the QA tenant; verify server-side time, not
 | | Contingency (15%) | | 67 |
 | | **Total** | | **≈ 511 h** |
 
-Compared with version 0.1.0 (518 h), the total rose by about 36 hours. Unit, load and stress testing were added, accessibility became its own epic, and the agent layer grew to cover change detection. The showcase write-up was removed. Version 0.3.0 narrowed AI testing to M06; ADR-0005 has since restored M07, M13 and M14 to scope. The prior E11 estimate and overall effort figures have not yet been re-estimated and must not be treated as current commitments. Stress testing remains deferred (E14, 14 h, ADR-0002, no staging environment), so the total drops by about 43 h to about 511 h.
+This is the historical version 0.3.0 estimate. ADR-0005 subsequently restored M07, M13 and M14 to scope. The prior E11 estimate and overall effort figures have not yet been re-estimated and must not be treated as current commitments. Re-baseline the AI-feature effort and overall plan before using these figures for sprint commitments. Stress testing remains deferred while no staging environment exists (ADR-0002).
 
 ### 9.1 Duration by capacity
 
@@ -413,7 +413,7 @@ Target: about 173 h, about 22 working days at 8 h/day, estimate accuracy about �
 | EVA-E08 | 3 | Unit tests for repo scripts and for the scoring and window rules |
 | EVA-E09 | 6 | Inspect network calls, test a handful |
 | EVA-E10 | 10 | Isolation, lockout, session only |
-| EVA-E11 | 14 | 40 hand-made questions with reference solutions, rubric and harness, runs and scoring, report (other AI features deferred) |
+| EVA-E11 | 14 | AI feature evaluation inventory and reference/rubric design for M06/M07/M13/M14; effort estimate requires re-baselining under ADR-0005 |
 | EVA-E12 | 5 | axe on key pages, keyboard pass of the exam flow |
 | EVA-E13 | 12 | k6 exam flow, ladder up to a target of 500 students, only as far as the owner approves |
 | EVA-E14 | 0 | Deferred: no staging environment (ADR-0002) |
@@ -450,13 +450,13 @@ Not negotiable when rushing: written authorization, testing only the own tenant,
 | **S2** | Automation framework and P0 smoke | CI green, unit-test setup, auth + enrollment + academy creation smoke suite |
 | **S3** | P0/P1 functional automation | Question bank, paper builder, scheduling, exam taking, results |
 | **S4** | Security and API | Isolation and authz suite, API checks, findings report (private) |
-| **S5** | AI reasoning evaluation (M06 only, ADR-0004) | Question set, rubric and runs for Math, Physics, Chemistry and Biology; reasoning metrics per subject. Extraction, Genie and translation stay deferred |
-| **S6** | Cross-browser, accessibility (i18n deferred with M14) | Compatibility matrix, WCAG findings |
+| **S5** | AI feature evaluation (M06/M07/M13/M14, ADR-0005) | Feature-specific reference data, rubrics and evaluation runs; schedule and effort require re-baselining. M05b extraction remains deferred |
+| **S6** | Cross-browser, accessibility and internationalization | Compatibility matrix, WCAG findings and M14 language/rendering coverage as scheduled after re-baselining |
 | **S7** | Load testing (stress deferred, ADR-0002) | Approved load scenarios within the capacity rules, load report |
 | **S8** | Agents A1-A3 | Agent harness, charter execution, persona exploration, comparison to scripted suite |
 | **S9** | Agents A4-A5 and hardening | Oracle agents, change detection, nightly CI run, flake reduction, final report |
 
-Re-plan every sprint using actual velocity (hours completed vs planned). At 20 h/week the same plan runs to about 13 sprints, so later themes shift out accordingly. Fast-track (section 9.4, ADR-0003): each sprint is compressed to 1-3 working days (about 22 in total), with a short plan, review, retro and burndown for each; S5 covers only AI reasoning (ADR-0004). Stress testing in S7 is deferred until a staging environment exists (ADR-0002).
+Re-plan every sprint using actual velocity (hours completed vs planned). At 20 h/week the same plan runs to about 13 sprints, so later themes shift out accordingly. Fast-track (section 9.4, ADR-0003): each sprint is compressed to 1-3 working days (about 22 in total), with a short plan, review, retro and burndown for each; S5 covers AI feature evaluation for M06/M07/M13/M14 under ADR-0005; exact sequencing and effort require re-baselining. Stress testing in S7 is deferred until a staging environment exists (ADR-0002).
 
 ## 11. Entry and Exit Criteria
 
@@ -495,7 +495,7 @@ Requirement/risk coverage, pass rate by run, defect density and escape analysis,
 | Owner authorization is verbal only | Med | High | Get written confirmation of the load limits before any load test; record the verbal approval in `AUTHORIZATION.md` |
 | The app's source code leaks into this public repo | Med | High | Keep the checkout outside the repo and git-ignored; never commit the zip, deployment files or the financial model; ask the owner how app-level unit tests should be delivered |
 | Owner limits or declines load and stress testing | Med | Med | Reduce to single scenarios (see 9.3); document the gap |
-| M05b extraction remains deferred; M07, M13 and M14 are in scope under ADR-0005 and their risks require active test coverage | High | Med | List M05b, M07, M13, M14 as untested in the final report; revisit if the owner grants quota |
+| AI quota/cost may be insufficient for in-scope M06/M07/M13/M14 evaluation | High | Med | Agree feature-level quota/cost limits, prioritize representative synthetic cases, and report any untested coverage transparently; M05b remains deferred |
 | AI quota too small for the reasoning evaluation | High | Med | Ask the owner to raise it to about 70 generations; fall back to a few questions per subject and report the result as anecdotal |
 | Reference solutions written by the tester contain errors | Med | High | Second-source check of every answer key; disputed items dropped and logged |
 | Authorization scope ambiguity (security testing) | Med | High | Written scope; non-destructive only |
