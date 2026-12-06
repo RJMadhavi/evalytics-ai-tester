@@ -13,7 +13,7 @@ This project tests [Evalytics](https://evalytics.in), an AI-powered online exam 
 3. **Load testing:** measure behaviour under expected concurrent use, such as a class taking an exam at once. There is no staging environment, so this runs on dedicated QA academies in gradual steps (target up to 500 students), within the capacity rules and only as far as the owner confirms in writing.
 4. **Stress testing (deferred):** find where the app degrades as load grows beyond normal. Not run while there is no staging environment, and never against production (see ADR-0002).
 5. **Security testing:** authorized and non-destructive checks of authentication, authorization, session handling, lockout and tenant isolation.
-6. **Testing the underlying AI functionality (narrowed):** the reasoning of the AI's step-by-step solutions to Math, Physics, Chemistry and Biology problems is tested (see ADR-0004). Upload and extraction, equation conversion, translation and the Genie assistant are out of scope for now (see ADR-0001).
+6. **Testing the underlying AI functionality:** M06 explanations, M07 equation conversion, M13 Genie and M14 AI-translated exams are in scope under ADR-0004 and ADR-0005. M05b PDF/DOCX question extraction remains deferred.
 7. **Accessibility testing:** WCAG 2.2 AA checks, automated and manual, including keyboard and screen-reader use.
 8. **API testing:** contract, negative and authorization tests on the endpoints the app uses.
 9. **AI agents for testing:** set up agents that test the existing features and also pick up new ones as the app changes, and benchmark them against the scripted tests.
@@ -57,7 +57,7 @@ reports/       Run summaries and dashboards
 ## Test approach at a glance
 
 - **Risk-based:** tenant isolation, exam timing and scoring, and authentication are the highest priority.
-- **AI features:** non-deterministic output is evaluated with a hand-made question set that has reference solutions, deterministic answer checks and rubric scoring with human review, rather than exact-match assertions. Only the reasoning of generated solutions is tested for now (ADR-0001, ADR-0004).
+- **AI features:** M06, M07, M13 and M14 are evaluated with feature-specific reference data, semantic checks, rubrics and human review rather than exact-match assertions. M05b extraction alone remains deferred (ADR-0005).
 - **Performance:** load tests are scripted, throttled and gradual (target up to 500 students, only as far as the owner approves in writing), with abort rules. Stress testing is deferred while there is no staging environment.
 - **AI agents:** built in stages after the scripted baseline exists, so there is ground truth to measure them against.
 
@@ -67,14 +67,11 @@ Full detail: [`docs/testplan/TEST-PLAN.md`](docs/testplan/TEST-PLAN.md)
 
 These modules are not being tested. They will be listed as untested in the final report, not as passed.
 
-| Module                                            | Reason                                                                                   |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| M05b Question upload and AI extraction (PDF/DOCX) | AI feature, deferred (ADR-0001). Questions are entered by hand instead (M05a, in scope). |
-| M07 Equation converter                            | AI feature, deferred (ADR-0001)                                                          |
-| M13 Genie AI assistant                            | AI feature, deferred (ADR-0001)                                                          |
-| M14 Multilingual (AI-translated exams)            | AI feature, deferred (ADR-0001)                                                          |
+| Module | Reason |
+|---|---|
+| M05b Question upload and AI extraction (PDF/DOCX) | Deferred by project scope decision (ADR-0005). Questions are entered by hand instead (M05a, in scope). |
 
-M06 AI explanations is in scope for reasoning quality only (ADR-0004). Run `python scripts/coverage_check.py` for the live list.
+M06, M07, M13 and M14 are in scope for feature-specific AI evaluation (ADR-0004 and ADR-0005). Run `python scripts/coverage_check.py` for the live list.
 
 ## Agent testing roadmap
 
@@ -83,10 +80,10 @@ M06 AI explanations is in scope for reasoning quality only (ADR-0004). Run `pyth
 | A1    | Agent-assisted test authoring                                                                                                                                                           | Not started |
 | A2    | Agent-executed scripted charters                                                                                                                                                        | Not started |
 | A3    | Persona-based exploratory agents                                                                                                                                                        | Not started |
-| A4    | Oracle agents that check scoring, results and analytics against hand-calculated answer keys, and AI-generated solutions against reference solutions (other AI-feature oracles deferred) | Not started |
+| A4    | Oracle agents that check scoring, results and analytics against hand-calculated answer keys, and evaluate approved M06/M07/M13/M14 outputs against feature-specific references and rubrics (M05b extraction deferred) | Not started |
 | A5    | Orchestrated multi-agent nightly run in CI, including checks on newly released features                                                                                                 | Not started |
 
-Agent guardrails: domain allow-list, action allow-list (no account deletion or payment, no upload, Genie or translation, and no AI explanation generation outside the planned evaluation run), rate and spend caps, kill switch, observe-and-report only.
+Agent guardrails: domain allow-list, action allow-list (no account deletion or payment; no autonomous AI-quota use; M05b upload/extraction remains excluded), rate and spend caps, kill switch, observe-and-report only. M06/M07/M13/M14 evaluations run only in planned, owner-approved sessions.
 
 ## Project status
 
@@ -110,7 +107,7 @@ Estimates are re-baselined after Sprint 0. See the test plan, section 9.
 - Only my own QA academies (including dedicated load-test academies) are tested, with synthetic data and dedicated test mailboxes.
 - Automation is throttled to avoid affecting server capacity or real users, and follows the rules in [`docs/governance/CAPACITY-RULES.md`](docs/governance/CAPACITY-RULES.md).
 - There is no staging environment. Load and security testing run on my own QA academies within limits agreed with the owner, load limits are confirmed in writing before any load test, and stress testing is not run.
-- AI features are used only where planned: AI explanations are generated in planned evaluation runs within the quota the owner agrees. Upload, Genie, equation conversion and translation are not used.
+- AI features are used only in planned evaluation runs within owner-approved quota and cost limits. Agents must not autonomously consume AI quota. M05b upload/extraction remains excluded.
 - Security findings are kept private and disclosed to the owner before anything is published. Public write-ups redact tenant-specific details.
 
 ## Sprint working guide
