@@ -38,7 +38,7 @@ Work is organised in Scrum-style sprints, each with a plan, review, retro and bu
 ## Repository layout
 
 ```text
-docs/          Test plan, module list (modules.yaml), estimates, governance (authorization, capacity rules), risk register, ADRs
+docs/          Test plan, module list (modules.yaml), feature-based test inventory, estimates, governance (authorization, capacity rules), risk register, ADRs
 backlog/       Epics, stories, tasks, bugs, spikes
 sprints/       Per-sprint plan, review, retro, burndown
 test-cases/    Manual and automated case specifications
