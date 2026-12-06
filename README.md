@@ -93,7 +93,7 @@ Agent guardrails: domain allow-list, action allow-list (no account deletion or p
 | Sprint | Theme                                        | Status      |
 | ------ | -------------------------------------------- | ----------- |
 | S0     | Foundations and recon                        | Partially achieved — closed with carryovers |
-| S1     | Test design and manual functional baseline   | Planned     |
+| S1     | Test design and manual functional baseline   | In progress (2026-11-28 to 2026-12-07) |
 | S2     | Automation framework and P0 smoke            | Planned     |
 | S3     | P0/P1 functional automation                  | Planned     |
 | S4     | Security and API                             | Planned     |
