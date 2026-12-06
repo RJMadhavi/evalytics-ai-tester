@@ -33,3 +33,58 @@ Next: reconcile the theme, selected work-item IDs and Sprint 0 carryovers. Add h
 Hours spent this session: Not recorded.
 Estimated work remaining (hours): Not established.
 Evidence: sprints/sprint-01/plan.md; Sprint 0 closeout PR #27.
+
+## Work Log — Sprint 1 - 2026-12-06
+
+### 1. Master Test Inventory
+
+**Status: Completed**
+
+- Consolidated 217 candidate test cases into a feature-based Excel workbook.
+- Organized the cases by feature, with a separate tab for each in-scope feature.
+- Added a summary tab and an explanation of the master inventory approach.
+- Reviewed and merged PR #29.
+- The inventory represents proposed test coverage; it does not indicate that the cases have been executed.
+
+### 2. P0/P1 Test-Readiness Matrix
+
+**Status: Draft created; review in progress**
+
+- Created the Sprint 1 P0/P1 Test-Readiness Matrix covering all 217 candidate test cases.
+- Added proposed P0, P1, P2 and P3 classifications.
+- Documented readiness gates, execution constraints and known blockers.
+- Identified an initial shortlist of 140 proposed P0/P1 cases.
+- Created PR #30 for review. PR remains unmerged pending approval.
+
+### 3. M01 — Academy Creation and Onboarding Review
+
+**Status: In progress**
+
+- Began reviewing the 48 candidate test cases under M01.
+- Reviewed the proposed priority classifications and discussed their risk implications.
+- User review decisions recorded during discussion:
+  - EVA-TC0042 — P0
+  - EVA-TC0048 — P0
+- Remaining M01 priorities and their rationale are still under review.
+- No GitHub changes have been made for these review decisions.
+- No M01 test cases have been executed.
+
+### 4. Outstanding Work
+
+- Complete M01 priority review.
+- Review the remaining feature modules.
+- Incorporate approved decisions into the P0/P1 matrix.
+- Reconcile Sprint 1 capacity, commitment, theme and work-item references.
+- Select the first execution subset.
+- Resolve authorization and environment readiness requirements.
+
+### 5. Execution and Authorization Status
+
+- Test execution results recorded: 0.
+- Execution-ready cases: 0, according to the current matrix.
+- Live testing remains subject to written authorization and the applicable environment and safety requirements.
+- No application repository modifications have been made or authorized.
+
+### 6. Next Planned Activity
+
+Continue the M01 priority review, then proceed to M02, M03 and M18.
