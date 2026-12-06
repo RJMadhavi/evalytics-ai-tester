@@ -18,17 +18,17 @@ Estimated work remaining (hours):
 Evidence:
 ```
 
-## Sprint 1 setup — 2026-12-06
+## Sprint 1 documentation update — 2026-12-06
 
-Done: Sprint 0 closeout documentation was merged to main. Sprint 1 tracking-file setup has begun in a separate pull request.
+Done: Sprint 0 closeout documentation was merged to main. The sprint owner confirmed that Sprint 1 is already underway and that its schedule is 2026-11-28 through 2026-12-07. Sprint 1 tracking-file setup is being documented in a separate pull request.
 
 Blocked / planning questions:
-- The existing Sprint 1 plan has conflicting dates: front matter says 2026-11-28 to 2026-12-11; body says three working days and leaves dates blank.
+- Schedule resolved by sprint owner: 2026-11-28 to 2026-12-07. The earlier front-matter end date and blank body dates have been corrected.
 - Capacity and commitment conflict: front matter says 40 h capacity / 32 h committed; body says approximately 23 h available / 20 h committed.
 - Work-item IDs remain placeholders (EVA-S____, EVA-SP____, EVA-T____); no matching Sprint 1 work items are confirmed in this plan.
 - Sprint 0 carryovers need to be considered during Sprint 1 selection.
 
-Next: confirm Sprint 1 dates, available hours, commitment and selected work-item IDs before treating the plan as baselined.
+Next: reconcile available hours, committed effort, theme and selected work-item IDs. Add historical work-session details only where reliable records exist.
 
 Hours spent this session: Not recorded.
 Estimated work remaining (hours): Not established.
