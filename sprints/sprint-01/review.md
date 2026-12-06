@@ -6,8 +6,8 @@
 
 - Sprint ID: S01
 - Theme: Test design and manual functional baseline (as stated in the plan body)
-- Start date: Awaiting confirmation
-- End date: Awaiting confirmation
+- Start date: 2026-11-28
+- End date: 2026-12-07
 - Sprint goal: P0 and P1 areas have reviewed test cases and a first round of exploratory testing, and the AI reasoning question set is started (as stated in the plan)
 - Goal result: Not assessed
 - Closeout decision: Not assessed
