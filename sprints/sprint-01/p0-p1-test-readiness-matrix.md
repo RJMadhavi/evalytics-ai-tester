@@ -1,10 +1,10 @@
 # Sprint 1 — P0/P1 Test-Readiness Matrix
 
-**Status:** Draft for QA review — first-pass risk triage, not owner-approved priorities
+**Status:** QA owner reviewed and accepted the matrix baseline; case-level decisions continue to be recorded during feature reviews
 **Sprint:** S01 — 2026-11-28 to 2026-12-07
 **Source:** `docs/test-inventory/features/` and `docs/modules.yaml` (merged master inventory; 217 candidate cases)
 
-> This matrix is a planning aid. All 217 rows are design candidates, not executed tests. Proposed case priorities are an initial risk-based assessment for review; they are not approved acceptance criteria and must not be treated as inherited from module priority.
+> This matrix is a planning aid. All 217 rows are design candidates, not executed tests. Proposed case priorities are risk-based assessments, not acceptance criteria, and must not be treated as inherited from module priority. QA-owner review decisions are reflected where recorded; remaining case-level reviews may result in further changes.
 
 ## 1. Priority definitions used for this first pass
 
@@ -23,20 +23,21 @@ Priorities are proposed from scenario impact and module context. P0/P1 labels in
 |---|---:|
 | Candidate test cases reviewed in this first pass | 217 |
 | Proposed P0 | 52 |
-| Proposed P1 | 88 |
-| Proposed P2 | 57 |
+| Proposed P1 | 89 |
+| Proposed P2 | 56 |
 | Proposed P3 | 20 |
 | Execution results recorded | 0 |
 | Cases considered execution-ready by this document | 0 |
 
 ## 3. P0/P1 candidate shortlist
 
-These are the cases to review first. `Readiness blockers` are inferred from the current case text and must be confirmed. A case can be a P0/P1 priority while still being blocked from execution.
+These are the cases to review first. `Readiness blockers` are inferred from the current case text and must be confirmed. A case can be a P0/P1 priority while still being blocked from execution. The P0/P1 shortlist now contains 141 cases.
 
 | Test case | Feature | Scenario | Proposed priority | Readiness blockers / review needed | Execution status |
 |---|---|---|---|---|---|
-| EVA-TC0042 | M01 — Academy Creation and Onboarding | Verify registration notification email | P0 — proposed | Product-rule clarification | Not run — design only |
-| EVA-TC0048 | M01 — Academy Creation and Onboarding | Verify academy data isolation after provisioning | P0 — proposed | Review expected result and test data | Not run — design only |
+| EVA-TC0042 | M01 — Academy Creation and Onboarding | Verify registration notification email | P0 — owner-reviewed | Product-rule clarification: confirm whether email is sent and its role in registration/approval | Not run — design only |
+| EVA-TC0048 | M01 — Academy Creation and Onboarding | Verify academy data isolation after provisioning | P0 — owner-reviewed | Review expected result and test data | Not run — design only |
+| EVA-TC0046 | M01 — Academy Creation and Onboarding | Public landing page accessible; pending owner authentication denied | P1 — owner-reviewed | Confirm pending-state policy/error wording; approved environment and test account; authorization gate | Not run — design only |
 | EVA-TC0101 | M02 — Authentication and Session | Login with valid owner credentials | P1 — proposed | Review expected result and test data | Not run — design only |
 | EVA-TC0102 | M02 — Authentication and Session | Login with valid teacher credentials | P1 — proposed | Review expected result and test data | Not run — design only |
 | EVA-TC0103 | M02 — Authentication and Session | Login with valid student credentials | P1 — proposed | Review expected result and test data | Not run — design only |
@@ -226,7 +227,7 @@ These cases remain in the master inventory and are not discarded. They are not i
 | EVA-TC0043 | M01 — Academy Creation and Onboarding | Verify approval activates academy | P2 — proposed |
 | EVA-TC0044 | M01 — Academy Creation and Onboarding | Verify rejection behavior | P2 — proposed |
 | EVA-TC0045 | M01 — Academy Creation and Onboarding | Verify first owner login after approval | P2 — proposed |
-| EVA-TC0046 | M01 — Academy Creation and Onboarding | Verify unapproved academy cannot be accessed | P2 — proposed |
+| EVA-TC0046 | M01 — Academy Creation and Onboarding | Verify public landing page accessible; pending owner authentication denied | P1 — owner-reviewed |
 | EVA-TC0047 | M01 — Academy Creation and Onboarding | Verify initial owner dashboard and setup | P2 — proposed |
 | EVA-TC0607 | M07 — Equation Converter | Convert Unicode and image inputs | P2 — proposed |
 | EVA-TC0608 | M07 — Equation Converter | Handle empty, malformed or unsupported input | P2 — proposed |
