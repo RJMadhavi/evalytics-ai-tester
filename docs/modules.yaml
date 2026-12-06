@@ -67,10 +67,9 @@ modules:
 
   - id: M07
     name: Equation converter
-    scope: skipped
+    scope: in
     priority: P2          # proposed
-    reason: AI feature, descoped by choice (uses AI conversion).
-    skipped_on: 2026-11-27
+    epics: [E11]
 
   - id: M08
     name: Test paper builder
@@ -104,17 +103,15 @@ modules:
 
   - id: M13
     name: Genie AI assistant
-    scope: skipped
+    scope: in
     priority: P1
-    reason: AI feature, descoped by choice (uses AI quota).
-    skipped_on: 2026-11-27
+    epics: [E11]
 
   - id: M14
     name: Multilingual (AI-translated exams)
-    scope: skipped
+    scope: in
     priority: P2
-    reason: AI feature, descoped by choice (relies on AI translation).
-    skipped_on: 2026-11-27
+    epics: [E11]
 
   - id: M15
     name: Activity log and error tracking
