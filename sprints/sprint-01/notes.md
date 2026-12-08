@@ -63,16 +63,17 @@ Evidence: sprints/sprint-01/plan.md; Sprint 0 closeout PR #27.
 - Began reviewing the 48 candidate test cases under M01.
 - Reviewed the proposed priority classifications and discussed their risk implications.
 - User review decisions recorded during discussion:
-  - EVA-TC0042 — P0
-  - EVA-TC0048 — P0
+  - EVA-TC0042 — P0; pending-state and owner approval-email coverage consolidated from TC0041.
+  - EVA-TC0048 — P0; academy data isolation.
   - EVA-TC0046 — P1; public landing page and sign-in page remain available, but authentication for the pending academy is denied with the invalid login/password message and protected academy resources remain inaccessible.
+  - Additional approved M01 priorities and expected-result clarifications are recorded in the consolidated M01 review-decision entry below.
 - TC0046's test description and expected results were refined based on the QA owner's workflow clarification.
-- M01 review continues for the remaining cases; no test execution has occurred.
+- M01 case-by-case review decisions are complete for the cases listed in the M01 review-decision entry below. The consolidated documentation update is being added to PR #31.
 - No M01 test cases have been executed.
 
 ### 4. Outstanding Work
 
-- Complete M01 priority review.
+- Publish the completed M01 review decisions through PR #31 and obtain the QA owner's final review.
 - Review the remaining feature modules.
 - Incorporate approved decisions into the P0/P1 matrix.
 - Reconcile Sprint 1 capacity, commitment, theme and work-item references.
@@ -88,4 +89,23 @@ Evidence: sprints/sprint-01/plan.md; Sprint 0 closeout PR #27.
 
 ### 6. Next Planned Activity
 
-Continue the M01 priority review, then proceed to M02, M03 and M18.
+Review the consolidated M01 documentation in PR #31; after it is accepted, proceed to M02, M03 and M18.
+
+
+## M01 review decisions — consolidated for PR #31 — 2026-12-07
+
+The QA owner reviewed the M01 cases in discussion. The following decisions are reflected in the feature inventory and readiness matrix; all remain design-only and unexecuted.
+
+- EVA-TC0020 — P1: both sessions may see a subdomain as available; the conflict is detected when the second Create Academy submission occurs. The first submission succeeds; the second receives a clear no-longer-available message. At most one academy receives the host.
+- EVA-TC0042 — P0: consolidated EVA-TC0041 pending-state coverage and EVA-TC0042 notification coverage. The academy remains internally Pending Approval and inactive; the owner does not see that internal state and cannot access the authenticated dashboard before approval. When approved, the owner receives an email confirming approval and providing the correct academy access information. TC0041 is merged into TC0042, not deleted as coverage.
+- EVA-TC0043 — P1: an authorized approval activates the academy, and its assigned subdomain continues to resolve to the correct tenant; the owner can then sign in.
+- EVA-TC0044 — Out of Scope, Pending Product Requirements: rejection workflow behavior is undefined. No rejection behavior is assumed or executed; retain the candidate for future reconsideration.
+- EVA-TC0045 — P1: successful first owner login after approval establishes the owner session in the correct academy.
+- EVA-TC0046 — P1: public landing page and sign-in page remain accessible for a pending academy, but authentication and protected-resource access are denied.
+- EVA-TC0047 — P1: after successful first login, the owner lands on the Dashboard of their own approved academy. No unconfirmed setup checklist is assumed.
+- EVA-TC0048 — P0: academy data isolation after provisioning.
+- EVA-TC0049 — new candidate, P1: invalid credentials are rejected; normal password recovery restores an approved owner's access without another registration or approval and preserves the academy association.
+
+The M01 candidate count remains 48: TC0041's coverage is consolidated into TC0042, and the new TC0049 is added as a replacement candidate. The overall master inventory remains 217 candidates. Four existing M01 cases (TC0020, TC0043, TC0045 and TC0047) move from proposed P2 to owner-reviewed P1; TC0049 is added as P1, while TC0041 is no longer a separate row. TC0044 remains in the inventory but is excluded from current scope pending product requirements. The matrix therefore records 216 prioritized candidates plus one out-of-scope candidate; the P0/P1 shortlist contains 146 cases.
+
+No test execution occurred. Registration, approval and password-recovery tests remain subject to written authorization, approved environment, controlled test data and mailbox, and the applicable safety gates. No application repository changes were made.
