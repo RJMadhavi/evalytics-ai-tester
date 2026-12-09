@@ -18,147 +18,116 @@ Estimated work remaining (hours):
 Evidence:
 ```
 
-## Sprint 1 documentation update — 2026-12-06
+## Documentation and review work — 2026-12-06
 
-Done: Sprint 0 closeout documentation was merged to main. The sprint owner confirmed that Sprint 1 is already underway and that its schedule is 2026-11-28 through 2026-12-07. The owner also agreed to use approximately 23 h available capacity and approximately 20 h committed effort. Sprint 1 tracking-file setup is being documented in a separate pull request.
+Done: Sprint 0 closeout documentation was merged to main. The sprint owner confirmed that Sprint 1 is already underway and that its schedule is 2026-11-28 through 2026-12-07. The owner also agreed to use approximately 23 h available capacity and approximately 20 h committed effort. Sprint 1 tracking-file setup was documented in a separate pull request.
 
 Blocked / planning questions:
-- Schedule, capacity and commitment are resolved by the sprint owner: 2026-11-28 to 2026-12-07, approximately 23 h available and 20 h committed.
-- Work-item IDs remain placeholders (EVA-S____, EVA-SP____, EVA-T____); no matching Sprint 1 work items are confirmed in this plan.
-- The intended sprint theme remains to be confirmed.
-- Sprint 0 carryovers need to be considered during Sprint 1 selection.
-
-Next: reconcile the theme, selected work-item IDs and Sprint 0 carryovers. Add historical work-session details only where reliable records exist.
+- Schedule, capacity and commitment were resolved by the sprint owner: 2026-11-28 to 2026-12-07, approximately 23 h available and 20 h committed.
+- Work-item IDs remained placeholders; no matching Sprint 1 work items were confirmed in the plan.
+- The original plan contains a theme discrepancy; it is preserved in the closeout record.
+- Actual hours and historical remaining-effort values were not recorded.
 
 Hours spent this session: Not recorded.
 Estimated work remaining (hours): Not established.
 Evidence: sprints/sprint-01/plan.md; Sprint 0 closeout PR #27.
 
-## Work Log — Sprint 1 - 2026-12-06
+## Work Log — Sprint 1 — 2026-12-06
 
 ### 1. Master Test Inventory
 
 **Status: Completed**
-
-- Consolidated 217 candidate test cases into a feature-based Excel workbook.
-- Organized the cases by feature, with a separate tab for each in-scope feature.
-- Added a summary tab and an explanation of the master inventory approach.
-- Reviewed and merged PR #29.
+- Consolidated 217 candidate test cases into a feature-based Excel workbook, with a separate tab for each in-scope feature, a summary tab and an explanation of the master inventory approach.
+- PR #29 was reviewed and merged.
 - The inventory represents proposed test coverage; it does not indicate that the cases have been executed.
 
 ### 2. P0/P1 Test-Readiness Matrix
 
 **Status: Reviewed and merged; baseline accepted**
-
 - Created the Sprint 1 P0/P1 Test-Readiness Matrix covering all 217 candidate test cases.
-- Added proposed P0, P1, P2 and P3 classifications.
-- Documented readiness gates, execution constraints and known blockers.
-- Identified an initial shortlist of 140 proposed P0/P1 cases.
-- Created PR #30; the QA owner reviewed and merged it. The matrix is accepted as the Sprint 1 baseline.
+- Added proposed P0, P1, P2 and P3 classifications and documented readiness gates, execution constraints and known blockers.
+- The initial shortlist was 140 proposed P0/P1 cases. Subsequent M01 review decisions brought the shortlist to 146.
+- PR #30 was reviewed and merged. The matrix is accepted as the Sprint 1 planning baseline.
 
 ### 3. M01 — Academy Creation and Onboarding Review
 
-**Status: In progress**
+**Status: Reviewed; PR #31 merged**
+- Reviewed the 48 candidate cases and recorded case-level decisions.
+- Consolidated TC0041 pending-state coverage into TC0042 notification coverage without losing coverage; added TC0049 as a replacement candidate.
+- Retained TC0044 as out of scope pending product requirements.
+- Updated priorities and expected-result clarifications as recorded in the M01 review-decision entry.
+- PR #31, including the M01 inventory, Sprint 1 matrix and notes updates, was reviewed and merged.
+- No M01 test cases were formally executed.
 
-- Began reviewing the 48 candidate test cases under M01.
-- Reviewed the proposed priority classifications and discussed their risk implications.
-- User review decisions recorded during discussion:
-  - EVA-TC0042 — P0; pending-state and owner approval-email coverage consolidated from TC0041.
-  - EVA-TC0048 — P0; academy data isolation.
-  - EVA-TC0046 — P1; public landing page and sign-in page remain available, but authentication for the pending academy is denied with the invalid login/password message and protected academy resources remain inaccessible.
-  - Additional approved M01 priorities and expected-result clarifications are recorded in the consolidated M01 review-decision entry below.
-- TC0046's test description and expected results were refined based on the QA owner's workflow clarification.
-- M01 case-by-case review decisions are complete for the cases listed in the M01 review-decision entry below. The consolidated documentation update is being added to PR #31.
-- No M01 test cases have been executed.
+### 4. M02 — Authentication and Session Review
 
-### 4. Outstanding Work
+**Status: TC0101–TC0111 documented; PR #34 merged. Remaining security cases deferred.**
+- Continued M02 review using QA-owner-provided observations and discussion.
+- Documented TC0101–TC0111, including exact user-facing validation/authentication messages where available, remember-me label, session-expiry observations, logout/browser-Back behavior, password-reset UI and reset-link observations.
+- Recorded QA Issue #32 for the logout/browser-Back observation; the issue's defect assessment is P2. PR #33 established the QA defect-reporting and verification workflow.
+- PR #34 updated M02 authentication/session documentation, the Sprint 1 readiness matrix and work-session notes; it was reviewed and merged.
+- The former combined TC0112 was proposed for separation into TC0112 account lockout and TC0113 concurrent sessions in PR #35. As of this closeout, PR #35 remains open and unmerged; the split is not yet part of main.
+- On 2026-12-09, the QA owner asked to defer the remaining M02 security cases for a later sprint. Keep them as carryovers, not dropped coverage.
 
-- Publish the completed M01 review decisions through PR #31 and obtain the QA owner's final review.
-- Review the remaining feature modules.
-- Incorporate approved decisions into the P0/P1 matrix.
-- Reconcile Sprint 1 capacity, commitment, theme and work-item references.
-- Select the first execution subset.
-- Resolve authorization and environment readiness requirements.
+### 5. Execution, authorization and readiness
 
-### 5. Execution and Authorization Status
+- Formal test execution results recorded for Sprint 1: 0.
+- The readiness matrix baseline recorded 0 cases as execution-ready.
+- `docs/governance/AUTHORIZATION.md` remains Draft with material scope, environment, validity and limit fields unconfirmed. No live test execution is authorized by this sprint closeout.
+- No application repository modifications were made.
 
-- Test execution results recorded: 0.
-- Execution-ready cases: 0, according to the current matrix.
-- Live testing remains subject to written authorization and the applicable environment and safety requirements.
-- No application repository modifications have been made or authorized.
+### 6. Closeout and carryovers — recorded 2026-12-09
 
-### 6. Next Planned Activity
+Sprint 1 is **Partially Achieved — Closed with carryovers**. The inventory, readiness baseline, M01 review and M02 design review were advanced, but the full sprint goal was not met. The planned exploratory test execution and AI reasoning question-set start are not evidenced as completed. No actual-hours or velocity figures are available.
 
-Review the consolidated M01 documentation in PR #31; after it is accepted, proceed to M02, M03 and M18.
+Carryovers:
+- Continue feature-by-feature test-case review, beginning with M03 Roles and Approvals; then sequence remaining modules using module risk and dependencies.
+- Defer M02 account-lockout and concurrent-session cases (TC0112/TC0113 split proposed in open PR #35) until later, with written authorization and explicit limits required before execution.
+- Resolve outstanding M02 requirements and priority questions when that feature is revisited.
+- Review remaining P0/P1 modules and update the readiness matrix through traceable PRs.
+- Reassess execution readiness only after written authorization, environment, synthetic data, evidence and safety prerequisites are confirmed.
+- Plan AI reasoning evaluation work only within confirmed AI quota and authorization constraints.
+- Decide the disposition of the older automation-framework PR #1 if that remains in the backlog; no decision is asserted here.
 
-
-## M01 review decisions — consolidated for PR #31 — 2026-12-07
-
-The QA owner reviewed the M01 cases in discussion. The following decisions are reflected in the feature inventory and readiness matrix; all remain design-only and unexecuted.
-
-- EVA-TC0020 — P1: both sessions may see a subdomain as available; the conflict is detected when the second Create Academy submission occurs. The first submission succeeds; the second receives a clear no-longer-available message. At most one academy receives the host.
-- EVA-TC0042 — P0: consolidated EVA-TC0041 pending-state coverage and EVA-TC0042 notification coverage. The academy remains internally Pending Approval and inactive; the owner does not see that internal state and cannot access the authenticated dashboard before approval. When approved, the owner receives an email confirming approval and providing the correct academy access information. TC0041 is merged into TC0042, not deleted as coverage.
-- EVA-TC0043 — P1: an authorized approval activates the academy, and its assigned subdomain continues to resolve to the correct tenant; the owner can then sign in.
-- EVA-TC0044 — Out of Scope, Pending Product Requirements: rejection workflow behavior is undefined. No rejection behavior is assumed or executed; retain the candidate for future reconsideration.
-- EVA-TC0045 — P1: successful first owner login after approval establishes the owner session in the correct academy.
-- EVA-TC0046 — P1: public landing page and sign-in page remain accessible for a pending academy, but authentication and protected-resource access are denied.
-- EVA-TC0047 — P1: after successful first login, the owner lands on the Dashboard of their own approved academy. No unconfirmed setup checklist is assumed.
-- EVA-TC0048 — P0: academy data isolation after provisioning.
-- EVA-TC0049 — new candidate, P1: invalid credentials are rejected; normal password recovery restores an approved owner's access without another registration or approval and preserves the academy association.
-
-The M01 candidate count remains 48: TC0041's coverage is consolidated into TC0042, and the new TC0049 is added as a replacement candidate. The overall master inventory remains 217 candidates. Four existing M01 cases (TC0020, TC0043, TC0045 and TC0047) move from proposed P2 to owner-reviewed P1; TC0049 is added as P1, while TC0041 is no longer a separate row. TC0044 remains in the inventory but is excluded from current scope pending product requirements. The matrix therefore records 216 prioritized candidates plus one out-of-scope candidate; the P0/P1 shortlist contains 146 cases.
-
-No test execution occurred. Registration, approval and password-recovery tests remain subject to written authorization, approved environment, controlled test data and mailbox, and the applicable safety gates. No application repository changes were made.
-
-
-## Work session — 2026-12-07 (yesterday)
-
-**Done**
-- Completed the M01 case-by-case review decisions and consolidated the approved changes for M01.
-- PR #31, covering M01 inventory, Sprint 1 readiness-matrix and review-note updates, was approved and merged.
-- Confirmed the feature-by-feature PR approach: M02 is to be documented in its own review PR to preserve traceability.
-- Continued M02 authentication/session review, including owner login, teacher/student login context, login validation, remember-me, session expiry and logout observations.
-
-**Blocked / not completed**
-- M02 documentation had not yet been updated in GitHub.
-- No formal test execution was performed; authorization and execution gates remain applicable.
-- M02 priorities and remaining expected-result decisions were still under review.
-
-**Next**
-- Continue M02 review, document evidence-backed observations, and prepare a dedicated M02 review PR after authorization.
-
-Hours spent this session: Not recorded.
-Estimated work remaining (hours): Not established.
-Evidence: PR #31; `docs/test-inventory/features/M02_authentication_session.md` review discussion.
+Hours spent: Not recorded.
+Velocity: Not calculated.
+Evidence: PRs #29–#35; QA Issue #32; M01 and M02 feature inventories; Sprint 1 readiness matrix; authorization document.
 
 ## Post-sprint follow-up — 2026-12-08
 
-**Done**
-- Continued Sprint 1 M02 review after the planned 2026-12-07 sprint end; refined TC0101–TC0109 using owner-provided product observations.
-- Recorded dynamic owner-dashboard expectations and clarified that an academy owner may also act as a teacher while retaining owner capabilities.
-- Clarified that teacher-only accounts can register using the Teacher role and subsequently log in with their own credentials; exact teacher permissions/approval requirements remain open.
-- Recorded student login context and distinguished student account-creation/joining routes from the login test itself.
-- Captured exact login validation and authentication messages for TC0104–TC0106.
-- Recorded the advertised `Keep me logged in for 30 days` option while leaving actual browser-restart persistence unverified.
-- Documented reported idle-session expiry behavior and the repeated credential-submission observation; configured timeout remains unknown.
-- Documented logout/browser-Back behavior and linked the observation to QA Issue #32. The defect is assessed P2 because protected navigation redirects to sign-in even though previously rendered dashboard counts remain visible.
-- Reviewed TC0110 password-reset request behavior: reset page, confirmation copy, advertised one-hour expiry, registered-email receipt, and reported invalidation of older links after a newer request.
-- Recovered the Set New Password form observations for TC0111, including field labels, minimum-length and mismatch messages, and the reported acceptance of the existing password.
-- Approved and merged PR #33, establishing the QA defect-reporting and verification workflow; Issue #32 is the first tracked M02 defect.
+This entry records work after the planned 2026-12-07 sprint end; it is not counted as Sprint 1 delivery.
 
-**Blocked / not completed**
-- The exact user-facing message/page for an invalidated or expired reset link is not confirmed in the available review record. Do not use an assumed message as an expected result.
-- Backend enforcement of the advertised one-hour reset-link expiry is not verified.
-- The password-history/reuse policy is not established; existing-password acceptance is recorded as an observation requiring product-owner clarification, not yet as a confirmed defect.
-- Original password-reset email sender, subject and full body remain unconfirmed.
-- M02 case-priority decisions for TC0102, TC0103, TC0109, TC0110 and TC0111 require final review/approval as applicable.
-- No formal test execution was performed. `AUTHORIZATION.md` remains Draft; no live test authorization is implied by these review notes.
+Done:
+- Continued M02 review and refined TC0101–TC0111 using QA-owner-provided observations.
+- Captured exact login validation/authentication messages and the reported password-reset UI/link behavior.
+- Documented logout/browser-Back behavior and linked QA Issue #32.
+- PR #33 established the defect-reporting and verification workflow.
 
-**Next**
-- Complete M02 expected-result and priority review, resolve remaining questions where possible, then prepare a separate M02 PR for owner review.
-- Update the readiness matrix and this work log together with the M02 feature inventory.
-- Keep all application-repository activity read-only.
+Blocked / not completed:
+- Invalid/expired reset-link response, backend one-hour expiry enforcement, password-history policy, original reset-email details and some case priorities remain unresolved.
+- No formal test execution; authorization remains Draft.
 
 Hours spent this session: Not recorded.
 Estimated work remaining (hours): Not established.
-Evidence: QA Issue #32; PR #33; M02 review discussion; current M02 inventory and Sprint 1 readiness matrix.
+Evidence: PR #33; QA Issue #32; M02 review discussion.
+
+## Post-sprint follow-up — 2026-12-09
+
+Done:
+- PR #34 was reviewed and merged. It records the M02 TC0101–TC0111 design updates and corresponding Sprint 1 readiness/work-log changes.
+- Reviewed the combined M02 security case and approved splitting it into distinct account-lockout and concurrent-session cases. The proposed split is in PR #35, which remains open and unmerged.
+- Decided to defer those remaining M02 security cases for a later sprint and continue test design with the next feature module.
+
+Blocked / not completed:
+- PR #35 awaits review/merge decision; do not describe the split as merged.
+- The written authorization document remains Draft. No security test execution is permitted.
+- Actual time spent and remaining effort were not recorded.
+
+Next:
+- Open Sprint 2 after its dates and capacity are confirmed.
+- Continue feature-by-feature test-case review, starting with M03 Roles and Approvals.
+- Preserve M02 lockout/concurrent-session cases as explicit carryovers.
+
+Hours spent this session: Not recorded.
+Estimated work remaining (hours): Not established.
+Evidence: PR #34; PR #35; M02 inventory; AUTHORIZATION.md.
