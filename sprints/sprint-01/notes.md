@@ -109,3 +109,56 @@ The QA owner reviewed the M01 cases in discussion. The following decisions are r
 The M01 candidate count remains 48: TC0041's coverage is consolidated into TC0042, and the new TC0049 is added as a replacement candidate. The overall master inventory remains 217 candidates. Four existing M01 cases (TC0020, TC0043, TC0045 and TC0047) move from proposed P2 to owner-reviewed P1; TC0049 is added as P1, while TC0041 is no longer a separate row. TC0044 remains in the inventory but is excluded from current scope pending product requirements. The matrix therefore records 216 prioritized candidates plus one out-of-scope candidate; the P0/P1 shortlist contains 146 cases.
 
 No test execution occurred. Registration, approval and password-recovery tests remain subject to written authorization, approved environment, controlled test data and mailbox, and the applicable safety gates. No application repository changes were made.
+
+
+## Work session — 2026-12-07 (yesterday)
+
+**Done**
+- Completed the M01 case-by-case review decisions and consolidated the approved changes for M01.
+- PR #31, covering M01 inventory, Sprint 1 readiness-matrix and review-note updates, was approved and merged.
+- Confirmed the feature-by-feature PR approach: M02 is to be documented in its own review PR to preserve traceability.
+- Continued M02 authentication/session review, including owner login, teacher/student login context, login validation, remember-me, session expiry and logout observations.
+
+**Blocked / not completed**
+- M02 documentation had not yet been updated in GitHub.
+- No formal test execution was performed; authorization and execution gates remain applicable.
+- M02 priorities and remaining expected-result decisions were still under review.
+
+**Next**
+- Continue M02 review, document evidence-backed observations, and prepare a dedicated M02 review PR after authorization.
+
+Hours spent this session: Not recorded.
+Estimated work remaining (hours): Not established.
+Evidence: PR #31; `docs/test-inventory/features/M02_authentication_session.md` review discussion.
+
+## Work session — 2026-12-08 (today)
+
+**Done**
+- Continued M02 review and refined TC0101–TC0109 using owner-provided product observations.
+- Recorded dynamic owner-dashboard expectations and clarified that an academy owner may also act as a teacher while retaining owner capabilities.
+- Clarified that teacher-only accounts can register using the Teacher role and subsequently log in with their own credentials; exact teacher permissions/approval requirements remain open.
+- Recorded student login context and distinguished student account-creation/joining routes from the login test itself.
+- Captured exact login validation and authentication messages for TC0104–TC0106.
+- Recorded the advertised `Keep me logged in for 30 days` option while leaving actual browser-restart persistence unverified.
+- Documented reported idle-session expiry behavior and the repeated credential-submission observation; configured timeout remains unknown.
+- Documented logout/browser-Back behavior and linked the observation to QA Issue #32. The defect is assessed P2 because protected navigation redirects to sign-in even though previously rendered dashboard counts remain visible.
+- Reviewed TC0110 password-reset request behavior: reset page, confirmation copy, advertised one-hour expiry, registered-email receipt, and reported invalidation of older links after a newer request.
+- Recovered the Set New Password form observations for TC0111, including field labels, minimum-length and mismatch messages, and the reported acceptance of the existing password.
+- Approved and merged PR #33, establishing the QA defect-reporting and verification workflow; Issue #32 is the first tracked M02 defect.
+
+**Blocked / not completed**
+- The exact user-facing message/page for an invalidated or expired reset link is not confirmed in the available review record. Do not use an assumed message as an expected result.
+- Backend enforcement of the advertised one-hour reset-link expiry is not verified.
+- The password-history/reuse policy is not established; existing-password acceptance is recorded as an observation requiring product-owner clarification, not yet as a confirmed defect.
+- Original password-reset email sender, subject and full body remain unconfirmed.
+- M02 case-priority decisions for TC0102, TC0103, TC0109, TC0110 and TC0111 require final review/approval as applicable.
+- No formal test execution was performed. `AUTHORIZATION.md` remains Draft; no live test authorization is implied by these review notes.
+
+**Next**
+- Complete M02 expected-result and priority review, resolve remaining questions where possible, then prepare a separate M02 PR for owner review.
+- Update the readiness matrix and this work log together with the M02 feature inventory.
+- Keep all application-repository activity read-only.
+
+Hours spent this session: Not recorded.
+Estimated work remaining (hours): Not established.
+Evidence: QA Issue #32; PR #33; M02 review discussion; current M02 inventory and Sprint 1 readiness matrix.
