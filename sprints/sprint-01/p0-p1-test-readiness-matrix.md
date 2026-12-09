@@ -43,17 +43,17 @@ These are the cases to review first. `Readiness blockers` are inferred from the 
 | EVA-TC0046 | M01 — Academy Creation and Onboarding | Public landing page accessible; pending owner authentication denied | P1 — owner-reviewed | Approved environment and test account; authorization gate | Not run — design only |
 | EVA-TC0047 | M01 — Academy Creation and Onboarding | Owner lands on the Dashboard of the approved academy | P1 — owner-reviewed | Approved academy and controlled owner credentials | Not run — design only |
 | EVA-TC0049 | M01 — Academy Creation and Onboarding | Owner login failure handling and password recovery after approval | P1 — owner-reviewed | Controlled mailbox/recovery channel and authorization for account/recovery writes | Not run — design only |
-| EVA-TC0101 | M02 — Authentication and Session | Login with valid owner credentials | P1 — proposed | Review expected result and test data | Not run — design only |
+| EVA-TC0101 | M02 — Authentication and Session | Login with valid owner credentials | P1 — owner-reviewed | Use controlled owner account; verify dynamic dashboard data and tenant context when execution is authorized | Not run — design only |
 | EVA-TC0102 | M02 — Authentication and Session | Login with valid teacher credentials | P1 — proposed | Review expected result and test data | Not run — design only |
 | EVA-TC0103 | M02 — Authentication and Session | Login with valid student credentials | P1 — proposed | Review expected result and test data | Not run — design only |
-| EVA-TC0104 | M02 — Authentication and Session | Reject incorrect password | P1 — proposed | Product-rule clarification | Not run — design only |
-| EVA-TC0105 | M02 — Authentication and Session | Reject unregistered email | P1 — proposed | Product-rule clarification | Not run — design only |
-| EVA-TC0106 | M02 — Authentication and Session | Validate required login fields and email format | P1 — proposed | Review expected result and test data | Not run — design only |
-| EVA-TC0107 | M02 — Authentication and Session | Keep me logged in option | P1 — proposed | Review expected result and test data | Not run — design only |
-| EVA-TC0108 | M02 — Authentication and Session | Session expiry and idle timeout | P1 — proposed | Product-rule clarification | Not run — design only |
-| EVA-TC0109 | M02 — Authentication and Session | Logout invalidates session | P0 — proposed | Review expected result and test data | Not run — design only |
-| EVA-TC0110 | M02 — Authentication and Session | Password reset request | P1 — proposed | Product-rule clarification | Not run — design only |
-| EVA-TC0111 | M02 — Authentication and Session | Password reset with invalid or expired token | P0 — proposed | Product-rule clarification | Not run — design only |
+| EVA-TC0104 | M02 — Authentication and Session | Reject incorrect password | P1 — owner-reviewed | Product-rule clarification | Not run — design only |
+| EVA-TC0105 | M02 — Authentication and Session | Reject unregistered email | P1 — owner-reviewed | Product-rule clarification | Not run — design only |
+| EVA-TC0106 | M02 — Authentication and Session | Validate required login fields and email format | P1 — owner-reviewed | Use controlled account and authorized test setup; observed behavior documented in M02 review | Not run — design only |
+| EVA-TC0107 | M02 — Authentication and Session | Keep me logged in option | P1 — owner-reviewed | Use controlled account and authorized test setup; observed behavior documented in M02 review | Not run — design only |
+| EVA-TC0108 | M02 — Authentication and Session | Session expiry and idle timeout | P1 — owner-reviewed | Product-rule clarification | Not run — design only |
+| EVA-TC0109 | M02 — Authentication and Session | Logout invalidates session | P0 — proposed | Expected behavior reviewed; case priority still requires explicit QA-owner confirmation. Issue #32 tracks the visible cached dashboard after logout (P2 defect assessment) | Not run — design only |
+| EVA-TC0110 | M02 — Authentication and Session | Password reset request | P1 — proposed | UI flow and observed email/link replacement behavior documented; confirm original email details and backend one-hour expiry | Not run — design only |
+| EVA-TC0111 | M02 — Authentication and Session | Password reset with invalid or expired token | P0 — proposed | Superseded-link invalidation reported; exact invalid/expired-link response and backend expiry enforcement not confirmed; clarify password-history policy | Not run — design only |
 | EVA-TC0112 | M02 — Authentication and Session | Repeated failed login attempts and concurrent sessions | P0 — proposed | Authorization/scope gate; Product-rule clarification | Not run — design only |
 | EVA-TC0201 | M03 — Roles and Approvals | Owner can access owner functions | P1 — proposed | Review expected result and test data | Not run — design only |
 | EVA-TC0202 | M03 — Roles and Approvals | Teacher requests access and remains pending | P1 — proposed | Product-rule clarification | Not run — design only |
