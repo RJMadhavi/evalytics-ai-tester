@@ -131,10 +131,10 @@ Hours spent this session: Not recorded.
 Estimated work remaining (hours): Not established.
 Evidence: PR #31; `docs/test-inventory/features/M02_authentication_session.md` review discussion.
 
-## Work session — 2026-12-08 (today)
+## Post-sprint follow-up — 2026-12-08
 
 **Done**
-- Continued M02 review and refined TC0101–TC0109 using owner-provided product observations.
+- Continued Sprint 1 M02 review after the planned 2026-12-07 sprint end; refined TC0101–TC0109 using owner-provided product observations.
 - Recorded dynamic owner-dashboard expectations and clarified that an academy owner may also act as a teacher while retaining owner capabilities.
 - Clarified that teacher-only accounts can register using the Teacher role and subsequently log in with their own credentials; exact teacher permissions/approval requirements remain open.
 - Recorded student login context and distinguished student account-creation/joining routes from the login test itself.
