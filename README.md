@@ -114,6 +114,14 @@ Estimates are re-baselined after Sprint 0. See the test plan, section 9.
 
 See [Practical guide to working with sprints](docs/sprint-working-guide.md) for what to record in `plan.md`, `notes.md`, `burndown.csv`, `review.md` and `retro.md`. Sprint 0 is the worked example.
 
+## Defect management
+
+- [Defect management and QA verification workflow](docs/defect-management-workflow.md)
+- [Defect verification record template](docs/templates/defect-verification-record.md)
+- [Open defects in GitHub Issues](https://github.com/RJMadhavi/evalytics-ai-tester/issues)
+
+Every defect is tracked in a GitHub Issue. Record each QA retest as a new dated issue comment using the verification template; do not overwrite previous results. The Evalytics application repository remains read-only.
+
 ## Documentation
 
 - [Master Test Plan](docs/testplan/TEST-PLAN.md)
