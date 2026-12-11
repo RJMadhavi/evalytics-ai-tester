@@ -1,83 +1,150 @@
-"""Safety rules shared by every automated test and, later, every AI agent.
+"""Shared, network-free safety rules for Evalytics automation."""
 
-These are plain functions with no browser or network code, so they are unit tested
-(see common/tests/test_guardrails.py). The rules come from the test plan, section 2:
-  - only visit allow-listed hosts (exact names, no wildcards)
-  - never send write requests unless a test says so and the owner has approved it
-  - throttle page navigations
-  - stop at once when the kill switch is on
-  - never submit a sign-up form that could really create an academy by accident
-"""
+import json
 import os
 import pathlib
 import re
 import time
-from urllib.parse import urlparse
+from collections.abc import Mapping
+from urllib.parse import urlsplit, urlunsplit
 
-DEFAULT_ALLOWED_HOSTS = ("evalytics.in",)
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 KILL_FILE = pathlib.Path(".local/KILL")
-
-# Hosts that would contradict the site's "zero third-party trackers" claim.
-KNOWN_TRACKERS = (
-    "google-analytics.com", "googletagmanager.com", "doubleclick.net",
-    "facebook.net", "facebook.com", "connect.facebook.net", "hotjar.com",
-    "clarity.ms", "mixpanel.com", "segment.com", "segment.io", "fullstory.com",
-    "amplitude.com", "heap.io", "intercom.io", "sentry.io",
+DEFAULT_HOSTS_FILE = pathlib.Path(__file__).resolve().parents[1] / "config" / "allowed-hosts.json"
+SENSITIVE_KEY = re.compile(
+    r"(password|passwd|token|secret|authorization|api[_-]?key|client[_-]?secret)",
+    re.IGNORECASE,
 )
 
 
 class GuardrailError(RuntimeError):
-    """Raised when a safety rule would be broken."""
+    """Raised when an automation safety rule would be broken."""
+
+
+def load_allowed_hosts(path=None):
+    """Load exact tenant hostnames from the repository-controlled JSON file.
+
+    Environment variables cannot add hosts. This prevents a workflow variable
+    from silently expanding the permitted application scope.
+    """
+    config_path = pathlib.Path(path) if path is not None else DEFAULT_HOSTS_FILE
+    try:
+        config = json.loads(config_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise GuardrailError(f"Cannot read the approved-host configuration: {config_path}") from exc
+
+    hosts = config.get("hosts") if isinstance(config, dict) else None
+    if not isinstance(hosts, list) or not hosts:
+        raise GuardrailError("The approved-host configuration must contain a non-empty 'hosts' list.")
+
+    validated = []
+    for host in hosts:
+        if not isinstance(host, str):
+            raise GuardrailError("Every approved host must be a string.")
+        normalized = host.strip().lower()
+        if (
+            not normalized
+            or normalized != host
+            or "*" in normalized
+            or "/" in normalized
+            or ":" in normalized
+            or normalized == "evalytics.in"
+            or not normalized.endswith(".evalytics.in")
+        ):
+            raise GuardrailError(f"Invalid approved tenant hostname: {host!r}")
+        validated.append(normalized)
+
+    return tuple(dict.fromkeys(validated))
 
 
 def parse_hosts(extra=None):
-    """Allowed hosts: evalytics.in plus any exact names in EVA_ALLOWED_HOSTS.
-
-    Subdomains are NOT allowed automatically. Other academies are real customers,
-    so list only your own test academies, for example "myqa1.evalytics.in,myqa2.evalytics.in".
-    """
-    hosts = list(DEFAULT_ALLOWED_HOSTS)
+    """Compatibility wrapper; host additions through environment are disabled."""
     if extra:
-        hosts += [h.strip().lower() for h in extra.split(",") if h.strip()]
-    return tuple(dict.fromkeys(hosts))
+        raise GuardrailError("EVA_ALLOWED_HOSTS overrides are disabled; edit the reviewed JSON allow-list.")
+    return load_allowed_hosts()
 
 
 def host_allowed(url, hosts):
-    host = (urlparse(url).hostname or "").lower()
-    return host in hosts
+    """Return True only when the URL hostname exactly matches an allowed host."""
+    try:
+        host = (urlsplit(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return bool(host) and host in hosts
 
 
 def require_host_allowed(url, hosts):
     if not host_allowed(url, hosts):
-        raise GuardrailError(f"Host not on the allow-list: {url} (allowed: {', '.join(hosts)})")
+        raise GuardrailError(f"Host is not on the exact tenant allow-list: {safe_url(url)}")
+
+
+def require_https(url):
+    try:
+        parsed = urlsplit(url)
+    except ValueError as exc:
+        raise GuardrailError("The target URL is invalid.") from exc
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        raise GuardrailError("The target must be a valid HTTPS URL.")
+
+
+def safe_url(url):
+    """Remove credentials, query parameters, and fragments before reporting a URL."""
+    try:
+        parsed = urlsplit(url)
+        host = parsed.hostname or ""
+        if parsed.port:
+            host = f"{host}:{parsed.port}"
+        return urlunsplit((parsed.scheme, host, parsed.path, "", ""))
+    except ValueError:
+        return "[invalid-url]"
+
+
+def redact_sensitive(value):
+    """Recursively redact values stored under credential-like dictionary keys."""
+    if isinstance(value, Mapping):
+        return {
+            key: "[REDACTED]" if SENSITIVE_KEY.search(str(key)) else redact_sensitive(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [redact_sensitive(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(redact_sensitive(item) for item in value)
+    return value
 
 
 def kill_switch_active(environ=None, path=None):
-    """True if EVA_KILL=1 is set or the file .local/KILL exists."""
+    """True if EVA_KILL=1 is set or the local .local/KILL file exists."""
     environ = os.environ if environ is None else environ
-    path = KILL_FILE if path is None else pathlib.Path(path)
-    return environ.get("EVA_KILL", "") == "1" or path.exists()
+    kill_path = KILL_FILE if path is None else pathlib.Path(path)
+    return environ.get("EVA_KILL", "") == "1" or kill_path.exists()
 
 
 def write_allowed(method, allow_writes):
+    """Permit safe methods; writes require both a test marker and explicit opt-in."""
     return method.upper() in SAFE_METHODS or bool(allow_writes)
 
 
 def tracker_hosts(hosts):
+    known = (
+        "google-analytics.com", "googletagmanager.com", "doubleclick.net",
+        "facebook.net", "facebook.com", "connect.facebook.net", "hotjar.com",
+        "clarity.ms", "mixpanel.com", "segment.com", "segment.io", "fullstory.com",
+        "amplitude.com", "heap.io", "intercom.io", "sentry.io",
+    )
     found = []
-    for h in sorted(hosts):
-        h = h.lower()
-        if any(h == t or h.endswith("." + t) for t in KNOWN_TRACKERS):
-            found.append(h)
+    for host in sorted(hosts):
+        normalized = host.lower()
+        if any(normalized == item or normalized.endswith("." + item) for item in known):
+            found.append(normalized)
     return found
 
 
 class Throttle:
-    """Make sure at least min_interval seconds pass between actions."""
+    """Ensure a minimum number of seconds between guarded page navigations."""
 
-    def __init__(self, min_interval=1.0, clock=time.monotonic, sleep=time.sleep):
-        self.min_interval = float(min_interval)
+    def __init__(self, min_interval=2.0, clock=time.monotonic, sleep=time.sleep):
+        self.min_interval = max(2.0, float(min_interval))
         self._clock = clock
         self._sleep = sleep
         self._last = None
@@ -92,13 +159,12 @@ class Throttle:
         self._last = now
 
 
-_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_EMAIL = re.compile(r"^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
 _SUBDOMAIN = re.compile(r"^[a-z0-9-]+$")
 
 
 def academy_form_problems(name, subdomain, your_name, email, password, confirm):
-    """Return the reasons this sign-up form would be rejected. An empty list means
-    the form looks valid, which means submitting it could create a real academy."""
+    """Return reasons a create-academy form should be rejected."""
     problems = []
     if not name.strip():
         problems.append("academy name is empty")
@@ -116,7 +182,7 @@ def academy_form_problems(name, subdomain, your_name, email, password, confirm):
 
 
 def require_invalid_academy_form(*fields):
-    """Call before submitting a negative test. Refuses if the form is fully valid."""
+    """Refuse to submit a negative test if the form looks valid."""
     problems = academy_form_problems(*fields)
     if not problems:
         raise GuardrailError("Refusing to submit: the form looks valid and could create a real academy.")
