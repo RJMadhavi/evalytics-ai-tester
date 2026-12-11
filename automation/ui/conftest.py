@@ -103,6 +103,8 @@ def guardrails(request, context, base_url, seen_hosts):
 
 
 def pytest_sessionstart(session):
+    if os.environ.get("PYTEST_XDIST_WORKER") or os.environ.get("PYTEST_XDIST_WORKER_COUNT"):
+        raise pytest.UsageError("Parallel browser execution is disabled.")
     if session.config.pluginmanager.hasplugin("xdist"):
         try:
             workers = session.config.getoption("numprocesses")
