@@ -59,9 +59,10 @@ class WritesAndThrottle(unittest.TestCase):
     def test_safe_and_write_methods(self):
         for method in ("GET", "HEAD", "OPTIONS"):
             self.assertTrue(g.write_allowed(method))
-        for method in ("POST", "PUT", "PATCH", "DELETE"):
+        for method in ("POST", "PUT", "PATCH"):
             self.assertFalse(g.write_allowed(method))
             self.assertTrue(g.write_allowed(method, True))
+        self.assertFalse(g.write_allowed("DELETE", True))
 
     def test_throttle(self):
         now, slept = [100.0], []
