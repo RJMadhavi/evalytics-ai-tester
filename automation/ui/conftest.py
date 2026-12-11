@@ -10,7 +10,6 @@ from urllib.parse import urlsplit
 import pytest
 
 from common.guardrails import (
-    GuardrailError,
     Throttle,
     load_allowed_hosts,
     kill_switch_active,
