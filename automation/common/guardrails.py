@@ -4,11 +4,14 @@ import os
 import pathlib
 import re
 import time
-from urllib.parse import urlparse
+from collections.abc import Mapping
+from urllib.parse import urlparse, urlsplit, urlunsplit
 
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 KILL_FILE = pathlib.Path(".local/KILL")
 _HOST = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+SENSITIVE_KEY = re.compile(r"(password|passwd|token|secret|authorization|api[_-]?key|client[_-]?secret)", re.IGNORECASE)
+
 KNOWN_TRACKERS = (
     "google-analytics.com", "googletagmanager.com", "doubleclick.net",
     "facebook.net", "facebook.com", "connect.facebook.net", "hotjar.com",
@@ -78,6 +81,32 @@ def require_host_allowed(url, hosts):
         raise GuardrailError(f"Target is not an allowed HTTPS origin: {url!r} (allowed hosts: {allowed})")
 
 
+def safe_url(url):
+    """Remove user-info, query strings and fragments before reporting a URL."""
+    try:
+        parsed = urlsplit(str(url))
+        host = parsed.hostname or ""
+        if parsed.port:
+            host = f"{host}:{parsed.port}"
+        return urlunsplit((parsed.scheme, host, parsed.path, "", ""))
+    except ValueError:
+        return "[invalid-url]"
+
+
+def redact_sensitive(value):
+    """Recursively redact values stored under credential-like dictionary keys."""
+    if isinstance(value, Mapping):
+        return {
+            key: "[REDACTED]" if SENSITIVE_KEY.search(str(key)) else redact_sensitive(item)
+            for key, item in value.items()
+        }
+    if isinstance(value, list):
+        return [redact_sensitive(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(redact_sensitive(item) for item in value)
+    return value
+
+
 def kill_switch_active(environ=None, path=None):
     environ = os.environ if environ is None else environ
     path = KILL_FILE if path is None else pathlib.Path(path)
@@ -103,7 +132,7 @@ def tracker_hosts(hosts):
 class Throttle:
     """Ensure a minimum interval between selected automation actions."""
     def __init__(self, min_interval=1.0, clock=time.monotonic, sleep=time.sleep):
-        self.min_interval = float(min_interval)
+        self.min_interval = max(2.0, float(min_interval))
         if self.min_interval < 0:
             raise ValueError("min_interval cannot be negative")
         self._clock, self._sleep, self._last = clock, sleep, None
