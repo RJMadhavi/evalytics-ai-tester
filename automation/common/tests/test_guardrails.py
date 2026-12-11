@@ -36,9 +36,10 @@ class HostRules(unittest.TestCase):
             path = pathlib.Path(directory) / "hosts.json"
             path.write_text(json.dumps({"hosts": ["madhavis-academy.evalytics.in"]}))
             self.assertEqual(g.load_allowed_hosts(path), ("madhavis-academy.evalytics.in",))
-            path.write_text('{"hosts": []}')
-            with self.assertRaises(g.GuardrailError):
-                g.load_allowed_hosts(path)
+            for payload in ('{"hosts": []}', '{"hosts": ["evalytics.in"]}', '{"hosts": ["other.example.com"]}'):
+                path.write_text(payload)
+                with self.assertRaises(g.GuardrailError):
+                    g.load_allowed_hosts(path)
 
     def test_require_raises_for_apex_domain(self):
         with self.assertRaises(g.GuardrailError):
