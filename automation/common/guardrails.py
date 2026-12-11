@@ -132,9 +132,10 @@ def tracker_hosts(hosts):
 class Throttle:
     """Ensure a minimum interval between selected automation actions."""
     def __init__(self, min_interval=1.0, clock=time.monotonic, sleep=time.sleep):
-        self.min_interval = max(2.0, float(min_interval))
-        if self.min_interval < 0:
+        requested_interval = float(min_interval)
+        if requested_interval < 0:
             raise ValueError("min_interval cannot be negative")
+        self.min_interval = max(2.0, requested_interval)
         self._clock, self._sleep, self._last = clock, sleep, None
 
     def wait(self):
