@@ -76,6 +76,24 @@ class WritesAndThrottle(unittest.TestCase):
         throttle.wait()
         self.assertEqual(slept, [1.5])
 
+    def test_throttle_has_two_second_minimum(self):
+        now, slept = [10.0], []
+        def clock(): return now[0]
+        def sleep(seconds):
+            slept.append(round(seconds, 3))
+            now[0] += seconds
+        throttle = g.Throttle(0.1, clock, sleep)
+        throttle.wait()
+        now[0] += 0.5
+        throttle.wait()
+        self.assertEqual(slept, [1.5])
+
+    def test_safe_url_removes_credentials_query_and_fragment(self):
+        self.assertEqual(
+            g.safe_url("https://user:pass@madhavis-academy.evalytics.in/path?token=secret#frag"),
+            "https://madhavis-academy.evalytics.in/path",
+        )
+
     def test_negative_throttle_rejected(self):
         with self.assertRaises(ValueError):
             g.Throttle(-1)
