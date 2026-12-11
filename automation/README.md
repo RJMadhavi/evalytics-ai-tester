@@ -1,72 +1,69 @@
 # Automation
 
-Python and Playwright tests for Evalytics, written to the safety rules in the test plan (section 2).
+Python + pytest + Playwright automation for Evalytics. The existing framework is being hardened before any application-facing tests are enabled.
 
 ## Layout
 
 ```
 automation/
-  common/       Shared safety rules (guardrails.py) and their unit tests
-  ui/           Browser tests: page objects, tests, tools
+  common/       Network-free guardrails and report-sanitization helpers
+  config/       Exact tenant allow-list
+  ui/           Browser tests, fixtures, and page objects
   pytest.ini
   requirements.txt
 ```
 
-## Set up (Codespace or Terminal)
+## Set up
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r automation/requirements.txt
-playwright install --with-deps chromium     # in a Codespace
-# playwright install chromium               # on a Mac
+playwright install chromium
 cd automation
 ```
 
-## Run
+## Run network-free checks
 
 ```bash
-pytest common                                  # unit tests only, never touches the website
-pytest ui --screenshot only-on-failure --tracing retain-on-failure
+python -m pytest common/tests -q
 ```
 
-Open a trace with `playwright show-trace <file>.zip`. Run summaries go to `reports/runs/<date>/ui-summary.json`.
+These tests do not open a browser or contact Evalytics. The GitHub CI workflow runs this network-free test group only.
 
-## Safety defaults
+## Live UI test safety gates
 
-| Rule | How it works |
-|------|--------------|
-| Allow-list | Page navigations to hosts outside `evalytics.in` and `EVA_ALLOWED_HOSTS` are blocked and fail the test |
-| Read-only | POST, PUT, PATCH and DELETE are blocked unless the test is marked `@pytest.mark.writes_ok` |
-| Throttle | One page navigation per second by default (`EVA_MIN_INTERVAL`) |
-| Kill switch | Set `EVA_KILL=1` or create the file `.local/KILL`. The run stops before the next test. |
-| No accidental sign-ups | `require_invalid_academy_form()` refuses to submit a form that looks valid |
+Live UI tests are disabled by default. Without an explicit enable flag, pytest skips the UI tests before navigating to any application URL.
 
-Set your own academies, never anyone else's, with exact names:
+The following conditions are all required before a UI test can contact the application:
 
-```bash
-export EVA_ALLOWED_HOSTS="yourqa1.evalytics.in,yourqa2.evalytics.in"
-```
+1. The governance authorization must be completed and confirmed for the test type.
+2. Set `EVA_LIVE_TESTS_ENABLED=1` explicitly for the run.
+3. Set `EVA_BASE_URL` to an HTTPS URL on the exact hostname in `config/allowed-hosts.json`.
+4. The emergency kill switch must be off.
+5. Write requests remain blocked unless the individual test has `@pytest.mark.writes_ok` and `EVA_ALLOW_WRITES=1` is explicitly set.
+6. Tests must run sequentially. Parallel pytest-xdist workers are rejected.
 
-Do not mark a test `writes_ok` until the owner's written approval covers it (`docs/governance/AUTHORIZATION.md`).
+The current exact host entry identifies the QA tenant only. It does **not** mean the Draft authorization document is complete or that a live run is currently permitted.
 
-## Find the real form fields
+## Safety controls
 
-```bash
-python3 ui/tools/dump_form.py /create-academy
-```
+| Control | Behaviour |
+|---|---|
+| Exact allow-list | Only the hostname listed in `config/allowed-hosts.json` is allowed. Apex domain, other tenants, wildcard hosts, and environment-based host additions are rejected. |
+| No default target | There is no fallback to `https://evalytics.in`. |
+| HTTPS only | The configured target must use HTTPS. |
+| Read-only by default | POST, PUT, PATCH, and DELETE are blocked unless both write gates are satisfied. |
+| Sequential execution | Parallel pytest-xdist workers are rejected. |
+| Navigation throttle | At least 2 seconds between guarded document navigations; `EVA_MIN_INTERVAL` may increase this, never reduce it. |
+| Emergency stop | Set `EVA_KILL=1` or create `.local/KILL`. |
+| Report hygiene | Query strings are removed from reported URLs and credential-like report fields are redacted. |
 
-It only reads the page. Paste the output to finish the page object and write the form validation tests.
+Do not enable live tests until `docs/governance/AUTHORIZATION.md` is complete and the written evidence and limits have been recorded and checked. This work does not modify that authorization document.
 
-## Form tests (S0022)
+## Important
 
-`ui/tests/test_create_academy_form.py` has two parts:
-
-1. Read-only checks that type into the form but never submit it. They run with everything else.
-2. Submit checks for invalid forms. They are **skipped** unless you set both of these in your own terminal, and only after the owner has approved form submissions in writing:
-
-```bash
-export EVA_ALLOW_FORM_SUBMIT=1
-export EVA_TEST_EMAIL="yourbox+autotest@gmail.com"   # one of your own test addresses
-```
-
-The test data is named `ZZ Autotest Delete Me` so the owner can spot and delete it if the app ever accepts one by mistake.
+- Do not run `pytest ui` against Evalytics as part of routine CI.
+- Do not use a real customer's tenant.
+- Do not add additional hostnames without a separately reviewed change.
+- Do not put passwords, API keys, OAuth tokens, or other secrets in test data reports or logs.
