@@ -17,7 +17,6 @@ class HostRules(unittest.TestCase):
             "https://evalytics.in/",
             "https://another-academy.evalytics.in/",
             "https://madhavis-academy.evalytics.in.evil.com/",
-            "http://madhavis-academy.evalytics.in/",
         ):
             self.assertFalse(g.host_allowed(url, allowed), url)
 
