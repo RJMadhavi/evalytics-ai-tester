@@ -1,38 +1,41 @@
-"""Shared setup for the browser tests: guardrails on every test, plus a run summary.
-
-Safe by default:
-  - every request to a host outside the allow-list is blocked when it is a page navigation
-  - POST, PUT, PATCH and DELETE are blocked unless the test has @pytest.mark.writes_ok
-  - page navigations are throttled (EVA_MIN_INTERVAL seconds, default 1.0)
-  - the kill switch (EVA_KILL=1 or the file .local/KILL) stops the run before the next test
-Environment variables:
-  EVA_BASE_URL       default https://evalytics.in
-  EVA_ALLOWED_HOSTS  your own test academy hosts, exact names, comma separated
-  EVA_MIN_INTERVAL   seconds between page navigations
-"""
-import datetime
-import json
-import os
-import pathlib
-import warnings
+"""Fail-closed browser setup for approved Evalytics tenant testing."""
+import datetime, json, os, pathlib, warnings
 from urllib.parse import urlparse
-
 import pytest
+from common.authorization import require_authorization
+from common.guardrails import GuardrailError, Throttle, kill_switch_active, load_allowed_hosts, require_host_allowed, tracker_hosts, write_allowed
 
-from common.guardrails import (
-    Throttle, host_allowed, kill_switch_active, parse_hosts,
-    require_host_allowed, tracker_hosts, write_allowed,
-)
-
-ROOT = pathlib.Path(__file__).resolve().parents[2]
-ALLOWED = parse_hosts(os.environ.get("EVA_ALLOWED_HOSTS"))
-THROTTLE = Throttle(float(os.environ.get("EVA_MIN_INTERVAL", "1.0")))
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+REPO_ROOT = ROOT.parent
+AUTH = REPO_ROOT / "docs" / "governance" / "AUTHORIZATION.md"
+ALLOWED = load_allowed_hosts(ROOT / "config" / "allowed-hosts.json")
 RUN = {"versions": set(), "seen_hosts": set(), "blocked": []}
+
+
+def pytest_addoption(parser):
+    parser.addoption("--eva-action-delay-ms", action="store", type=int, default=500)
 
 
 @pytest.fixture(scope="session")
 def base_url():
-    return os.environ.get("EVA_BASE_URL", "https://evalytics.in")
+    target = os.environ.get("EVA_BASE_URL", "").strip()
+    if not target:
+        raise pytest.UsageError("EVA_BASE_URL is required; no default application URL is configured.")
+    require_host_allowed(target, ALLOWED)
+    parsed = urlparse(target)
+    if parsed.path not in ("", "/") or parsed.query or parsed.fragment:
+        raise pytest.UsageError("EVA_BASE_URL must be the tenant origin only.")
+    return target.rstrip("/")
+
+
+@pytest.fixture(scope="session")
+def browser_type_launch_args(browser_type_launch_args, request):
+    delay = request.config.getoption("--eva-action-delay-ms")
+    if delay < 0:
+        raise pytest.UsageError("--eva-action-delay-ms cannot be negative")
+    args = dict(browser_type_launch_args)
+    args["slow_mo"] = max(500, delay)
+    return args
 
 
 @pytest.fixture
@@ -48,59 +51,72 @@ def seen_hosts():
 @pytest.fixture
 def console_errors(page):
     errors = []
-    page.on("pageerror", lambda e: errors.append(f"pageerror: {e}"))
-    page.on("console", lambda m: errors.append(f"console: {m.text}") if m.type == "error" else None)
+    page.on("pageerror", lambda error: errors.append(f"pageerror: {error}"))
+    page.on("console", lambda message: errors.append(f"console: {message.text}") if message.type == "error" else None)
     return errors
 
 
 @pytest.fixture(autouse=True)
 def guardrails(request, context, base_url, seen_hosts):
     if kill_switch_active():
-        pytest.exit("Kill switch is on (EVA_KILL=1 or .local/KILL). Stopping.", returncode=2)
-    require_host_allowed(base_url, ALLOWED)
+        pytest.exit("Kill switch is on. Stopping.", returncode=2)
     allow_writes = request.node.get_closest_marker("writes_ok") is not None
-    blocked_writes, blocked_navigations = [], []
+    scopes = ["Automated UI testing"]
+    if allow_writes:
+        scopes.append("Functional and exploratory testing")
+    try:
+        require_authorization(AUTH, base_url, scopes, allowed_hosts=ALLOWED)
+    except GuardrailError as exc:
+        raise pytest.UsageError(str(exc)) from exc
+    blocked = []
+    throttle = Throttle(max(1.0, float(os.environ.get("EVA_MIN_INTERVAL", "1.0"))))
 
     def handler(route):
         req = route.request
-        host = urlparse(req.url).hostname or ""
+        parsed = urlparse(req.url)
+        host = (parsed.hostname or "").lower()
         seen_hosts.add(host)
-        if not write_allowed(req.method, allow_writes):
-            blocked_writes.append(f"{req.method} {req.url}")
-            route.abort()
-            return
-        if req.resource_type == "document" and not host_allowed(req.url, ALLOWED):
-            blocked_navigations.append(req.url)
+        reason = None
+        if parsed.scheme.lower() != "https" or host not in ALLOWED:
+            reason = "origin-not-allow-listed"
+        elif not write_allowed(req.method, allow_writes):
+            reason = "write-method-not-authorized"
+        if reason:
+            blocked.append({"method": req.method, "host": host, "resource_type": req.resource_type, "reason": reason})
             route.abort()
             return
         if req.resource_type == "document":
-            THROTTLE.wait()
+            throttle.wait()
         route.continue_()
 
     context.route("**/*", handler)
     yield
     RUN["seen_hosts"] |= seen_hosts
-    RUN["blocked"] += blocked_writes + [f"NAVIGATION {u}" for u in blocked_navigations]
-    if blocked_writes:
-        warnings.warn(f"Blocked {len(blocked_writes)} write request(s): {blocked_writes[:3]}")
-    if blocked_navigations:
-        pytest.fail(f"Navigation outside the allow-list was blocked: {blocked_navigations}")
+    RUN["blocked"].extend(blocked)
+    if blocked:
+        warnings.warn(f"Blocked {len(blocked)} request(s); summary omits paths and credentials.")
+        pytest.fail(f"Safety guardrails blocked {len(blocked)} request(s).")
+
+
+def pytest_sessionstart(session):
+    if session.config.pluginmanager.hasplugin("xdist"):
+        try:
+            workers = session.config.getoption("numprocesses")
+        except (ValueError, AttributeError):
+            workers = 0
+        if workers not in (0, None, "0"):
+            raise pytest.UsageError("Parallel browser execution is disabled.")
 
 
 def pytest_sessionfinish(session, exitstatus):
-    if not RUN["versions"] and not RUN["seen_hosts"]:
+    if not RUN["versions"] and not RUN["seen_hosts"] and not RUN["blocked"]:
         return
     try:
-        out_dir = ROOT / "reports" / "runs" / datetime.date.today().isoformat()
-        out_dir.mkdir(parents=True, exist_ok=True)
-        summary = {
-            "date": datetime.date.today().isoformat(),
-            "sut_versions_seen": sorted(RUN["versions"]),
-            "hosts_contacted": sorted(RUN["seen_hosts"]),
-            "known_tracker_hosts": tracker_hosts(RUN["seen_hosts"]),
-            "blocked_requests": RUN["blocked"],
-            "exit_status": int(exitstatus),
-        }
-        (out_dir / "ui-summary.json").write_text(json.dumps(summary, indent=2))
+        out = ROOT / "reports" / "runs" / datetime.date.today().isoformat()
+        out.mkdir(parents=True, exist_ok=True)
+        data = {"date": datetime.date.today().isoformat(), "sut_versions_seen": sorted(RUN["versions"]),
+                "hosts_contacted": sorted(RUN["seen_hosts"]), "known_tracker_hosts": tracker_hosts(RUN["seen_hosts"]),
+                "blocked_requests": RUN["blocked"], "exit_status": int(exitstatus)}
+        (out / "ui-summary.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
     except OSError:
         pass
