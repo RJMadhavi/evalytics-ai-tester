@@ -11,7 +11,7 @@ title: Testing Authorization and Scope
 status: Approved
 ---
 
-- Tenant(s) the tester may use: \`madhavis-academy.evalytics.in\`
+- Tenant(s) the tester may use: `madhavis-academy.evalytics.in`
 - Start date: 2026-05-01
 - End date: 2027-03-31
 - Evidence is stored privately at: Password manager secure note
