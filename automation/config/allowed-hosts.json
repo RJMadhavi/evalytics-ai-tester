@@ -1,6 +1,6 @@
 {
-  "_comment": "Only these hosts may be contacted by agents and automation. Replace the placeholder with your own QA tenant(s).",
+  "_comment": "Exact tenant target for this QA project. Live browser tests remain disabled unless explicitly enabled after governance approval. Do not add other tenants or the apex domain here.",
   "hosts": [
-    "eva-qa-1.evalytics.in"
+    "madhavis-academy.evalytics.in"
   ]
 }
