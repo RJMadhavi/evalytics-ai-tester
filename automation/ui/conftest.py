@@ -3,7 +3,7 @@ import datetime, json, os, pathlib, warnings
 from urllib.parse import urlparse
 import pytest
 from common.authorization import require_authorization
-from common.guardrails import GuardrailError, Throttle, kill_switch_active, load_allowed_hosts, redact_sensitive, require_host_allowed, tracker_hosts, write_allowed
+from common.guardrails import GuardrailError, Throttle, kill_switch_active, load_allowed_hosts, redact_sensitive, host_allowed, require_host_allowed, tracker_hosts, write_allowed
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parent
@@ -81,7 +81,7 @@ def guardrails(request, context, base_url, seen_hosts):
         host = (parsed.hostname or "").lower()
         seen_hosts.add(host)
         reason = None
-        if parsed.scheme.lower() != "https" or host not in ALLOWED:
+        if not host_allowed(req.url, ALLOWED):
             reason = "origin-not-allow-listed"
         elif not write_allowed(req.method, allow_writes):
             reason = "write-method-not-authorized"
