@@ -18,9 +18,25 @@ jobs:
       - name: Lint Markdown files
         run: npx --yes markdownlint-cli2 "**/*.md" "#node_modules"
 
+  automation-unit:
+    name: Network-free automation unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: automation/requirements.txt
+      - name: Install automation dependencies
+        run: python -m pip install -r automation/requirements.txt
+      - name: Run network-free guardrail tests
+        run: python -m pytest automation/common/tests -q
+
   backlog-check:
     name: Backlog front matter check
     runs-on: ubuntu-latest
-
-  name: Claude Code Base Action
-  uses: anthropics/claude-code-base-action@beta 
+    steps:
+      - name: Explain current scope
+        run: echo "Backlog validation is not configured yet; no application tests are run by this job."
