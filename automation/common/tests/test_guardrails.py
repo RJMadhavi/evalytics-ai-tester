@@ -83,3 +83,29 @@ class WritesAndThrottle(unittest.TestCase):
     def test_tracker_detection(self):
         self.assertEqual(g.tracker_hosts({"www.google-analytics.com", "madhavis-academy.evalytics.in"}),
                          ["www.google-analytics.com"])
+
+class AcademyFormSafety(unittest.TestCase):
+    valid = ("QA Academy", "my-qa-1", "Test Owner", "a@b.com", "Passw0rd!", "Passw0rd!")
+
+    def test_valid_form_is_refused(self):
+        self.assertEqual(g.academy_form_problems(*self.valid), [])
+        with self.assertRaises(g.GuardrailError):
+            g.require_invalid_academy_form(*self.valid)
+
+    def test_each_single_fault_is_caught(self):
+        name, subdomain, your_name, email, password, confirm = self.valid
+        cases = [
+            ("", subdomain, your_name, email, password, confirm),
+            (name, "My_QA", your_name, email, password, confirm),
+            (name, subdomain, " ", email, password, confirm),
+            (name, subdomain, your_name, "not-an-email", password, confirm),
+            (name, subdomain, your_name, email, "", ""),
+            (name, subdomain, your_name, email, password, "Different1!"),
+        ]
+        for fields in cases:
+            self.assertTrue(g.require_invalid_academy_form(*fields))
+
+    def test_plus_address_is_valid(self):
+        name, subdomain, your_name, _, password, confirm = self.valid
+        self.assertEqual(g.academy_form_problems(
+            name, subdomain, your_name, "box+o01@gmail.com", password, confirm), [])
