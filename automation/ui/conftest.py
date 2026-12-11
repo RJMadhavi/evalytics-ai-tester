@@ -64,6 +64,8 @@ def guardrails(request, context, base_url, seen_hosts):
     scopes = ["Automated UI testing"]
     if allow_writes:
         scopes.append("Functional and exploratory testing")
+    if request.node.get_closest_marker("academy_registration") is not None:
+        scopes.append("Academy registration")
     try:
         require_authorization(AUTH, base_url, scopes, allowed_hosts=ALLOWED)
     except GuardrailError as exc:
