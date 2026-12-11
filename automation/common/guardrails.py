@@ -159,7 +159,7 @@ class Throttle:
         self._last = now
 
 
-_EMAIL = re.compile(r"^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 _SUBDOMAIN = re.compile(r"^[a-z0-9-]+$")
 
 
