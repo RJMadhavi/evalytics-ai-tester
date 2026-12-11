@@ -56,6 +56,8 @@ def load_allowed_hosts(path=None):
     parsed = parse_hosts(hosts)
     if not parsed:
         raise GuardrailError("Host allow-list is empty; refusing all browser targets")
+    if any(host == "evalytics.in" or not host.endswith(".evalytics.in") for host in parsed):
+        raise GuardrailError("Only exact Evalytics tenant subdomains may appear in the host allow-list")
     return parsed
 
 
