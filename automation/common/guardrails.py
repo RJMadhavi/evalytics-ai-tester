@@ -85,7 +85,10 @@ def kill_switch_active(environ=None, path=None):
 
 
 def write_allowed(method, allow_writes=False):
-    return str(method).upper() in SAFE_METHODS or bool(allow_writes)
+    method = str(method).upper()
+    if method == "DELETE":
+        return False
+    return method in SAFE_METHODS or (method in {"POST", "PUT", "PATCH"} and bool(allow_writes))
 
 
 def tracker_hosts(hosts):
