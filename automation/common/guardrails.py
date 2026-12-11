@@ -80,7 +80,7 @@ def host_allowed(url, hosts):
 def require_host_allowed(url, hosts):
     if not host_allowed(url, hosts):
         allowed = ", ".join(hosts) or "<none>"
-        raise GuardrailError(f"Target is not an allowed HTTPS origin: {url!r} (allowed hosts: {allowed})")
+        raise GuardrailError(f"Target is not an allowed HTTPS origin: {safe_url(url)} (allowed hosts: {allowed})")
 
 
 def safe_url(url):
