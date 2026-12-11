@@ -3,7 +3,7 @@ import datetime, json, os, pathlib, warnings
 from urllib.parse import urlparse
 import pytest
 from common.authorization import require_authorization
-from common.guardrails import GuardrailError, Throttle, kill_switch_active, load_allowed_hosts, require_host_allowed, tracker_hosts, write_allowed
+from common.guardrails import GuardrailError, Throttle, kill_switch_active, load_allowed_hosts, redact_sensitive, require_host_allowed, tracker_hosts, write_allowed
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parent
@@ -18,6 +18,8 @@ def pytest_addoption(parser):
 
 @pytest.fixture(scope="session")
 def base_url():
+    if os.environ.get("EVA_LIVE_TESTS_ENABLED") != "1":
+        pytest.skip("Live Evalytics tests are disabled. No application URL was contacted.")
     target = os.environ.get("EVA_BASE_URL", "").strip()
     if not target:
         raise pytest.UsageError("EVA_BASE_URL is required; no default application URL is configured.")
@@ -71,7 +73,7 @@ def guardrails(request, context, base_url, seen_hosts):
     except GuardrailError as exc:
         raise pytest.UsageError(str(exc)) from exc
     blocked = []
-    throttle = Throttle(max(1.0, float(os.environ.get("EVA_MIN_INTERVAL", "1.0"))))
+    throttle = Throttle(max(2.0, float(os.environ.get("EVA_MIN_INTERVAL", "2.0"))))
 
     def handler(route):
         req = route.request
@@ -119,6 +121,6 @@ def pytest_sessionfinish(session, exitstatus):
         data = {"date": datetime.date.today().isoformat(), "sut_versions_seen": sorted(RUN["versions"]),
                 "hosts_contacted": sorted(RUN["seen_hosts"]), "known_tracker_hosts": tracker_hosts(RUN["seen_hosts"]),
                 "blocked_requests": RUN["blocked"], "exit_status": int(exitstatus)}
-        (out / "ui-summary.json").write_text(json.dumps(data, indent=2), encoding="utf-8")
+        (out / "ui-summary.json").write_text(json.dumps(redact_sensitive(data), indent=2), encoding="utf-8")
     except OSError:
         pass
