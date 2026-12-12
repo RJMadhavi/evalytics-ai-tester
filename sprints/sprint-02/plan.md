@@ -95,3 +95,41 @@ A work item is complete only when its deliverable is reviewed and traceable:
 ## Review status
 
 This is the initial Sprint 2 planning baseline for review. No work items are represented as completed, and no formal test execution is claimed.
+
+
+## Additional planned work — automation framework reconciliation (2026-12-12)
+
+This workstream refines the existing automation-foundation scope; it does not change the sprint dates or authorize application-facing execution.
+
+### Objective
+Establish one maintainable automation framework by reviewing the existing implementation and the changes introduced through PR #38 before adding further automation code.
+
+### Today's proposed task plan
+
+| Task | Planned effort | Deliverable / evidence |
+|---|---:|---|
+| Review PR #1, including its tests, fixtures, configuration and workflows | 1.5 h | Component inventory and risk notes |
+| Compare PR #1 with the PR #38 safety foundation | 1.0 h | Overlap, gaps and incompatibility assessment |
+| Identify reusable components, duplication and architectural gaps | 1.0 h | Proposed single-framework structure |
+| Prepare framework decision and next implementation steps | 0.5 h | Documented recommendation and follow-up backlog |
+| **Total proposed planned effort** | **4.0 h** | **Review and decision package** |
+
+These are task estimates for today's proposed plan. They are not actual hours. Daily availability remains approximately 4–5 hours and is tracked separately. Committed effort remains subject to sprint-owner confirmation.
+
+### Review boundaries and expected decisions
+- Treat PR #38 as the current merged safety-foundation baseline.
+- Treat PR #1 as open and unmerged; do not merge it as-is.
+- Treat PR #39 as closed and unmerged; its proposed changes are not accepted baseline.
+- Assess which PR #1 components (for example, Page Objects, pytest fixtures, data factories, student workflow, reports and traces) can be selectively reused without reintroducing unsafe defaults or duplicate framework structures.
+- Preserve offline-only CI. Do not enable scheduled or manual application-facing workflows as part of this documentation/review task.
+- Produce a recommendation for one framework layout and a sequenced implementation backlog. No code merge or application-facing test execution is included in this plan.
+
+### Definition of done for this workstream
+- PR #1 and PR #38 have been compared at the file/component level.
+- Reusable, conflicting, obsolete and missing components are identified with evidence.
+- One proposed framework direction is documented, including how existing tests and utilities would be migrated or retained.
+- Follow-up tasks have clear scope, dependencies and estimates.
+- Actual time and final outcome are recorded in sprint notes only after work is completed.
+
+### Authorization constraint
+Repository review and offline-only design work may proceed. Application-facing tests remain blocked until the authorization record is current, complete and supported by written owner confirmation. This workstream does not amend or imply application-owner authorization.
