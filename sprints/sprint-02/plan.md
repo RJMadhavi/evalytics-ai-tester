@@ -106,15 +106,16 @@ Establish one maintainable automation framework by reviewing the existing implem
 
 ### Today's proposed task plan
 
-| Task | Planned effort | Deliverable / evidence |
-|---|---:|---|
-| Review PR #1, including its tests, fixtures, configuration and workflows | 1.5 h | Component inventory and risk notes |
-| Compare PR #1 with the PR #38 safety foundation | 1.0 h | Overlap, gaps and incompatibility assessment |
-| Identify reusable components, duplication and architectural gaps | 1.0 h | Proposed single-framework structure |
-| Prepare framework decision and next implementation steps | 0.5 h | Documented recommendation and follow-up backlog |
-| **Total proposed planned effort** | **4.0 h** | **Review and decision package** |
+| Task | Planned effort | Deliverable / evidence | Status |
+|---|---:|---|---|
+| Review PR #1, including its tests, fixtures, configuration and workflows | 1.5 h | Component inventory and risk notes | Planned / review started |
+| Compare PR #1 with the PR #38 safety foundation | 1.0 h | Overlap, gaps and incompatibility assessment | Planned / review started |
+| Identify reusable components, duplication and architectural gaps | 1.0 h | Proposed single-framework structure | Pending |
+| Prepare framework decision and next implementation steps | 0.5 h | Documented recommendation and follow-up backlog | Pending |
+| Prepare comprehensive QA authorization request (Word and PDF) and send authorization email to application owner | 0.5 h | Authorization request documents and owner email; response pending | Completed (0.5 h actual) |
+| **Total proposed planned effort** | **4.5 h** | **Review, decision and authorization-request work** | **One task completed; framework work remains in progress** |
 
-These are task estimates for today's proposed plan. They are not actual hours. Daily availability remains approximately 4–5 hours and is tracked separately. Committed effort remains subject to sprint-owner confirmation.
+These are task estimates for today's proposed plan. The authorization-request task has a user-confirmed actual effort of 0.5 hours. Other task estimates are not actual hours. Daily availability remains approximately 4–5 hours and is tracked separately. Committed effort remains subject to sprint-owner confirmation.
 
 ### Review boundaries and expected decisions
 - Treat PR #38 as the current merged safety-foundation baseline.
@@ -132,4 +133,4 @@ These are task estimates for today's proposed plan. They are not actual hours. D
 - Actual time and final outcome are recorded in sprint notes only after work is completed.
 
 ### Authorization constraint
-Repository review and offline-only design work may proceed. Application-facing tests remain blocked until the authorization record is current, complete and supported by written owner confirmation. This workstream does not amend or imply application-owner authorization.
+Preparing and sending the authorization request does not grant permission to test the application. Repository review and offline-only design work may proceed. Application-facing tests remain blocked until the authorization record is current, complete and supported by written owner confirmation. This workstream does not amend or imply application-owner authorization.
