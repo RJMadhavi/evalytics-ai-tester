@@ -1,72 +1,44 @@
 # Automation
 
-Python and Playwright tests for Evalytics, written to the safety rules in the test plan (section 2).
+## Offline checks (no Evalytics traffic)
 
-## Layout
-
-```
-automation/
-  common/       Shared safety rules (guardrails.py) and their unit tests
-  ui/           Browser tests: page objects, tests, tools
-  pytest.ini
-  requirements.txt
-```
-
-## Set up (Codespace or Terminal)
+Run from the repository root:
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r automation/requirements.txt
-playwright install --with-deps chromium     # in a Codespace
-# playwright install chromium               # on a Mac
-cd automation
+PYTHONPATH=automation python -m pytest automation/common/tests -q
 ```
 
-## Run
+These tests do not open a browser or contact Evalytics.
+
+## Live UI tests — blocked until authorization is recorded
+
+The browser suite has no default URL. It stops unless:
+1. `EVA_BASE_URL` is set to the approved tenant origin.
+2. That exact hostname appears in `automation/config/allowed-hosts.json`.
+3. `docs/governance/AUTHORIZATION.md` has status `Approved`, current dates, the exact tenant, a private evidence reference, and explicit permission for the requested test type.
+4. `EVA_LIVE_TESTS_ENABLED=1` is explicitly set for the run.
+5. The kill switch is off.
+
+The allow-list is only a technical fence; it does not grant permission. Draft or incomplete authorization blocks live tests.
+
+After approval, an explicitly started UI run would use:
 
 ```bash
-pytest common                                  # unit tests only, never touches the website
-pytest ui --screenshot only-on-failure --tracing retain-on-failure
+EVA_LIVE_TESTS_ENABLED=1 PYTHONPATH=automation EVA_BASE_URL="https://madhavis-academy.evalytics.in" python -m pytest automation/ui -q
 ```
 
-Open a trace with `playwright show-trace <file>.zip`. Run summaries go to `reports/runs/<date>/ui-summary.json`.
+Do not run while authorization remains Draft or incomplete.
 
-## Safety defaults
+| Rule | Implementation |
+|---|---|
+| Exact target | Exact hostname from JSON; apex and other tenants not implicitly allowed. |
+| HTTPS | HTTP, user-info URLs, nonstandard ports and unlisted hosts blocked. |
+| Authorization | Checks Approved status, dates, tenant, evidence reference and test type. |
+| Read-only | GET, HEAD and OPTIONS allowed; writes need a test marker and functional approval. |
+| Sequential | pytest-xdist parallel workers rejected; agent workflow has concurrency lock. |
+| Delay | At least 500 ms Playwright slow motion and 2 seconds between document navigations. Conservative implementation defaults, not owner-specified rate limits. |
+| Kill switch | `EVA_KILL=1` or `.local/KILL`. |
+| Network boundary | Every browser request must use HTTPS and exact allow-listed host. |
+| Reports | Redacted request metadata; report helpers recursively redact credential-like fields. |
 
-| Rule | How it works |
-|------|--------------|
-| Allow-list | Page navigations to hosts outside `evalytics.in` and `EVA_ALLOWED_HOSTS` are blocked and fail the test |
-| Read-only | POST, PUT, PATCH and DELETE are blocked unless the test is marked `@pytest.mark.writes_ok` |
-| Throttle | One page navigation per second by default (`EVA_MIN_INTERVAL`) |
-| Kill switch | Set `EVA_KILL=1` or create the file `.local/KILL`. The run stops before the next test. |
-| No accidental sign-ups | `require_invalid_academy_form()` refuses to submit a form that looks valid |
-
-Set your own academies, never anyone else's, with exact names:
-
-```bash
-export EVA_ALLOWED_HOSTS="yourqa1.evalytics.in,yourqa2.evalytics.in"
-```
-
-Do not mark a test `writes_ok` until the owner's written approval covers it (`docs/governance/AUTHORIZATION.md`).
-
-## Find the real form fields
-
-```bash
-python3 ui/tools/dump_form.py /create-academy
-```
-
-It only reads the page. Paste the output to finish the page object and write the form validation tests.
-
-## Form tests (S0022)
-
-`ui/tests/test_create_academy_form.py` has two parts:
-
-1. Read-only checks that type into the form but never submit it. They run with everything else.
-2. Submit checks for invalid forms. They are **skipped** unless you set both of these in your own terminal, and only after the owner has approved form submissions in writing:
-
-```bash
-export EVA_ALLOW_FORM_SUBMIT=1
-export EVA_TEST_EMAIL="yourbox+autotest@gmail.com"   # one of your own test addresses
-```
-
-The test data is named `ZZ Autotest Delete Me` so the owner can spot and delete it if the app ever accepts one by mistake.
+CI runs Markdown lint and offline unit tests only. It does not contact Evalytics. AI-agent runs require separate explicit AI-agent permission. Open PR #1 remains untouched and unmerged.

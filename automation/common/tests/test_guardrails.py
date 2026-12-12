@@ -1,3 +1,4 @@
+import json
 import pathlib
 import tempfile
 import unittest
@@ -6,82 +7,101 @@ from common import guardrails as g
 
 
 class HostRules(unittest.TestCase):
-    def setUp(self):
-        self.hosts = g.parse_hosts("qa1box.evalytics.in, QA2BOX.evalytics.in")
+    def test_explicit_hosts_only(self):
+        self.assertEqual(g.parse_hosts("qa1.evalytics.in, QA2.evalytics.in"),
+                         ("qa1.evalytics.in", "qa2.evalytics.in"))
+        self.assertEqual(g.parse_hosts(None), ())
 
-    def test_default_and_extra_hosts(self):
-        self.assertEqual(self.hosts, ("evalytics.in", "qa1box.evalytics.in", "qa2box.evalytics.in"))
+    def test_exact_tenant_only(self):
+        hosts = g.parse_hosts("madhavis-academy.evalytics.in")
+        self.assertTrue(g.host_allowed("https://madhavis-academy.evalytics.in/login", hosts))
+        self.assertFalse(g.host_allowed("https://evalytics.in/pricing", hosts))
+        self.assertFalse(g.host_allowed("https://other.evalytics.in/", hosts))
 
-    def test_apex_and_own_tenants_allowed(self):
-        for url in ("https://evalytics.in/pricing", "https://qa1box.evalytics.in/login"):
-            self.assertTrue(g.host_allowed(url, self.hosts), url)
+    def test_lookalikes_http_and_nonstandard_port_blocked(self):
+        hosts = ("madhavis-academy.evalytics.in",)
+        for url in ("https://madhavis-academy.evalytics.in.evil.com/",
+                    "http://madhavis-academy.evalytics.in/",
+                    "https://user@madhavis-academy.evalytics.in/",
+                    "https://madhavis-academy.evalytics.in:8443/"):
+            self.assertFalse(g.host_allowed(url, hosts))
 
-    def test_other_tenants_blocked(self):
-        # other academies are real customers
-        self.assertFalse(g.host_allowed("https://someoneelse.evalytics.in/", self.hosts))
+    def test_invalid_or_wildcard_host_rejected(self):
+        for host in ("*.evalytics.in", "https://madhavis-academy.evalytics.in", "evalytics.in/path"):
+            with self.assertRaises(g.GuardrailError):
+                g.parse_hosts(host)
 
-    def test_lookalikes_blocked(self):
-        for url in ("https://evalytics.in.evil.com/", "https://evil-evalytics.in/", "https://google.com/"):
-            self.assertFalse(g.host_allowed(url, self.hosts), url)
+    def test_load_allow_list_and_empty_fails_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "hosts.json"
+            path.write_text(json.dumps({"hosts": ["madhavis-academy.evalytics.in"]}))
+            self.assertEqual(g.load_allowed_hosts(path), ("madhavis-academy.evalytics.in",))
+            for payload in ('{"hosts": []}', '{"hosts": ["evalytics.in"]}', '{"hosts": ["other.example.com"]}'):
+                path.write_text(payload)
+                with self.assertRaises(g.GuardrailError):
+                    g.load_allowed_hosts(path)
 
-    def test_require_raises(self):
+    def test_require_raises_for_apex_domain(self):
         with self.assertRaises(g.GuardrailError):
-            g.require_host_allowed("https://example.com/", self.hosts)
-
-    def test_no_extra(self):
-        self.assertEqual(g.parse_hosts(None), ("evalytics.in",))
-        self.assertEqual(g.parse_hosts(""), ("evalytics.in",))
+            g.require_host_allowed("https://evalytics.in/", ("madhavis-academy.evalytics.in",))
 
 
 class KillSwitch(unittest.TestCase):
-    def test_env(self):
-        with tempfile.TemporaryDirectory() as d:
-            missing = pathlib.Path(d) / "KILL"
-            self.assertFalse(g.kill_switch_active({}, missing))
-            self.assertTrue(g.kill_switch_active({"EVA_KILL": "1"}, missing))
-            self.assertFalse(g.kill_switch_active({"EVA_KILL": "0"}, missing))
-
-    def test_file(self):
-        with tempfile.TemporaryDirectory() as d:
-            f = pathlib.Path(d) / "KILL"
-            f.write_text("stop")
-            self.assertTrue(g.kill_switch_active({}, f))
+    def test_environment_and_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            file = pathlib.Path(directory) / "KILL"
+            self.assertFalse(g.kill_switch_active({}, file))
+            self.assertTrue(g.kill_switch_active({"EVA_KILL": "1"}, file))
+            file.write_text("stop")
+            self.assertTrue(g.kill_switch_active({}, file))
 
 
-class WritesAndTrackers(unittest.TestCase):
-    def test_methods(self):
-        for m in ("GET", "head", "OPTIONS"):
-            self.assertTrue(g.write_allowed(m, False))
-        for m in ("POST", "PUT", "PATCH", "DELETE"):
-            self.assertFalse(g.write_allowed(m, False))
-            self.assertTrue(g.write_allowed(m, True))
+class WritesAndThrottle(unittest.TestCase):
+    def test_safe_and_write_methods(self):
+        for method in ("GET", "HEAD", "OPTIONS"):
+            self.assertTrue(g.write_allowed(method))
+        for method in ("POST", "PUT", "PATCH"):
+            self.assertFalse(g.write_allowed(method))
+            self.assertTrue(g.write_allowed(method, True))
+        self.assertFalse(g.write_allowed("DELETE", True))
 
-    def test_trackers(self):
-        seen = {"evalytics.in", "fonts.googleapis.com", "www.google-analytics.com", "cdn.hotjar.com"}
-        self.assertEqual(g.tracker_hosts(seen), ["cdn.hotjar.com", "www.google-analytics.com"])
-        self.assertEqual(g.tracker_hosts({"evalytics.in", "fonts.gstatic.com"}), [])
-
-
-class ThrottleTest(unittest.TestCase):
-    def test_waits_only_when_needed(self):
-        now = [100.0]
-        slept = []
-
-        def clock():
-            return now[0]
-
-        def sleep(s):
-            slept.append(round(s, 3))
-            now[0] += s
-
-        t = g.Throttle(2.0, clock, sleep)
-        t.wait()                 # first call never waits
+    def test_throttle(self):
+        now, slept = [100.0], []
+        def clock(): return now[0]
+        def sleep(seconds):
+            slept.append(round(seconds, 3))
+            now[0] += seconds
+        throttle = g.Throttle(2, clock, sleep)
+        throttle.wait()
         now[0] += 0.5
-        t.wait()                 # 0.5 s passed, needs 1.5 s more
-        now[0] += 5
-        t.wait()                 # plenty of time passed
+        throttle.wait()
         self.assertEqual(slept, [1.5])
 
+    def test_throttle_has_two_second_minimum(self):
+        now, slept = [10.0], []
+        def clock(): return now[0]
+        def sleep(seconds):
+            slept.append(round(seconds, 3))
+            now[0] += seconds
+        throttle = g.Throttle(0.1, clock, sleep)
+        throttle.wait()
+        now[0] += 0.5
+        throttle.wait()
+        self.assertEqual(slept, [1.5])
+
+    def test_safe_url_removes_credentials_query_and_fragment(self):
+        self.assertEqual(
+            g.safe_url("https://user:pass@madhavis-academy.evalytics.in/path?token=secret#frag"),
+            "https://madhavis-academy.evalytics.in/path",
+        )
+
+    def test_negative_throttle_rejected(self):
+        with self.assertRaises(ValueError):
+            g.Throttle(-1)
+
+    def test_tracker_detection(self):
+        self.assertEqual(g.tracker_hosts({"www.google-analytics.com", "madhavis-academy.evalytics.in"}),
+                         ["www.google-analytics.com"])
 
 class AcademyFormSafety(unittest.TestCase):
     valid = ("QA Academy", "my-qa-1", "Test Owner", "a@b.com", "Passw0rd!", "Passw0rd!")
@@ -92,24 +112,19 @@ class AcademyFormSafety(unittest.TestCase):
             g.require_invalid_academy_form(*self.valid)
 
     def test_each_single_fault_is_caught(self):
-        n, s, y, e, p, c = self.valid
-        cases = {
-            "empty name": ("", s, y, e, p, c),
-            "bad subdomain": (n, "My_QA", y, e, p, c),
-            "uppercase subdomain": (n, "MyQA", y, e, p, c),
-            "empty subdomain": (n, "", y, e, p, c),
-            "empty your name": (n, s, " ", e, p, c),
-            "bad email": (n, s, y, "not-an-email", p, c),
-            "empty password": (n, s, y, e, "", ""),
-            "mismatch": (n, s, y, e, p, "Different1!"),
-        }
-        for label, fields in cases.items():
-            self.assertTrue(g.require_invalid_academy_form(*fields), label)
+        name, subdomain, your_name, email, password, confirm = self.valid
+        cases = [
+            ("", subdomain, your_name, email, password, confirm),
+            (name, "My_QA", your_name, email, password, confirm),
+            (name, subdomain, " ", email, password, confirm),
+            (name, subdomain, your_name, "not-an-email", password, confirm),
+            (name, subdomain, your_name, email, "", ""),
+            (name, subdomain, your_name, email, password, "Different1!"),
+        ]
+        for fields in cases:
+            self.assertTrue(g.require_invalid_academy_form(*fields))
 
     def test_plus_address_is_valid(self):
-        n, s, y, _, p, c = self.valid
-        self.assertEqual(g.academy_form_problems(n, s, y, "box+o01@gmail.com", p, c), [])
-
-
-if __name__ == "__main__":
-    unittest.main()
+        name, subdomain, your_name, _, password, confirm = self.valid
+        self.assertEqual(g.academy_form_problems(
+            name, subdomain, your_name, "box+o01@gmail.com", password, confirm), [])

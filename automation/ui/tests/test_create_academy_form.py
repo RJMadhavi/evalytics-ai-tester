@@ -86,6 +86,7 @@ CASES = {
 
 
 @pytest.mark.writes_ok
+@pytest.mark.academy_registration
 @pytest.mark.skipif(
     not SUBMIT_OK,
     reason="Form submissions need the owner's written approval. Set EVA_ALLOW_FORM_SUBMIT=1 once approved.",
