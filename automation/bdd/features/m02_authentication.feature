@@ -30,10 +30,12 @@ Feature: M02 Authentication and Session
   Scenario: Reject an incorrect password with a generic response
     Given the tenant login page is open
     When the user submits email "<registered-email>" and password "<invalid-password>"
-    Then the exact count of "Invalid email or password. Please try again." is 1
+    Then the login page is displayed and the dashboard is not displayed
+    And the exact count of "Invalid email or password. Please try again." is 1
 
   @EVA-TC0105 @writes_ok @unregistered_identity
   Scenario: Reject an unregistered email with the same generic response
     Given the tenant login page is open
     When the user submits email "<unregistered-email>" and password "<invalid-password>"
-    Then the exact count of "Invalid email or password. Please try again." is 1
+    Then the login page is displayed and the dashboard is not displayed
+    And the exact count of "Invalid email or password. Please try again." is 1
