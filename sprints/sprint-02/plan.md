@@ -52,6 +52,12 @@ M02 TC0112 and TC0113 remain deferred carryovers. They are not silently dropped.
 
 PR #1 is open and unmerged at sprint planning. This plan does not approve merging it.
 
+### Architecture decision recorded during Sprint 2
+
+- Follow ADR-0006: keep the M02 functional pilot single-tenant on the fixed Madhavi's Academy tenant (`madhavis-academy`). Tenant identity is configuration, not generated test data; academy/tenant creation is excluded from this pilot.
+- Preserve an extension point for future explicitly configured tenant profiles and cross-tenant test declarations. Parallel execution remains disabled pending review and approval.
+- Keep tenant-isolation/security, performance, load, stress and soak capabilities separate, each behind its own applicable written authorization and execution limits. This architecture decision does not authorize those tests.
+
 ## Authorization and execution constraints
 
 The current `docs/governance/AUTHORIZATION.md` is Draft and contains a one-day validity window dated 2026-11-18. It is not current authorization for Sprint 2. The authorization must be renewed and completed in writing by the application owner before application-facing functional, exploratory, UI, API, security, AI, or performance testing is executed.
