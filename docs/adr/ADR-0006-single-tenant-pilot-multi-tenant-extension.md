@@ -1,7 +1,7 @@
 # ADR-0006: Single-tenant functional pilot with a multi-tenant extension path
 
 - **Status:** Accepted
-- **Date:** 2026-12-12
+- **Date:** 2026-12-13
 - **Deciders:** Madhavi Joshi (project owner)
 - **Affects:** Automation framework reconciliation; M02 functional automation pilot; future M18 tenant-isolation and separately authorized security/performance work
 
