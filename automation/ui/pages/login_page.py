@@ -17,3 +17,13 @@ class LoginPage(BasePage):
     @property
     def sign_in(self):
         return self.page.get_by_role("button", name=re.compile("sign in", re.I))
+
+    def submit(self, *, email: str, password: str):
+        """Fill the login form and submit; request guardrails remain active."""
+        self.email.fill(email)
+        self.password.fill(password)
+        self.sign_in.click()
+
+    def message_count(self, message: str) -> int:
+        """Count exact visible-text matches without assuming an unverified DOM structure."""
+        return self.page.get_by_text(message, exact=True).count()
