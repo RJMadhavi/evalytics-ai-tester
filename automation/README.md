@@ -56,3 +56,20 @@ Do not run this command while authorization remains Draft or incomplete.
 | Reports | Credential-like fields are recursively redacted; no credentials or session tokens belong in reports. |
 
 CI remains offline-only. AI-agent runs, security testing, tenant-isolation testing, performance, load, stress and soak testing remain separate capabilities requiring their own explicit written authorization and limits. Parallel execution remains disabled. Open PR #1 remains untouched and unmerged.
+
+
+## M02 negative authentication scenarios
+
+The BDD pilot includes design-level scenarios for:
+
+- `EVA-TC0104`: reject an incorrect password with the generic login error.
+- `EVA-TC0105`: reject an unregistered email with the same generic login error.
+
+These scenarios submit authentication requests and are therefore marked `writes_ok`. They also require distinct authorization scopes:
+
+- `auth_negative` requires an explicit `Security testing, authentication and lockout` approval with complete limits in `docs/governance/AUTHORIZATION.md`.
+- `unregistered_identity` requires an explicit `Security testing, authentication and account enumeration` approval. This scope is not currently present in the authorization table and must not be inferred from the wrong-password permission.
+
+Provide `EVA_TEST_EMAIL`, `EVA_UNREGISTERED_EMAIL` and `EVA_INVALID_PASSWORD` through a secure local secret store only. Do not commit their values or print them in test output. The test cases each make one invalid login submission if eventually executed; any cumulative attempt limit, account recovery procedure and monitoring must be confirmed by the application owner before execution.
+
+**Execution remains blocked:** the current authorization record is Draft and contains unresolved placeholders. Do not set `EVA_LIVE_TESTS_ENABLED=1` or run these scenarios against Evalytics until the owner-confirmed authorization record is complete and all required scopes and limits are validated. CI only collects the BDD scenarios; it does not launch a browser or contact the application.
