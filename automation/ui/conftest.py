@@ -93,9 +93,19 @@ def guardrails(request, base_url, context, seen_hosts):
     if kill_switch_active():
         pytest.exit("Kill switch is on. Stopping.", returncode=2)
     allow_writes = request.node.get_closest_marker("writes_ok") is not None
+    auth_negative = request.node.get_closest_marker("auth_negative") is not None
+    unregistered_identity = request.node.get_closest_marker("unregistered_identity") is not None
+    if (auth_negative or unregistered_identity) and not allow_writes:
+        raise pytest.UsageError(
+            "Negative authentication scenarios must declare writes_ok and pass the applicable authorization checks."
+        )
     scopes = ["Automated UI testing"]
     if allow_writes:
         scopes.append("Functional and exploratory testing")
+    if auth_negative:
+        scopes.append("Security testing, authentication and lockout")
+    if unregistered_identity:
+        scopes.append("Security testing, authentication and account enumeration")
     if request.node.get_closest_marker("academy_registration") is not None:
         scopes.append("Academy registration")
     try:
