@@ -25,6 +25,7 @@
 | 2026-12-09 | Sprint 2 planning baseline prepared | Not recorded | Planning baseline |
 | 2026-12-13 | Automation framework reconciliation: reviewed PR #1 and PR #38 as separate framework lineages; identified reusable safety/reporting foundations, unsafe legacy data/reporting patterns, overlap and coverage gaps. File-by-file reconciliation remains in progress. | Not recorded | Static review only; no application tests executed. PR #1 and PR #38 references recorded in the automation reconciliation discussion. |
 | 2026-12-13 | Confirmed phased architecture: fixed single-tenant M02 pilot with an explicit future multi-tenant extension path; recorded ADR-0006. | Not recorded | ADR-0006 proposed for review through this documentation PR. |
+| 2026-12-13 | Reviewed today's available chat history for actual time spent. | Not verifiable | No reliable start/finish timestamps or user-confirmed duration are available in the chat history; no hours entered as actual. See Sprint 2 burndown/time-tracking CSV. |
 
 ## Daily updates
 
@@ -36,4 +37,4 @@ Add dated entries as work occurs. Record actual hours only; do not backfill esti
 - M03 Roles and Approvals requires further requirements research.
 - Current written testing authorization is not valid for application-facing execution.
 - Automation framework direction requires continued file-by-file review of PR #1 and PR #38; no framework code has been selected for wholesale reuse or implementation yet.
-- Actual hours for 2026-12-13 have not been recorded. Confirm actual time before using it for sprint capacity or burndown calculations.
+- Actual hours for 2026-12-13 cannot be reliably derived from the available chat history. The numeric actual-hours and remaining-hours fields are intentionally blank in the burndown/time-tracking CSV; do not treat message volume as elapsed time.
