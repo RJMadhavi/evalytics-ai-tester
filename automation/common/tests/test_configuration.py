@@ -34,6 +34,16 @@ class TenantProfileTests(unittest.TestCase):
         with self.assertRaises(GuardrailError):
             self.load_text(changed)
 
+    def test_rejects_mismatched_tenant_identity(self):
+        changed = VALID.replace('tenant_id = "madhavis-academy"', 'tenant_id = "another-academy"')
+        with self.assertRaises(GuardrailError):
+            self.load_text(changed)
+
+    def test_rejects_mismatched_academy_name(self):
+        changed = VALID.replace("Madhavi's Academy", "Other Academy")
+        with self.assertRaises(GuardrailError):
+            self.load_text(changed)
+
     def test_rejects_path_in_base_url(self):
         changed = VALID.replace(
             "https://madhavis-academy.evalytics.in",
