@@ -28,7 +28,7 @@ class LoginPage(BasePage):
 
     def assert_login_page_displayed(self) -> None:
         """Verify rejection returned the browser to the login UI, not the dashboard."""
-        expect(self.page).to_have_url(re.compile(r".*/login/?(?:\\?.*)?$"))
+        expect(self.page).to_have_url(re.compile(r".*/login/?(?:\?.*)?$"))
         expect(self.email).to_be_visible()
         expect(self.password).to_be_visible()
         expect(self.sign_in).to_be_visible()
