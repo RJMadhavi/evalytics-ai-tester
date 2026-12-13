@@ -27,6 +27,6 @@ def user_submits_login_form(login_page, email, password):
     login_page.submit(email=email_value, password=password_value)
 
 
-@then(parsers.parse('the validation message "{message}" appears exactly {count:d} instances'))
-def validation_message_appears(login_page, message, count):
+@then(parsers.parse('the exact count of "{message}" is {count:d}'))
+def validation_message_count_is(login_page, message, count):
     assert login_page.message_count(message) == count
