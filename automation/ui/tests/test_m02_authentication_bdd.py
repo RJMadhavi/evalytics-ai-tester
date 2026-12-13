@@ -32,17 +32,22 @@ def tenant_login_page_is_open(login_page, base_url):
 
 @when(parsers.parse('the user submits email "{email}" and password "{password}"'))
 def user_submits_login_form(login_page, email, password):
-    email_values = {
-        "<blank>": "",
-        "<registered-email>": _required_environment_value("EVA_TEST_EMAIL"),
-        "<unregistered-email>": _required_environment_value("EVA_UNREGISTERED_EMAIL"),
-    }
-    password_values = {
-        "<blank>": "",
-        "<invalid-password>": _required_environment_value("EVA_INVALID_PASSWORD"),
-    }
-    email_value = email_values.get(email, email)
-    password_value = password_values.get(password, password)
+    if email == "<blank>":
+        email_value = ""
+    elif email == "<registered-email>":
+        email_value = _required_environment_value("EVA_TEST_EMAIL")
+    elif email == "<unregistered-email>":
+        email_value = _required_environment_value("EVA_UNREGISTERED_EMAIL")
+    else:
+        email_value = email
+
+    if password == "<blank>":
+        password_value = ""
+    elif password == "<invalid-password>":
+        password_value = _required_environment_value("EVA_INVALID_PASSWORD")
+    else:
+        password_value = password
+
     login_page.submit(email=email_value, password=password_value)
 
 
