@@ -16,11 +16,16 @@
 - Begin automation by reviewing and reconciling the existing QA repository automation implementation and open PR #1 before adding or merging code.
 - Application-facing execution is blocked until current written authorization is confirmed. The current AUTHORIZATION.md is Draft with an expired one-day validity window dated 2026-11-18.
 - The Evalytics application repository remains read-only.
+- **2026-12-13 — ADR-0006 accepted:** M02 automation remains single-tenant on the fixed Madhavi's Academy tenant (`madhavis-academy`); no academy/tenant creation. Preserve a future explicit tenant-profile extension for multi-tenant work. Tenant-isolation/security and performance/load/stress/soak suites remain separate and require their own written authorization and limits. Parallel execution remains disabled pending review.
 
 ## Activity log
 
 | Date | Activity | Time spent | Evidence / outcome |
 |---|---|---:|---|
+| 2026-12-09 | Sprint 2 planning baseline prepared | Not recorded | Planning baseline |
+| 2026-12-13 | Automation framework reconciliation: reviewed PR #1 and PR #38 as separate framework lineages; identified reusable safety/reporting foundations, unsafe legacy data/reporting patterns, overlap and coverage gaps. File-by-file reconciliation remains in progress. | Included in 2.0 h daily total | Static review only; no application tests executed. PR #1 and PR #38 references recorded in the automation reconciliation discussion. |
+| 2026-12-13 | Confirmed phased architecture: fixed single-tenant M02 pilot with an explicit future multi-tenant extension path; recorded ADR-0006. | Included in 2.0 h daily total | ADR-0006 proposed for review through this documentation PR. |
+| 2026-12-13 | Daily work time recorded as 2 hours, as reported by the sprint owner. | **2.0 h total** | User-reported time; see Sprint 2 burndown/time-tracking CSV. |
 | 2026-12-09 | Sprint 2 planning baseline prepared | Not recorded | Planning branch / PR review |
 | 2026-12-12 | Prepared comprehensive QA testing authorization request in Word and PDF and sent authorization email to the application owner | 0.5 h | User-reported completion; owner response and formal authorization pending. Documents prepared locally; no authorization status change. |
 
@@ -32,6 +37,8 @@ Add dated entries as work occurs. Record actual hours only; do not backfill esti
 
 - M02 TC0112 and TC0113 remain deferred from Sprint 1.
 - M03 Roles and Approvals requires further requirements research.
+- Current written testing authorization is not valid for application-facing execution.
+- Automation framework direction requires continued file-by-file review of PR #1 and PR #38; no framework code has been selected for wholesale reuse or implementation yet.
 - Current written testing authorization is not valid for application-facing execution; the new authorization request has been sent and owner response is pending.
 - Automation framework direction requires review of current repository structure and PR #1.
 
