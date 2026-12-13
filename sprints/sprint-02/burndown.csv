@@ -1,0 +1,2 @@
+date,actual_hours,hours_remaining,notes
+2026-12-13,,,"Today's chat history reviewed; no reliable start/finish timestamps or user-confirmed duration available. Actual hours and remaining effort intentionally not inferred. Work: static PR #1 vs PR #38 automation framework reconciliation; ADR-0006 decision; Sprint 2 plan and notes updates. No application tests executed."
