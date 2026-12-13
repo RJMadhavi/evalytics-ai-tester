@@ -1,13 +1,31 @@
 """Fail-closed browser setup for approved Evalytics tenant testing."""
-import datetime, json, os, pathlib, warnings
+import datetime
+import json
+import os
+import pathlib
+import warnings
 from urllib.parse import urlparse
+
 import pytest
+
 from common.authorization import require_authorization
-from common.guardrails import GuardrailError, Throttle, kill_switch_active, load_allowed_hosts, redact_sensitive, host_allowed, require_host_allowed, tracker_hosts, write_allowed
+from common.configuration import load_tenant_profile
+from common.guardrails import (
+    GuardrailError,
+    Throttle,
+    kill_switch_active,
+    load_allowed_hosts,
+    redact_sensitive,
+    host_allowed,
+    require_host_allowed,
+    tracker_hosts,
+    write_allowed,
+)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO_ROOT = ROOT.parent
 AUTH = REPO_ROOT / "docs" / "governance" / "AUTHORIZATION.md"
+PROFILE = ROOT / "config" / "tenant_profiles" / "functional.toml"
 ALLOWED = load_allowed_hosts(ROOT / "config" / "allowed-hosts.json")
 RUN = {"versions": set(), "seen_hosts": set(), "blocked": []}
 
@@ -17,17 +35,24 @@ def pytest_addoption(parser):
 
 
 @pytest.fixture(scope="session")
-def base_url():
+def tenant_profile():
+    return load_tenant_profile(PROFILE, ALLOWED)
+
+
+@pytest.fixture(scope="session")
+def base_url(tenant_profile):
     if os.environ.get("EVA_LIVE_TESTS_ENABLED") != "1":
         pytest.skip("Live Evalytics tests are disabled. No application URL was contacted.")
-    target = os.environ.get("EVA_BASE_URL", "").strip()
-    if not target:
-        raise pytest.UsageError("EVA_BASE_URL is required; no default application URL is configured.")
-    require_host_allowed(target, ALLOWED)
-    parsed = urlparse(target)
-    if parsed.path not in ("", "/") or parsed.query or parsed.fragment:
-        raise pytest.UsageError("EVA_BASE_URL must be the tenant origin only.")
-    return target.rstrip("/")
+    if kill_switch_active():
+        pytest.exit("Kill switch is on. Stopping before browser setup.", returncode=2)
+    require_host_allowed(tenant_profile.base_url, ALLOWED)
+    try:
+        require_authorization(
+            AUTH, tenant_profile.base_url, ["Automated UI testing"], allowed_hosts=ALLOWED
+        )
+    except GuardrailError as exc:
+        raise pytest.UsageError(str(exc)) from exc
+    return tenant_profile.base_url
 
 
 @pytest.fixture(scope="session")
@@ -54,12 +79,17 @@ def seen_hosts():
 def console_errors(page):
     errors = []
     page.on("pageerror", lambda error: errors.append(f"pageerror: {error}"))
-    page.on("console", lambda message: errors.append(f"console: {message.text}") if message.type == "error" else None)
+    page.on(
+        "console",
+        lambda message: errors.append(f"console: {message.text}")
+        if message.type == "error"
+        else None,
+    )
     return errors
 
 
 @pytest.fixture(autouse=True)
-def guardrails(request, context, base_url, seen_hosts):
+def guardrails(request, base_url, context, seen_hosts):
     if kill_switch_active():
         pytest.exit("Kill switch is on. Stopping.", returncode=2)
     allow_writes = request.node.get_closest_marker("writes_ok") is not None
@@ -72,6 +102,7 @@ def guardrails(request, context, base_url, seen_hosts):
         require_authorization(AUTH, base_url, scopes, allowed_hosts=ALLOWED)
     except GuardrailError as exc:
         raise pytest.UsageError(str(exc)) from exc
+
     blocked = []
     throttle = Throttle(max(2.0, float(os.environ.get("EVA_MIN_INTERVAL", "2.0"))))
 
@@ -86,7 +117,14 @@ def guardrails(request, context, base_url, seen_hosts):
         elif not write_allowed(req.method, allow_writes):
             reason = "write-method-not-authorized"
         if reason:
-            blocked.append({"method": req.method, "host": host, "resource_type": req.resource_type, "reason": reason})
+            blocked.append(
+                {
+                    "method": req.method,
+                    "host": host,
+                    "resource_type": req.resource_type,
+                    "reason": reason,
+                }
+            )
             route.abort()
             return
         if req.resource_type == "document":
@@ -98,7 +136,9 @@ def guardrails(request, context, base_url, seen_hosts):
     RUN["seen_hosts"] |= seen_hosts
     RUN["blocked"].extend(blocked)
     if blocked:
-        warnings.warn(f"Blocked {len(blocked)} request(s); summary omits paths and credentials.")
+        warnings.warn(
+            f"Blocked {len(blocked)} request(s); summary omits paths and credentials."
+        )
         pytest.fail(f"Safety guardrails blocked {len(blocked)} request(s).")
 
 
@@ -120,9 +160,16 @@ def pytest_sessionfinish(session, exitstatus):
     try:
         out = ROOT / "reports" / "runs" / datetime.date.today().isoformat()
         out.mkdir(parents=True, exist_ok=True)
-        data = {"date": datetime.date.today().isoformat(), "sut_versions_seen": sorted(RUN["versions"]),
-                "hosts_contacted": sorted(RUN["seen_hosts"]), "known_tracker_hosts": tracker_hosts(RUN["seen_hosts"]),
-                "blocked_requests": RUN["blocked"], "exit_status": int(exitstatus)}
-        (out / "ui-summary.json").write_text(json.dumps(redact_sensitive(data), indent=2), encoding="utf-8")
+        data = {
+            "date": datetime.date.today().isoformat(),
+            "sut_versions_seen": sorted(RUN["versions"]),
+            "hosts_contacted": sorted(RUN["seen_hosts"]),
+            "known_tracker_hosts": tracker_hosts(RUN["seen_hosts"]),
+            "blocked_requests": RUN["blocked"],
+            "exit_status": int(exitstatus),
+        }
+        (out / "ui-summary.json").write_text(
+            json.dumps(redact_sensitive(data), indent=2), encoding="utf-8"
+        )
     except OSError:
         pass
