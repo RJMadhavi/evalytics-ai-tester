@@ -25,5 +25,6 @@ class LoginPage(BasePage):
         self.sign_in.click()
 
     def message_count(self, message: str) -> int:
-        """Count exact visible-text matches without assuming an unverified DOM structure."""
-        return self.page.get_by_text(message, exact=True).count()
+        """Count visible exact-text matches without assuming an unverified DOM structure."""
+        matches = self.page.get_by_text(message, exact=True)
+        return sum(1 for index in range(matches.count()) if matches.nth(index).is_visible())
