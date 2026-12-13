@@ -22,7 +22,9 @@ def tenant_login_page_is_open(login_page, base_url):
 
 @when(parsers.parse('the user submits email "{email}" and password "{password}"'))
 def user_submits_login_form(login_page, email, password):
-    login_page.submit(email=email, password=password)
+    email_value = "" if email == "<blank>" else email
+    password_value = "" if password == "<blank>" else password
+    login_page.submit(email=email_value, password=password_value)
 
 
 @then(parsers.parse('the validation message "{message}" appears exactly {count:d} instances'))
