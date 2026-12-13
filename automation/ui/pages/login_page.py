@@ -1,5 +1,7 @@
 import re
 
+from playwright.sync_api import expect
+
 from .base_page import BasePage
 
 
@@ -23,6 +25,13 @@ class LoginPage(BasePage):
         self.email.fill(email)
         self.password.fill(password)
         self.sign_in.click()
+
+    def assert_login_page_displayed(self) -> None:
+        """Verify rejection returned the browser to the login UI, not the dashboard."""
+        expect(self.page).to_have_url(re.compile(r".*/login/?(?:\\?.*)?$"))
+        expect(self.email).to_be_visible()
+        expect(self.password).to_be_visible()
+        expect(self.sign_in).to_be_visible()
 
     def message_count(self, message: str) -> int:
         """Count visible exact-text matches without assuming an unverified DOM structure."""
