@@ -1,0 +1,7 @@
+# Fixed pilot target. Do not put credentials or student data in this file.
+profile_id = "functional"
+tenant_mode = "single"
+academy_name = "Madhavi's Academy"
+tenant_id = "madhavis-academy"
+base_url = "https://madhavis-academy.evalytics.in"
+enabled = true
