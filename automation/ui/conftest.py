@@ -56,6 +56,12 @@ def base_url(tenant_profile):
 
 
 @pytest.fixture(scope="session")
+def navigation_throttle():
+    """Share the navigation interval across all scenarios in this pytest session."""
+    return Throttle(max(2.0, float(os.environ.get("EVA_MIN_INTERVAL", "2.0"))))
+
+
+@pytest.fixture(scope="session")
 def browser_type_launch_args(browser_type_launch_args, request):
     delay = request.config.getoption("--eva-action-delay-ms")
     if delay < 0:
@@ -89,18 +95,18 @@ def console_errors(page):
 
 
 @pytest.fixture(autouse=True)
-def guardrails(request, base_url, context, seen_hosts):
+def guardrails(request, base_url, context, seen_hosts, navigation_throttle):
     if kill_switch_active():
         pytest.exit("Kill switch is on. Stopping.", returncode=2)
-    allow_writes = request.node.get_closest_marker("writes_ok") is not None
+    login_submit = request.node.get_closest_marker("login_submit_ok") is not None
     auth_negative = request.node.get_closest_marker("auth_negative") is not None
     unregistered_identity = request.node.get_closest_marker("unregistered_identity") is not None
-    if (auth_negative or unregistered_identity) and not allow_writes:
+    if (auth_negative or unregistered_identity) and not login_submit:
         raise pytest.UsageError(
-            "Negative authentication scenarios must declare writes_ok and pass the applicable authorization checks."
+            "Negative authentication scenarios must declare login_submit_ok and pass the applicable authorization checks."
         )
     scopes = ["Automated UI testing"]
-    if allow_writes:
+    if login_submit:
         scopes.append("Functional and exploratory testing")
     if auth_negative:
         scopes.append("Security testing, authentication and lockout")
@@ -114,7 +120,6 @@ def guardrails(request, base_url, context, seen_hosts):
         raise pytest.UsageError(str(exc)) from exc
 
     blocked = []
-    throttle = Throttle(max(2.0, float(os.environ.get("EVA_MIN_INTERVAL", "2.0"))))
 
     def handler(route):
         req = route.request
@@ -124,7 +129,12 @@ def guardrails(request, base_url, context, seen_hosts):
         reason = None
         if not host_allowed(req.url, ALLOWED):
             reason = "origin-not-allow-listed"
-        elif not write_allowed(req.method, allow_writes):
+        elif not write_allowed(
+            req.method,
+            allow_login_submit=login_submit,
+            request_path=parsed.path,
+            allowed_login_path=os.environ.get("EVA_LOGIN_POST_PATH"),
+        ):
             reason = "write-method-not-authorized"
         if reason:
             blocked.append(
@@ -138,7 +148,7 @@ def guardrails(request, base_url, context, seen_hosts):
             route.abort()
             return
         if req.resource_type == "document":
-            throttle.wait()
+            navigation_throttle.wait()
         route.continue_()
 
     context.route("**/*", handler)
