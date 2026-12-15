@@ -56,6 +56,11 @@ def validation_message_count_is(login_page, message, count):
     assert login_page.message_count(message) == count
 
 
+@when("the user refreshes the page")
+def user_refreshes_page(login_page):
+    login_page.refresh()
+
+
 @then("the login page is displayed and the dashboard is not displayed")
 def rejected_login_returns_to_login_page(login_page):
     """A rejected login leaves the user on the login form, not the dashboard."""
