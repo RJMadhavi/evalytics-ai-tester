@@ -57,13 +57,48 @@ class KillSwitch(unittest.TestCase):
 
 
 class WritesAndThrottle(unittest.TestCase):
-    def test_safe_and_write_methods(self):
+    def test_safe_methods_and_write_methods_fail_closed(self):
         for method in ("GET", "HEAD", "OPTIONS"):
             self.assertTrue(g.write_allowed(method))
-        for method in ("POST", "PUT", "PATCH"):
+        for method in ("POST", "PUT", "PATCH", "DELETE"):
             self.assertFalse(g.write_allowed(method))
-            self.assertTrue(g.write_allowed(method, True))
-        self.assertFalse(g.write_allowed("DELETE", True))
+
+    def test_only_exact_configured_login_post_is_allowed(self):
+        self.assertTrue(g.write_allowed(
+            "POST",
+            allow_login_submit=True,
+            request_path="/api/login",
+            allowed_login_path="/api/login",
+        ))
+        self.assertFalse(g.write_allowed(
+            "POST",
+            allow_login_submit=True,
+            request_path="/api/other",
+            allowed_login_path="/api/login",
+        ))
+        self.assertFalse(g.write_allowed(
+            "POST",
+            allow_login_submit=True,
+            request_path="/api/login",
+            allowed_login_path=None,
+        ))
+        for method in ("PUT", "PATCH", "DELETE"):
+            self.assertFalse(g.write_allowed(
+                method,
+                allow_login_submit=True,
+                request_path="/api/login",
+                allowed_login_path="/api/login",
+            ))
+
+    def test_login_path_must_be_a_clean_absolute_path(self):
+        for path in ("api/login", "//evil.example/login", "/api/login?next=/home",
+                     "/api/../admin/login", "https://example.com/login"):
+            self.assertFalse(g.write_allowed(
+                "POST",
+                allow_login_submit=True,
+                request_path=path,
+                allowed_login_path=path,
+            ))
 
     def test_throttle(self):
         now, slept = [100.0], []
