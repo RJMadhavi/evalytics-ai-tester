@@ -42,5 +42,6 @@ Feature: M02 Authentication and Session
   Scenario: Reject an unregistered email with the same generic response
     Given the tenant login page is open
     When the user submits email "<unregistered-email>" and password "<invalid-password>"
+    Then the exact count of "Invalid email or password. Please try again." is 1
+    When the user refreshes the page
     Then the login form remains displayed
-    And the exact count of "Invalid email or password. Please try again." is 1
