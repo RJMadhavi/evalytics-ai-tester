@@ -115,11 +115,30 @@ def kill_switch_active(environ=None, path=None):
     return environ.get("EVA_KILL", "") == "1" or path.exists()
 
 
-def write_allowed(method, allow_writes=False):
+def write_allowed(
+    method,
+    *,
+    allow_login_submit=False,
+    request_path=None,
+    allowed_login_path=None,
+):
+    """Allow safe methods, or one explicitly configured login POST only.
+
+    The login path must be established and supplied exactly; a test marker alone
+    never grants general POST, PUT, PATCH, or DELETE permission.
+    """
     method = str(method).upper()
-    if method == "DELETE":
+    if method in SAFE_METHODS:
+        return True
+    if method != "POST" or not allow_login_submit:
         return False
-    return method in SAFE_METHODS or (method in {"POST", "PUT", "PATCH"} and bool(allow_writes))
+    if not isinstance(allowed_login_path, str) or not allowed_login_path.startswith("/"):
+        return False
+    if allowed_login_path.startswith("//") or any(char in allowed_login_path for char in "?#"):
+        return False
+    if any(segment == ".." for segment in allowed_login_path.split("/")):
+        return False
+    return bool(request_path) and request_path == allowed_login_path
 
 
 def tracker_hosts(hosts):
