@@ -23,7 +23,7 @@ These tests use local files and temporary test data. They do not open a browser 
 
 ## BDD browser tests — blocked until authorization is valid
 
-The first BDD slice implements the M02 test case `EVA-TC0106` (required fields and email-format validation). The browser suite fails closed unless:
+The current BDD design slice includes `EVA-TC0104` (incorrect password), `EVA-TC0105` (unregistered email), and `EVA-TC0106` (required fields and email-format validation). These are implemented scenarios, not executed test results. The browser suite fails closed unless:
 
 1. `EVA_LIVE_TESTS_ENABLED=1` is explicitly set.
 2. The fixed tenant profile is enabled and its exact hostname is allow-listed.
@@ -48,9 +48,9 @@ Do not run this command while authorization remains Draft or incomplete.
 | Exact target | Exact hostname from JSON; apex and other tenants are not implicitly allowed. |
 | HTTPS | HTTP, user-info URLs, nonstandard ports and unlisted hosts are blocked. |
 | Authorization | Checks Approved status, dates, tenant, private evidence reference and requested test type. |
-| Read-only by default | GET, HEAD and OPTIONS allowed; writes need a test marker and explicit functional approval. |
+| Read-only by default | GET, HEAD and OPTIONS allowed. Only POST to the exact `EVA_LOGIN_POST_PATH` may be allowed when a scenario has `login_submit_ok`; the path must be explicitly established. PUT, PATCH and DELETE remain blocked. |
 | Sequential | pytest-xdist parallel workers are rejected. |
-| Delay | At least 500 ms Playwright slow motion and 2 seconds between document navigations. These are conservative implementation defaults, not owner-specified rate limits. |
+| Delay | At least 500 ms Playwright slow motion and a shared session-wide minimum of 2 seconds between document navigations. |
 | Kill switch | `EVA_KILL=1` or `.local/KILL`. |
 | Network boundary | Browser requests must use HTTPS and the exact allow-listed host. |
 | Reports | Credential-like fields are recursively redacted; no credentials or session tokens belong in reports. |
@@ -65,11 +65,11 @@ The BDD pilot includes design-level scenarios for:
 - `EVA-TC0104`: reject an incorrect password with the generic login error.
 - `EVA-TC0105`: reject an unregistered email with the same generic login error.
 
-These scenarios submit authentication requests and are therefore marked `writes_ok`. They also require distinct authorization scopes:
+These scenarios submit authentication requests and are therefore marked `login_submit_ok`; this marker does not grant general write access. They also require distinct authorization scopes:
 
 - `auth_negative` requires an explicit `Security testing, authentication and lockout` approval with complete limits in `docs/governance/AUTHORIZATION.md`.
 - `unregistered_identity` requires an explicit `Security testing, authentication and account enumeration` approval. This scope is not currently present in the authorization table and must not be inferred from the wrong-password permission.
 
-Provide `EVA_TEST_EMAIL`, `EVA_UNREGISTERED_EMAIL` and `EVA_INVALID_PASSWORD` through a secure local secret store only. Do not commit their values or print them in test output. The test cases each make one invalid login submission if eventually executed; any cumulative attempt limit, account recovery procedure and monitoring must be confirmed by the application owner before execution.
+Provide `EVA_TEST_EMAIL`, `EVA_UNREGISTERED_EMAIL` and `EVA_INVALID_PASSWORD` through a secure local secret store only. Do not commit their values or print them in test output. The test cases each make one invalid login submission if eventually executed. Only the exact login POST path may be allowed: set `EVA_LOGIN_POST_PATH` to the verified absolute path after it has been established from approved documentation or evidence. If it is unset or does not exactly match the request path, the POST is blocked. Any cumulative attempt limit, account recovery procedure and monitoring must be confirmed before execution.
 
 **Execution remains blocked:** the current authorization record is Draft and contains unresolved placeholders. Do not set `EVA_LIVE_TESTS_ENABLED=1` or run these scenarios against Evalytics until the owner-confirmed authorization record is complete and all required scopes and limits are validated. CI only collects the BDD scenarios; it does not launch a browser or contact the application.
