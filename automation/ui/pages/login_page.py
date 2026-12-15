@@ -26,6 +26,10 @@ class LoginPage(BasePage):
         self.password.fill(password)
         self.sign_in.click()
 
+    def refresh(self) -> None:
+        """Reload the current page for the unauthenticated-state check."""
+        self.page.reload()
+
     def assert_login_page_displayed(self) -> None:
         """Verify rejection returned the browser to the login UI, not the dashboard."""
         expect(self.page).to_have_url(re.compile(r".*/login/?(?:\?.*)?$"))
