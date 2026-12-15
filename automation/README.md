@@ -2,7 +2,7 @@
 
 ## Current pilot
 
-The first implementation slice is M02 Authentication and Session for the fixed Madhavi's Academy tenant:
+The current implementation pilot is M02 Authentication and Session for the fixed Madhavi's Academy tenant:
 
 - Academy: Madhavi's Academy
 - Tenant ID: `madhavis-academy`
