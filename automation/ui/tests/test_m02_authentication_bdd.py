@@ -61,7 +61,7 @@ def user_refreshes_page(login_page):
     login_page.refresh()
 
 
-@then("the login page is displayed and the dashboard is not displayed")
+@then("the login form remains displayed")
 def rejected_login_returns_to_login_page(login_page):
     """A rejected login leaves the user on the login form, not the dashboard."""
-    login_page.assert_login_page_displayed()
+    login_page.assert_login_form_displayed()
