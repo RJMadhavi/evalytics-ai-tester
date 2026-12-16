@@ -1,131 +1,143 @@
 ---
 id: EVA-DOC-002
 title: Testing Authorization and Scope
-status: Draft (not valid until confirmed by the owner)
+status: Owner-approved by email with limits
 related: EVA-S0003
 ---
 
 # Testing Authorization and Scope
 
-This repository is public. **Do not paste the owner's email address, phone number, login details or the original message here.** Keep the evidence privately (see section 9) and refer to it by date and subject only.
+This document records the owner's written authorization for QA activity against Evalytics. The owner's email dated **2026-12-13** explicitly states that the email itself is the formal authorization record. This approval supersedes the earlier draft and any conflicting proposed scope in this repository.
 
-## 1. Parties
+**Privacy:** This repository is public. Do not publish the owner's original email, email address, phone number, WhatsApp details, credentials, private security findings, or the original message. Retain the original email privately as evidence and refer to it here by date and description only.
 
-| Role | Name |
-|------|------|
-| Application owner (authorizing) | BalkrishnaJ, <role/company> |
-| Tester | MadhaviJ |
-| Stop contact (can halt any test, any time) | <name>, reachable by <channel, not published here> |
+## 1. Parties and evidence
 
-## 2. System under test
+| Role | Name / reference |
+|---|---|
+| Application owner / authorizing party | Balkrishna Joshi, Owner, Evalytics |
+| Tester | Madhavi Joshi |
+| Approval date and authorization start | 2026-12-13 (email date confirmed by tester) |
+| Authorization end | 2027-03-31 |
+| Evidence | Owner's written email dated 2026-12-13; owner expressly designated the email as the formal authorization record |
+| Emergency contact | Owner-provided phone/WhatsApp contact; retain privately and confirm availability before each live execution window |
 
-- Application: Evalytics, https://evalytics.in
-- Version observed: v1.1.0 (the footer version is recorded on every test run)
-- Environments covered: <Production own-tenant only / Staging at ... / both>
-- Tenant(s) the tester may use: `<qa-tenant-name>.evalytics.in` and a second tester-controlled tenant for isolation checks
+The original email is held privately by the tester and is not committed to this public repository. No signed attachment is required by the owner's email for this record.
 
-## 3. Validity
+## 2. System and environment authorized
 
-- Start date: <2026-11-18>
-- End date: <2026-11-18>
-- Renewal: by written confirmation from the owner. Testing stops at the end date.
+- Application: Evalytics.
+- **Only approved environment:** production tenant `https://madhavis-academy.evalytics.in`.
+- No other tenant, academy, staging environment, server, client project, or production environment is covered.
+- The owner advised that Evalytics shares a VPS with other production projects and is in live use by an academy with approximately 200 active students. Testing must therefore remain low-impact and within every limit below.
+- No testing before 2026-12-13 or after 2027-03-31 is authorized by this email.
 
-## 4. Permitted test types
+## 3. Permitted testing scope
 
-Fill in each row with **Yes**, **No** or **Yes, with limits**.
+| Activity | Owner's decision | Authorized boundary |
+|---|---|---|
+| Functional testing | Approved with limits | Madhavi's Academy only |
+| Automated UI and regression | Approved with limits | One browser, sequential execution, at least 2 seconds between page navigations |
+| BDD-based test automation | Approved with limits | Same limits as UI automation |
+| API functional testing | Approved with limits | Maximum 1 request/second and 500 requests/day |
+| API performance testing | Approved with limits | Low volume only, off-peak window only, same API limits; maximum 30 minutes per session |
+| Browser performance / Lighthouse / Core Web Vitals | Approved with limits | Maximum 20 audits/day; maximum 30 minutes per session |
+| Security testing | Approved with limits | Manual checks only, limited to login, session, roles, password reset and input validation within Madhavi's Academy; no automated security tools |
+| Synthetic data creation / modification / deletion | Approved with limits | Synthetic records only, within Madhavi's Academy; clearly tag test data, e.g. `QA_` |
+| Email / verification / password-reset workflows | Approved with limits | Designated test email addresses only; maximum 20 emails/day |
+| AI / LLM feature testing | Approved with limits | Maximum 30 AI calls/day and 300/month; maximum Rs. 500/month, paid by owner; use mocked or recorded responses wherever possible |
+| GitHub Actions access | Approved with limits | Same tenant, time-window, rate, volume and concurrency limits as manual runs; no scheduled runs more than once per day |
 
-| Test type | Permitted? | Limits and notes |
-|-----------|-----------|------------------|
-| Functional and exploratory testing | | Own tenant only |
-| Automated UI testing | | Throttled, see section 5 |
-| API testing | | Own tenant only |
-| Accessibility testing | | |
-| AI feature testing (extraction, explanations, Genie, translation) | | Within the AI quota granted in section 6 |
-| Security testing, passive (observing traffic, checking headers and cookies) | | |
-| Security testing, authentication and lockout (wrong-password attempts) | | Own accounts only, maximum <N> attempts |
-| Security testing, authorization and tenant isolation (cross-tenant access attempts) | | Only between two tenants the tester controls |
-| Load testing | | Staging preferred, see section 5 |
-| Stress testing | | Staging only, see section 5 |
-| AI-agent testing | | Allow-listed domain, throttled, kill switch |
+## 4. Explicitly declined or out of scope
 
-## 5. Limits and rules
+The following are **not authorized** by this approval:
 
-| Item | Limit |
-|------|-------|
-| Request rate for automated tests | <N> requests per second at most |
-| Load test maximum virtual users | <N> |
-| Stress test maximum virtual users | <N> |
-| Allowed time windows for load and stress | <days and times, with time zone> |
-| Environment for load and stress | <staging / production only when no real exams are running> |
+- Load testing.
+- Spike testing.
+- Stress testing.
+- Endurance / soak testing.
+- Vulnerability scanning.
+- Penetration testing.
+- Automated security testing, including scanners, fuzzers, brute-force attempts and automated attack tools.
+- Multi-tenancy / data-isolation testing on production.
+- AI-agent testing.
+- Parallel execution (concurrency must remain 1).
+- Any additional tenant or environment.
 
-**Always forbidden:** denial-of-service attempts aimed at harming the service, accessing or changing other tenants' real data, deleting or changing real users' accounts, spam, using real students' details, and social engineering of staff or users.
+Load, spike, stress and soak testing may be reconsidered only if a separate staging server is established and the owner provides separate written authorization and limits. Multi-tenancy testing may be reconsidered later with dedicated test academies provided by the owner. Any other declined activity requires separate written approval.
 
-**Stop rules:** testing stops immediately if the stop contact asks, if error rates or response times pass the agreed ceiling, or if any real user reports a problem that may be caused by testing.
+## 5. Operating limits
 
-## 6. Quotas and costs
+| Control | Owner-approved limit |
+|---|---|
+| Testing days | Monday through Saturday |
+| Testing window | 22:00–07:00 IST (overnight window); no testing outside this window |
+| Sundays | No testing |
+| Scheduled exams | No testing during any scheduled exam |
+| UI browser concurrency | 1 |
+| UI navigation pacing | At least 2 seconds between page navigations |
+| API request rate | Maximum 1 request/second |
+| API request volume | Maximum 500 requests/day |
+| Browser performance audits | Maximum 20/day |
+| API/browser performance session | Maximum 30 minutes |
+| Emails | Maximum 20/day |
+| AI calls | Maximum 30/day and 300/month |
+| AI spending | Maximum Rs. 500/month; owner bears the cost; stop when the limit is reached |
+| Scheduled GitHub Actions | No more than once per day |
 
-- AI usage granted for evaluation: <uploads> uploads, <generations> AI generations, <questions> Genie questions
-- Any plan upgrade or paid add-on: <agreed / not agreed>
-- Costs: <who pays, if anything>
+All limits apply cumulatively across manual and automated activity where relevant. GitHub-hosted runners are not exempt from the approved time window or operating limits. Concurrency remains 1; do not run overlapping suites or workflows against the tenant.
 
-## 7. Data handling
+## 6. Data, credentials and cleanup
 
-- Only synthetic data is used. No real student data is accessed, stored or published.
-- Test emails go to dedicated test mailboxes only.
-- Credentials are kept in a password manager and never committed to this repo.
-- Network captures (HAR files) are not committed, since they can contain session tokens.
+- Use synthetic data only, clearly prefixed/tagged with `QA_`.
+- Do not use, copy, export, or publish real student data.
+- Synthetic records may remain in the tenant for regression use.
+- Agree any bulk deletion with the owner first. Do not perform bulk cleanup without that agreement.
+- Use designated test email addresses only and observe the 20-email daily maximum.
+- Store credentials in GitHub encrypted secrets or an approved secret store. Never print credentials, tokens, cookies or other secrets in logs or reports.
+- Do not change application code, production configuration, infrastructure, or settings.
 
-## 8. Reporting and disclosure
+## 7. Stop conditions and emergency procedure
 
-- Security findings are reported privately to the owner first, and are not published in this repo.
-- The owner has <number> days to respond before any redacted summary is published.
-- Public write-ups remove tenant names, user details and exploitable specifics.
+Stop all testing immediately, without waiting for owner confirmation, if any of the following occurs:
 
-## 9. Evidence of authorization
+- A page takes more than 5 seconds to load.
+- Any HTTP 5xx error appears.
+- The site becomes unreachable.
+- The owner asks for testing to stop.
+- Any unexpected impact or exposure of real student data is observed.
 
-- Evidence is stored privately at: <location, such as a private folder or password-protected archive>
-- Reference: <date of the owner's message>, subject "<subject line>"
-- The owner confirmed this scope on: <2026-11-18>
+After stopping, notify the owner immediately with the time (IST) and the test that was running. The owner's phone/WhatsApp contact is held privately and must be available to the tester before live execution. Do not publish the contact details in this repository.
 
----
+No repeated failed-login or password-reset attempts beyond what an individual test case requires. Avoid triggering rate limits or account lockouts.
 
-## 10. Authorization addendum (do this first)
+## 8. Reporting and security disclosure
 
-**Why first:** load and stress tests can affect real users. Nothing in this addendum is approved until the owner
-confirms it in writing. Do not fill in values on the owner's behalf and do not mark anything as approved yourself.
+- Share a short scope/approach summary with the owner before starting each new feature area.
+- Provide the owner with a weekly summary of tests run and findings.
+- Report any suspected security issue privately to the owner only. Do not put its details in this public repository, public issues, pull requests, or public reports.
+- Keep credentials, session tokens, personal data and sensitive evidence out of all shared artifacts.
+- Record test execution honestly; authorization is not evidence that a test was executed or passed.
 
-Add this section to `docs/governance/AUTHORIZATION.md`, send it to the owner, and store their reply
-(for example under `docs/governance/evidence/`) before any load or stress run.
+## 9. Authorization and execution gates
 
-```text
-## Addendum: performance, load and stress testing (requested 2026-11-27)
+This email is the formal owner authorization record, but it does not remove the need for QA execution safeguards. Before live execution:
 
-Status: REQUESTED, not yet approved.
+1. Confirm the test case and feature are within the approved activity and tenant.
+2. Confirm the current date/time is within the authorized window and there is no scheduled exam.
+3. Confirm all applicable daily/monthly limits and prior usage.
+4. Confirm the one-browser / concurrency-one restriction and navigation pacing.
+5. Confirm credentials are available through secrets and are not exposed in logs.
+6. Confirm the emergency stop contact is available.
+7. Review automation code and ensure the technical guardrails enforce the approved limits.
 
-Requested scope
-- Performance checks (Lighthouse and similar) on pages in the QA academy.
-- Load tests on exam-taking flows, ramped gradually, using synthetic students (loadtest-sNNN)
-  in dedicated academies (eva-load-N).
-- Stress tests: staging only.
+Security-specific checks must remain manual. A scenario that has both functional and security objectives must be reviewed and classified before deciding whether automation is permitted. In particular, account-enumeration, brute-force/lockout, cross-tenant, scanner, and attack-style checks are not authorized for automated execution by this email.
 
-To be filled in by the owner
-- Environment:                 [ ] staging   [ ] production QA academies only
-- Maximum concurrent students: ______
-- Allowed window (IST):        ______ to ______ on ______
-- Stop rule:                   stop if error rate exceeds ____% or p95 response time exceeds ____ s,
-                               or whenever the owner asks
-- Stress testing:              [ ] allowed on staging only   [ ] not allowed
-- Emails for bulk accounts:    [ ] catch-all test domain   [ ] owner switches emails off for these academies
-- Seat limit raised to:        ______
-- Cleanup:                     owner deletes eva-load-N academies and loadtest accounts after the tests
+The current automation framework and CI configuration must be reviewed against these restrictions before any live browser/API workflow is enabled. An offline CI success does not constitute an application test run.
 
-Confirmed by: ______  Date: ______  Evidence (link or file): ______
-```
+## 10. Change log
 
----
-
-## 11. Change log
-
-| Date | Change | Confirmed by |
-|------|--------|--------------|
-| <2026-11-27> | Added additional auth. addendum | MadhaviJ |
+| Date | Change | Evidence / confirmation |
+|---|---|---|
+| 2026-11-27 | Earlier draft and requested performance/load/stress addendum recorded | Historical draft; not owner approval |
+| 2026-12-13 | Replaced draft status with the owner's formal email authorization; recorded approved scope, declined activities, limits, stop conditions and reporting requirements | Owner's email dated 2026-12-13; owner identified the email as the formal authorization record |
