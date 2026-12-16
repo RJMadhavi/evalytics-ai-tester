@@ -30,7 +30,7 @@ The current BDD design slice includes `EVA-TC0104` (incorrect password), `EVA-TC
 3. `docs/governance/AUTHORIZATION.md` has status `Approved`, current dates, the exact tenant, a private evidence reference, and explicit permission for Automated UI testing.
 4. The kill switch is off.
 
-The current authorization document is Draft and contains placeholders. Live browser execution is therefore blocked. Do not change the authorization record on the owner's behalf.
+The owner has now provided formal written authorization by email dated 2026-12-13; see `docs/governance/AUTHORIZATION.md` for the approved scope and limits. However, the current authorization checker still expects the legacy exact status `Approved` and does not enforce all newly approved time-window, usage and stop limits. The authorization record intentionally uses `Approved with limits`, so the existing checker continues to fail closed. Live browser execution remains blocked until the checker and runtime guardrails are reviewed and updated in a separate change. Do not change the status to bypass the gate.
 
 Once the owner-confirmed authorization is recorded and reviewed, the intended command is:
 
@@ -38,7 +38,7 @@ Once the owner-confirmed authorization is recorded and reviewed, the intended co
 EVA_LIVE_TESTS_ENABLED=1 PYTHONPATH=automation python -m pytest automation/ui/tests/test_m02_authentication_bdd.py -q
 ```
 
-Do not run this command while authorization remains Draft or incomplete.
+Do not run this command until the authorization checker and runtime guardrails have been reconciled, reviewed and tested against the 2026-12-13 owner limits.
 
 ## Guardrails
 
@@ -55,7 +55,7 @@ Do not run this command while authorization remains Draft or incomplete.
 | Network boundary | Browser requests must use HTTPS and the exact allow-listed host. |
 | Reports | Credential-like fields are recursively redacted; no credentials or session tokens belong in reports. |
 
-CI remains offline-only. AI-agent runs, security testing, tenant-isolation testing, performance, load, stress and soak testing remain separate capabilities requiring their own explicit written authorization and limits. Parallel execution remains disabled. Open PR #1 remains untouched and unmerged.
+CI remains offline-only. Low-volume API performance and browser performance audits are permitted only within the exact limits in `docs/governance/AUTHORIZATION.md`; the runtime guardrails must be updated before these activities are enabled. Security checks are manual only. Automated security tests, AI-agent runs, production tenant-isolation testing, load, spike, stress and soak testing are not authorized. Parallel execution remains disabled. Open PR #1 remains untouched and unmerged.
 
 
 ## M02 negative authentication scenarios
