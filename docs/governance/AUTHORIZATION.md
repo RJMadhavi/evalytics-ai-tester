@@ -1,7 +1,7 @@
 ---
 id: EVA-DOC-002
 title: Testing Authorization and Scope
-status: Owner-approved by email with limits
+status: Approved with limits
 related: EVA-S0003
 ---
 
@@ -22,7 +22,15 @@ This document records the owner's written authorization for QA activity against 
 | Evidence | Owner's written email dated 2026-12-13; owner expressly designated the email as the formal authorization record |
 | Emergency contact | Owner-provided phone/WhatsApp contact; retain privately and confirm availability before each live execution window |
 
-The original email is held privately by the tester and is not committed to this public repository. No signed attachment is required by the owner's email for this record.
+The original email is retained in the tester's private mailbox and is not committed to this public repository. No signed attachment is required by the owner's email for this record.
+
+Machine-readable authorization fields (kept explicit for the fail-closed checker):
+- Tenant(s) the tester may use: `madhavis-academy.evalytics.in`
+- Start date: 2026-12-13
+- End date: 2027-03-31
+- Evidence is stored privately at: Tester's private mailbox (original owner email retained)
+- Reference: Owner email dated 2026-12-13; subject intentionally not published
+- The owner confirmed this scope on: 2026-12-13
 
 ## 2. System and environment authorized
 
@@ -133,7 +141,7 @@ This email is the formal owner authorization record, but it does not remove the 
 
 Security-specific checks must remain manual. A scenario that has both functional and security objectives must be reviewed and classified before deciding whether automation is permitted. In particular, account-enumeration, brute-force/lockout, cross-tenant, scanner, and attack-style checks are not authorized for automated execution by this email.
 
-The current automation framework and CI configuration must be reviewed against these restrictions before any live browser/API workflow is enabled. An offline CI success does not constitute an application test run.
+The current automation framework and CI configuration must be reviewed against these restrictions before any live browser/API workflow is enabled. The existing authorization checker currently requires the exact front-matter value `status: Approved` and has not yet been updated to enforce all of the new time-window, usage and stop limits. This record deliberately remains `Approved with limits`, so the current checker continues to fail closed. Do not change the status to bypass the gate. Reconcile and test the checker/guardrails in a separate reviewed change before enabling live execution. An offline CI success does not constitute an application test run.
 
 ## 10. Change log
 
