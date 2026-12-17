@@ -159,3 +159,11 @@ The following are not decided by this document and must not be silently assumed 
 - Exact owner/admin role provisioning and recovery procedures.
 - Report storage and retention period.
 - Whether the owner may view raw screenshots or only redacted summaries.
+
+## GitHub Actions secret management
+
+Tenant runtime credentials are stored as GitHub Actions **environment secrets**, scoped to the dedicated execution repository and a fixed environment for the authorized tenant. This follows the application owner's stated requirement. The QA source repository does not store live credentials. The owner may request a run but cannot access, create, update, or delete secrets.
+
+Only a designated QA administrator/secret custodian manages secret lifecycle operations. Each credential rotation creates a new versioned secret name; routine updates must not overwrite the currently active name. The active version is selected through reviewed, allow-listed configuration. Rollback switches the active reference to the retained prior version. Deletion/revocation is audited, and credentials must also be revoked at their issuer where appropriate.
+
+The tenant registry stores only metadata and references, never secret values. The workflow does not accept owner-supplied secret names or environment names. Missing or retired credentials fail closed. See [GitHub Actions secrets lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md) for the full procedure and offline acceptance criteria. No live credentials are provisioned by this design change.
