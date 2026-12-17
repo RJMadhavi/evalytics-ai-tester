@@ -1,5 +1,7 @@
 # Automation
 
+> **Current architecture direction — 2026-12-16.** The owner-facing request experience is intended to let the owner select a tenant and reviewed suite. The owner cannot register or activate a tenant. Only a QA administrator may activate a tenant after verifying its own written authorization (ADR-0007). The current authorization still covers only Madhavi's Academy. The owner portal, tenant registry, durable shared usage ledger, global concurrency lock, and constrained dispatch integration are design requirements and are not yet implemented/verified. The current fixed-tenant code must not be treated as supporting arbitrary owner-selected tenants. See [owner-operated execution requirements](../docs/automation/OWNER-OPERATED-EXECUTION.md), [tenant registry design](../docs/automation/TENANT-REGISTRY-DESIGN.md), and [usage ledger design](../docs/automation/USAGE-LEDGER-DESIGN.md).
+
 ## Current pilot
 
 The current implementation pilot is M02 Authentication and Session for the fixed Madhavi's Academy tenant:
@@ -73,3 +75,7 @@ These scenarios submit authentication requests and are therefore marked `login_s
 Provide `EVA_TEST_EMAIL`, `EVA_UNREGISTERED_EMAIL` and `EVA_INVALID_PASSWORD` through a secure local secret store only. Do not commit their values or print them in test output. The test cases each make one invalid login submission if eventually executed. Only the exact login POST path may be allowed: set `EVA_LOGIN_POST_PATH` to the verified absolute path after it has been established from approved documentation or evidence. If it is unset or does not exactly match the request path, the POST is blocked. Any cumulative attempt limit, account recovery procedure and monitoring must be confirmed before execution.
 
 **Execution remains blocked:** the current authorization record is Draft and contains unresolved placeholders. Do not set `EVA_LIVE_TESTS_ENABLED=1` or run these scenarios against Evalytics until the owner-confirmed authorization record is complete and all required scopes and limits are validated. CI only collects the BDD scenarios; it does not launch a browser or contact the application.
+
+## Current execution status clarification
+
+The authorization record is `Approved with limits`, not Draft. This does not mean live execution is ready. Runtime authorization, emergency contact confirmation, exam-date confirmation, cumulative quota accounting across manual and GitHub activity, global concurrency enforcement, emergency-stop behavior, and full guardrail review remain prerequisites. The owner authorization permits manual security checks only; TC0104/TC0105 must not be treated as approved automated live security checks, and TC0106 remains preparation-only pending classification. PR #44 is a draft review proposal and is not merged; its code must be reviewed and tested offline before it can be relied on. No live Evalytics test has been executed as a result of these documentation changes.
