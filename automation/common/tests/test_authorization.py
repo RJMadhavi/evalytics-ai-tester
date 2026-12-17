@@ -40,6 +40,14 @@ class AuthorizationChecks(unittest.TestCase):
     def test_approved_scope_passes(self):
         self.assertEqual(self.check(APPROVED), [])
 
+    def test_approved_with_limits_status_and_owner_labels_pass(self):
+        updated = APPROVED.replace("status: Approved", "status: Approved with limits")
+        updated = updated.replace("| Functional and exploratory testing | Yes, with limits |",
+                                  "| Functional testing | Approved with limits |")
+        updated = updated.replace("| Automated UI testing | Yes, with limits |",
+                                  "| Automated UI and regression testing | Approved with limits |")
+        self.assertEqual(self.check(updated, ("Automated UI testing",)), [])
+
     def test_draft_blocks(self):
         changed = APPROVED.replace("status: Approved", "status: Draft")
         self.assertTrue(any("status" in issue for issue in self.check(changed)))
