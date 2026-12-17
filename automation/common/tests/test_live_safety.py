@@ -7,7 +7,7 @@ IST = ZoneInfo("Asia/Kolkata")
 
 
 def env(**overrides):
-    values = {"EVA_LIVE_TESTS_ENABLED": "1", "EVA_EMERGENCY_CONTACT_CONFIRMED": "1", "EVA_EXAM_DATES": ""}
+    values = {"EVA_LIVE_TESTS_ENABLED": "1", "EVA_EMERGENCY_CONTACT_CONFIRMED": "1", "EVA_EXAM_DATES_CONFIRMED": "1", "EVA_EXAM_DATES": ""}
     values.update(overrides)
     return values
 
@@ -34,6 +34,12 @@ def test_blocks_exam_date():
     assert any("exam date" in p for p in live_window_problems(
         now=datetime(2026, 12, 14, 23, 0, tzinfo=IST),
         environ=env(EVA_EXAM_DATES="2026-12-14,2026-12-15")))
+
+
+def test_requires_exam_date_confirmation():
+    assert any("exam dates have not been confirmed" in p for p in live_window_problems(
+        now=datetime(2026, 12, 14, 23, 0, tzinfo=IST),
+        environ=env(EVA_EXAM_DATES_CONFIRMED="0")))
 
 
 def test_requires_emergency_contact_confirmation():
