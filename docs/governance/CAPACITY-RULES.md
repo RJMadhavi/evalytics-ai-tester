@@ -63,3 +63,10 @@ Notify the owner immediately with the time (IST) and the test running. Do not re
 ## Run records
 
 For each authorized run, record the date and time (IST), tenant, feature, test identifiers, commit/workflow reference, test type, request/email/AI usage where applicable, result, stop events and evidence location. Do not include credentials, tokens, real student data or sensitive security details in public reports.
+
+
+## Tenant selection and authorization boundary
+
+The limits above describe the currently approved Madhavi's Academy tenant only. The owner-facing architecture may eventually allow the owner to select another tenant, but selection does not grant permission. Under [ADR-0007](../adr/ADR-0007-authorization-backed-tenant-registry.md), only a QA administrator may activate a tenant after verifying its own written authorization and mapping its exact limits to enforceable controls. Until that process is complete, no additional tenant may be selected or tested. A missing, expired, revoked, unclear, or unverifiable authorization blocks execution.
+
+The owner-operated request interface, tenant registry, shared usage ledger, global concurrency lock, and constrained dispatch service are design requirements, not currently verified runtime capabilities. Do not enable live runs merely because a tenant or suite appears in a UI or configuration. See [owner-operated execution requirements](../automation/OWNER-OPERATED-EXECUTION.md), [tenant registry design](../automation/TENANT-REGISTRY-DESIGN.md), and [shared usage ledger design](../automation/USAGE-LEDGER-DESIGN.md).
