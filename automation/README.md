@@ -79,3 +79,9 @@ Provide `EVA_TEST_EMAIL`, `EVA_UNREGISTERED_EMAIL` and `EVA_INVALID_PASSWORD` th
 ## Current execution status clarification
 
 The authorization record is `Approved with limits`, not Draft. This does not mean live execution is ready. Runtime authorization, emergency contact confirmation, exam-date confirmation, cumulative quota accounting across manual and GitHub activity, global concurrency enforcement, emergency-stop behavior, and full guardrail review remain prerequisites. The owner authorization permits manual security checks only; TC0104/TC0105 must not be treated as approved automated live security checks, and TC0106 remains preparation-only pending classification. PR #44 is a draft review proposal and is not merged; its code must be reviewed and tested offline before it can be relied on. No live Evalytics test has been executed as a result of these documentation changes.
+
+## GitHub Actions secrets
+
+The owner-required target is GitHub Actions **environment secrets**, scoped to the dedicated execution repository and fixed approved-tenant environment. Do not put live tenant credentials in this QA source repository. The tenant profile and registry hold non-secret identity/routing/authorization metadata only; passwords and tokens remain in the GitHub environment.
+
+Only the QA secret custodian manages create, rotate, rollback, revoke, and delete operations. Rotation uses a new versioned secret name and a reviewed active-version switch; do not overwrite the active secret for routine rotation. The owner cannot see or manage secrets, and no owner-supplied secret/environment name is accepted. The design is not yet provisioned or implemented. See [GitHub Actions secrets lifecycle](../docs/automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
