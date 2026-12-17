@@ -2,7 +2,7 @@
 
 - **Status:** Approved design direction; implementation not yet approved or complete
 - **Date:** 2026-12-16
-- **Related:** ADR-0006, ADR-0007, `docs/automation/TENANT-REGISTRY-DESIGN.md`, `docs/automation/USAGE-LEDGER-DESIGN.md`
+- **Related:** ADR-0006, ADR-0007, ADR-0008, [owner-operated execution architecture](OWNER-EXECUTION-ARCHITECTURE.md), `docs/automation/TENANT-REGISTRY-DESIGN.md`, `docs/automation/USAGE-LEDGER-DESIGN.md`
 
 ## 1. Purpose
 
@@ -98,6 +98,9 @@ Current authorization interpretation:
 - If lock state is unknown, stale, or cannot be acquired atomically, block the run. Never assume that a process-local mutex is sufficient across GitHub-hosted runners and manual activity.
 
 ## 8. Owner access and GitHub integration
+
+**Approved requirement (2026-12-17):** the application owner must be able to request, run, schedule, monitor, and cancel approved tests without receiving permission to modify QA repository contents, test code, workflow definitions, repository settings, or secrets. The owner also receives no direct GitHub Actions dispatch permission. A separate portal/control plane and constrained machine-identity dispatch broker are required. See [ADR-0008](../adr/ADR-0008-owner-access-without-repository-write.md) and [the detailed architecture](OWNER-EXECUTION-ARCHITECTURE.md).
+
 
 The owner-facing web application is the intended request surface. The technical mechanism that authenticates the owner and dispatches a constrained run to GitHub Actions is **not yet selected**.
 
