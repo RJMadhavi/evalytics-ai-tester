@@ -80,3 +80,13 @@ The current GitHub Actions workflow is offline CI. This ADR does not convert it 
 - The portal identity provider and role model are selected.
 - The scheduler, ledger, and dispatch broker implementation is proposed.
 - GitHub's workflow dispatch or cancellation API behavior changes.
+
+## Addendum — GitHub Actions secret custody
+
+The owner-required credential store is GitHub Actions **environment secrets**, scoped to the dedicated execution repository and its exact approved tenant environment. This supersedes any ambiguous reference in this ADR to a generic "secret manager" as the primary tenant-credential store. An external secret manager is not selected.
+
+The owner has no access to create, read, update, or delete these secrets. A designated QA administrator/secret custodian performs those operations. The QA source repository must not contain live tenant credentials. The owner-facing portal accepts no secret values, secret names, environment names, or credential-management commands.
+
+Credential values are versioned using new secret names for each rotation. Do not overwrite the active name for routine rotation. The active version changes only through reviewed configuration and an auditable process. GitHub does not provide plaintext read-back of stored secret values; same-name updates replace the value and deletion removes that name. See [GitHub Actions secrets lifecycle](../automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
+
+The preferred execution boundary is a separate execution repository, with the QA source repository read-only to the dispatcher. Until that repository and environment are secured, do not place live credentials in the QA source repository as a temporary shortcut. This remains a target design; no credentials are provisioned by this ADR.
