@@ -2,7 +2,7 @@
 
 - **Status:** Design approved; storage/implementation not selected
 - **Date:** 2026-12-16
-- **Related:** ADR-0007; `docs/governance/AUTHORIZATION.md`; `docs/governance/CAPACITY-RULES.md`
+- **Related:** ADR-0007, ADR-0008, [owner-operated execution architecture](OWNER-EXECUTION-ARCHITECTURE.md); `docs/governance/AUTHORIZATION.md`; `docs/governance/CAPACITY-RULES.md`
 
 ## 1. Problem
 
@@ -98,3 +98,20 @@ This document specifies behavior, not a vendor. A separate implementation decisi
 - Usage corrections are append-only and attributable.
 - Ledger outage blocks execution before any application request.
 - Shared rate limiter and concurrency lock prevent overlap across simulated entry points.
+
+
+## 11. Control-plane integration
+
+The ledger is the shared authority for portal-triggered, scheduled, and QA-initiated requests. The owner does not interact with the ledger directly and cannot edit quota values. All callers submit a run request to the central policy gate; the gate validates the authorization-backed tenant and suite registries, then atomically reserves every applicable quota dimension and the global concurrency-one lock.
+
+The reservation transaction also writes a dispatch-outbox record. A separate broker dispatches the fixed reviewed workflow using a dedicated machine identity. This avoids holding a database transaction open during a GitHub API call and prevents a lost reservation if the dispatch response is delayed. A dispatch timeout with an unknown result must be reconciled against the workflow run before retrying; the reservation must not be released merely because the API response was not received.
+
+The runner reports usage events with idempotency keys. Settlement is idempotent. If the runner disappears or reports incomplete usage, keep the usage reserved or conservatively consumed until reconciled. The owner portal displays quota remaining only when the ledger can provide a reliable answer. See [ADR-0008](../adr/ADR-0008-owner-access-without-repository-write.md) and [the owner-operated execution architecture](OWNER-EXECUTION-ARCHITECTURE.md).
+
+### Logical transaction boundary
+
+The atomic transaction must include: (1) validation against the latest authorization and quota version, (2) reservation of all required quota dimensions, (3) acquisition of the global run lock, (4) creation of the run request state, and (5) creation of a dispatch-outbox event. If any of these operations fails, none may be treated as successfully reserved. The external GitHub dispatch occurs only after commit.
+
+### Owner scheduling
+
+Schedules are persisted as control-plane records, not GitHub workflow YAML edits. At due time, the scheduler revalidates the current authorization, exam blackout, time window, quota, and lock before dispatch. A scheduled run uses the same reservation and settlement process as an immediate run. Missed schedules must not create an automatic catch-up burst.
