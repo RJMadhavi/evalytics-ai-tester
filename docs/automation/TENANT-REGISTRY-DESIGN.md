@@ -126,3 +126,11 @@ Each event records actor, timestamp, tenant ID, old/new state or version, and re
 Offline tests must cover unknown IDs, URL injection attempts, suffix-host confusion, expired and revoked authorizations, invalid dates/timezones, suite mismatch, missing limits, state transitions, role separation, audit completeness, and tampered registry records.
 
 Activation must remain blocked until the authorization checker, runtime allow-list, quota ledger, global concurrency lock, stop controls, and report redaction are all reconciled with the tenant record.
+
+## Credential references (no secret values)
+
+The tenant registry must not store passwords, API tokens, SMTP credentials, or other secret values. For the owner-required GitHub Actions secret design, the registry may hold a non-secret reference containing the execution repository/environment identifier and credential-purpose/version metadata. The actual value remains in the GitHub Actions environment secret.
+
+A registry entry must bind a tenant to its exact fixed GitHub environment and an allow-listed credential purpose. It must not accept a GitHub environment name, secret name, credential value, or target URL from the owner at run time. Unknown, retired, or mismatched credential references block execution. Credential creation, rotation, rollback, and deletion are governed by [GitHub Actions secrets lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
+
+The current registry entry remains limited to Madhavi's Academy. A new tenant cannot be made eligible merely by creating a GitHub environment or secret.
