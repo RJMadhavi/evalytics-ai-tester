@@ -115,3 +115,7 @@ The atomic transaction must include: (1) validation against the latest authoriza
 ### Owner scheduling
 
 Schedules are persisted as control-plane records, not GitHub workflow YAML edits. At due time, the scheduler revalidates the current authorization, exam blackout, time window, quota, and lock before dispatch. A scheduled run uses the same reservation and settlement process as an immediate run. Missed schedules must not create an automatic catch-up burst.
+
+## Credential lifecycle audit linkage
+
+Secret values are not stored in the usage ledger. A run record may retain the tenant credential-reference ID and version identifier used for correlation, but never the secret value, password hash, token, or a reversible representation. Credential create, activation, rotation, rollback, revocation, and deletion events belong in the security audit stream with actor, timestamp, tenant, purpose, GitHub environment, secret name/version, reason, and related change reference. See [GitHub Actions secrets lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
