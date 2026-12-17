@@ -26,11 +26,18 @@ def _field(text, label):
     return match.group(1).strip() if match else ""
 
 
+SCOPE_ALIASES = {
+    "automated ui testing": {"automated ui and regression testing"},
+    "functional and exploratory testing": {"functional testing"},
+}
+
+
 def _scope_row(text, scope):
+    accepted = {scope.casefold()} | SCOPE_ALIASES.get(scope.casefold(), set())
     for line in text.splitlines():
         if line.strip().startswith("|"):
             cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-            if len(cells) >= 3 and cells[0].casefold() == scope.casefold():
+            if len(cells) >= 3 and cells[0].casefold() in accepted:
                 return cells[1], cells[2]
     return None
 
