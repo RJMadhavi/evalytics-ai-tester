@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from common.secrets import get_secret
 from ui.pages.login_page import LoginPage
 
 FEATURE = Path(__file__).resolve().parents[2] / "bdd" / "features" / "m02_authentication.feature"
@@ -17,12 +18,10 @@ def login_page(page):
 
 
 def _required_environment_value(name: str) -> str:
-    value = os.environ.get(name)
-    if not value:
-        raise pytest.UsageError(
-            f"Required environment variable {name} is missing; provide it through a secure local secret store."
-        )
-    return value
+    try:
+        return get_secret(name)
+    except RuntimeError as exc:
+        raise pytest.UsageError(str(exc)) from exc
 
 
 @given("the tenant login page is open")
