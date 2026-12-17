@@ -15,6 +15,8 @@ def live_window_problems(*, now=None, environ=None):
     problems = []
     if current.weekday() == 6 or not (clock >= START or clock < END):
         problems.append("Live testing is permitted only Monday-Saturday, 22:00-07:00 IST")
+    if env.get("EVA_EXAM_DATES_CONFIRMED") != "1":
+        problems.append("Scheduled exam dates have not been confirmed with the owner for this run")
     exam_dates = {x.strip() for x in env.get("EVA_EXAM_DATES", "").split(",") if x.strip()}
     if current.date().isoformat() in exam_dates:
         problems.append("Live testing is blocked on a scheduled exam date")
