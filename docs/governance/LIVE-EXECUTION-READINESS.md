@@ -6,7 +6,7 @@
 
 - Authorization checker accepts the recorded `Approved with limits` status without weakening Draft/unknown-status rejection.
 - Runtime scope matching maps the framework's legacy UI scope label to the owner's current authorization-table label.
-- Live UI preflight checks the Monday-Saturday 22:00-07:00 IST window, configured exam dates, explicit live-test enablement, kill-switch environment flag, and a run-level emergency-contact confirmation flag.
+- Live UI preflight checks the Monday-Saturday 22:00-07:00 IST window, requires per-run exam-date confirmation and blocks listed exam dates, and requires explicit live-test enablement plus a run-level emergency-contact confirmation flag.
 - Browser navigation timeout is capped at five seconds.
 - A response with HTTP 5xx from the allow-listed tenant terminates the test session.
 - Any Playwright timeout failure terminates the test session rather than allowing later scenarios to continue.
@@ -17,7 +17,7 @@
 
 - Durable, cumulative daily/monthly accounting across manual activity and GitHub Actions for API requests, email sends, AI calls, AI spend, and browser audits. A per-process counter or a workflow-local file is not sufficient across separate runs.
 - Enforced API rate/volume controls and email/AI/audit quota gates. No API, email, AI, or performance workflow is enabled by this change.
-- A verified exam-date source. `EVA_EXAM_DATES` is an explicit comma-separated ISO-date input; an empty or stale value cannot establish that no exam is scheduled. Confirm exam dates with the owner before every feature run.
+- A verified exam-date source. Set `EVA_EXAM_DATES_CONFIRMED=1` only after confirming the current exam schedule with the owner for that run; provide any dates in `EVA_EXAM_DATES` as comma-separated ISO dates. A stale confirmation must not be reused.
 - Confirmation that the privately held owner emergency contact is available. Set `EVA_EMERGENCY_CONTACT_CONFIRMED=1` only after confirming this for the specific run; do not put the number in repository files or logs.
 - A reviewed end-to-end emergency-stop rehearsal that does not contact the production tenant.
 
