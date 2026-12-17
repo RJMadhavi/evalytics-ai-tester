@@ -9,6 +9,7 @@ from urllib.parse import urlparse
 import pytest
 
 from common.authorization import require_authorization
+from common.live_safety import live_window_problems
 from common.configuration import load_tenant_profile
 from common.guardrails import (
     GuardrailError,
@@ -43,6 +44,9 @@ def tenant_profile():
 def base_url(tenant_profile):
     if os.environ.get("EVA_LIVE_TESTS_ENABLED") != "1":
         pytest.skip("Live Evalytics tests are disabled. No application URL was contacted.")
+    preflight = live_window_problems()
+    if preflight:
+        raise pytest.UsageError("Live execution preflight blocked:\\n- " + "\\n- ".join(preflight))
     if kill_switch_active():
         pytest.exit("Kill switch is on. Stopping before browser setup.", returncode=2)
     require_host_allowed(tenant_profile.base_url, ALLOWED)
@@ -95,9 +99,12 @@ def console_errors(page):
 
 
 @pytest.fixture(autouse=True)
-def guardrails(request, base_url, context, seen_hosts, navigation_throttle):
+def guardrails(request, base_url, context, page, seen_hosts, navigation_throttle):
     if kill_switch_active():
         pytest.exit("Kill switch is on. Stopping.", returncode=2)
+    if request.node.get_closest_marker("client_validation") is not None:
+        pytest.skip("TC0106 input-validation automation is preparation-only: owner authorization classifies input-validation security checks as manual-only.")
+    page.set_default_navigation_timeout(5000)
     login_submit = request.node.get_closest_marker("login_submit_ok") is not None
     auth_negative = request.node.get_closest_marker("auth_negative") is not None
     unregistered_identity = request.node.get_closest_marker("unregistered_identity") is not None
@@ -120,6 +127,13 @@ def guardrails(request, base_url, context, seen_hosts, navigation_throttle):
         raise pytest.UsageError(str(exc)) from exc
 
     blocked = []
+
+    def stop_on_server_error(response):
+        parsed_response = urlparse(response.url)
+        if (parsed_response.hostname or "").lower() in ALLOWED and 500 <= response.status < 600:
+            pytest.exit("HTTP 5xx response from the approved tenant; stopping immediately.", returncode=2)
+
+    page.on("response", stop_on_server_error)
 
     def handler(route):
         req = route.request
