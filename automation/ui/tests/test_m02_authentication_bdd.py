@@ -1,5 +1,4 @@
 """BDD implementation slice for M02; live execution remains authorization-gated."""
-import os
 from pathlib import Path
 
 import pytest
