@@ -43,3 +43,23 @@ Likelihood and impact use High, Med and Low. Review it at every sprint review an
 | Date | Change |
 |------|--------|
 | 2026-11-24 | Version 1.0 created at the end of Sprint 0 |
+
+
+## 4. Current governance and architecture risk update (2026-12-16)
+
+The rows above are retained as historical risk entries. Where they conflict with the current owner email authorization dated 2026-12-13 or the decisions below, this section is the current interpretation. Do not delete or silently rewrite the historical register.
+
+| ID | Current assessment | Required treatment |
+|---|---|---|
+| R01 | Still material: the only currently authorized tenant is a live production tenant on shared infrastructure. | Keep low-impact controls, owner window, stop conditions, and fail-closed preflight. No run until all controls are verified. |
+| R02 | The owner authorization is now formally recorded as Approved with limits in `docs/governance/AUTHORIZATION.md`; however, authorization does not mean the runtime is ready. | Reconcile and test runtime enforcement; retain live execution blockers until all controls and private emergency contact confirmation are complete. |
+| R03 | The current owner email does not authorize new academies or tenants. | A tenant may be requested by the owner but must remain non-runnable until a QA administrator independently verifies its written authorization and activates its registry entry under ADR-0007. |
+| R04 | GitHub-hosted runner reachability is not proof of permission or safe execution. | Validate runner connectivity offline where possible; never switch to another tenant or environment to work around a connectivity issue. |
+| R05 | AI calls and spend now have explicit caps: 30/day, 300/month, Rs.500/month. | Prefer mocked/recorded responses and enforce a durable cumulative ledger before live AI use. |
+| R06 | Load, spike, stress, endurance/soak are explicitly declined under the current authorization. | Do not run or implement an executable load plan for the current tenant. Reconsider only after separate written authorization and a suitable environment. |
+| R14 | Email workflows are permitted only to designated test addresses, maximum 20/day. | Enforce a shared cumulative email counter; do not assume plus-addressing or synthetic domains are authorized recipients. |
+| New R16 | Owner-selected tenant could become an arbitrary-target execution path. | No free-form URL; QA-admin-only activation after independent authorization verification; exact host allow-list; revalidate every run. |
+| New R17 | Separate runner processes could oversubscribe daily/monthly quotas or run concurrently. | Shared durable transactional usage ledger and global concurrency lock; fail closed when either is unavailable. |
+| New R18 | Owner portal or workflow trigger could expose broad repository or secret permissions. | Do not grant broad repository write access merely to request runs; select a constrained dispatch/authentication design through a separate security-reviewed ADR. |
+| New R19 | Documentation or UI may imply the target architecture is already implemented. | Label design versus implementation clearly; maintain an implementation status checklist and prohibit live execution until verified. |
+
