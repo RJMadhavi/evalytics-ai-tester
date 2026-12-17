@@ -102,6 +102,10 @@ These activities must not be treated as approved merely because a framework, scr
 - [Risk register](docs/risk-register.md)
 - [Architecture decision records](docs/adr)
 
+## Owner-operated execution architecture
+
+The owner-facing request experience is designed around an authorization-backed tenant registry. The owner may select only a tenant already registered and activated by a QA administrator after written authorization is verified. A tenant request is not permission to test it. The current owner authorization still covers only Madhavi's Academy; no additional tenant is currently authorized. See [ADR-0007](docs/adr/ADR-0007-authorization-backed-tenant-registry.md), [owner-operated execution requirements](docs/automation/OWNER-OPERATED-EXECUTION.md), [tenant registry design](docs/automation/TENANT-REGISTRY-DESIGN.md), and [shared usage ledger design](docs/automation/USAGE-LEDGER-DESIGN.md). These documents describe the target design; they do not mean the owner portal, registry, shared ledger, or live execution controls have been implemented.
+
 ## About
 
 Built by **Madhavi Joshi**. This project is independent and is not an official Evalytics repository. Test findings reflect the app version noted in each run.
