@@ -176,6 +176,14 @@ def guardrails(request, base_url, context, page, seen_hosts, navigation_throttle
         pytest.fail(f"Safety guardrails blocked {len(blocked)} request(s).")
 
 
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if report.failed and "Timeout" in str(report.longrepr):
+        pytest.exit("Browser timeout observed; stopping the live session under the 5-second stop rule.", returncode=2)
+
+
 def pytest_sessionstart(session):
     if os.environ.get("PYTEST_XDIST_WORKER") or os.environ.get("PYTEST_XDIST_WORKER_COUNT"):
         raise pytest.UsageError("Parallel browser execution is disabled.")
