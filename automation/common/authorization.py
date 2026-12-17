@@ -48,8 +48,8 @@ def authorization_problems(path, target_url, scopes, *, allowed_hosts, today=Non
     except GuardrailError as exc:
         problems.append(str(exc))
 
-    if _front_matter(text).get("status", "").casefold() != "approved":
-        problems.append("AUTHORIZATION.md status must be exactly 'Approved'")
+    if _front_matter(text).get("status", "").casefold() not in {"approved", "approved with limits"}:
+        problems.append("AUTHORIZATION.md must record an owner-approved status")
 
     start_raw, end_raw = _field(text, "Start date"), _field(text, "End date")
     try:
@@ -76,9 +76,9 @@ def authorization_problems(path, target_url, scopes, *, allowed_hosts, today=Non
             problems.append(f"Authorization table has no row for '{scope}'")
             continue
         permission, limits = row
-        if permission.casefold() not in {"yes", "yes, with limits"}:
+        if permission.casefold() not in {"approved", "approved with limits", "yes", "yes, with limits"}:
             problems.append(f"'{scope}' is not explicitly approved (found: {permission or 'blank'})")
-        if permission.casefold() == "yes, with limits" and (
+        if permission.casefold() in {"approved with limits", "yes, with limits"} and (
             not limits or "<" in limits or ">" in limits or "tbd" in limits.casefold()
         ):
             problems.append(f"'{scope}' has incomplete or placeholder limits")
