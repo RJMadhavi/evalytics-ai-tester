@@ -382,3 +382,15 @@ The owner must not receive:
 - Secret manager and runner workload identity.
 - Report/evidence store and retention.
 - Alerting/notification channel and emergency stop operator model.
+
+## 15. GitHub Actions tenant-secret handling
+
+The owner-required secret store is GitHub Actions **environment secrets** in the dedicated execution repository, scoped to a fixed environment for the approved tenant. The QA source repository contains reviewed code and documentation, not live tenant credentials. The owner portal and owner identity cannot view or administer secrets.
+
+The tenant registry stores only tenant identity, canonical origin, authorization state/version, limits, and a reference to the credential metadata record. It never stores a password, token, or secret value. Credential metadata records the GitHub environment, secret name/version, purpose, status, and audit/change references only.
+
+Routine rotation is create-new-version then switch: create a new versioned environment secret, review the active-version mapping, validate selection offline, and retain the old version for an agreed rollback window. Never overwrite the active secret name as the normal rotation path. GitHub does not return stored plaintext; same-name updates replace the value and deletion removes the named secret. Revoke compromised credentials at their issuer as well as removing the GitHub secret.
+
+The workflow accepts no owner-provided secret name, environment name, or value. It uses a fixed tenant environment and a reviewed allow-list of secret versions. Missing, retired, or unknown versions fail closed before application traffic. Secret values are passed only to the intended process and are excluded from logs, artifacts, traces, screenshots, and reports.
+
+See [GitHub Actions secrets lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md) for creation, rotation, rollback, deletion/revocation, audit, and offline acceptance checks. This is a target design; the execution repository, environment, secrets, and lifecycle automation are not yet implemented or provisioned.
