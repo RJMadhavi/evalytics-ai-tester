@@ -113,3 +113,7 @@ Built by **Madhavi Joshi**. This project is independent and is not an official E
 ## License
 
 Test code and documentation are released under the MIT License (see `LICENSE`). This license does not cover the Evalytics application or its content.
+
+## GitHub Actions secret governance
+
+Tenant runtime credentials are intended to use GitHub Actions environment secrets in a dedicated execution repository, scoped to a fixed approved-tenant environment. The QA source repository does not hold live credentials, and the owner does not receive secret-management access. Rotation uses versioned secret names and reviewed activation/rollback; deletion and revocation are audited. The registry and ledger contain metadata/references only, never secret values. See [GitHub Actions secrets lifecycle](docs/automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md). This is a target design; no live credentials have been provisioned.
