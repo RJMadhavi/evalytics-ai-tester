@@ -48,7 +48,7 @@ The current owner authorization is recorded in `docs/governance/AUTHORIZATION.md
    - a hidden interactive prompt as a non-persistent fallback.
 3. Local credentials must not be stored in repository files, committed `.env` files, plaintext configuration, shell history, command-line arguments, or test reports.
 4. The framework must fail closed when a required credential is missing. It must not silently substitute another tenant's credentials.
-5. OS-keyring integration is an implementation capability and must be tested on supported operating systems before it is described as production-ready.
+5. OS-keyring integration is an implementation capability and must be tested on supported operating systems before it is described as production-ready. Keyring entries use the tenant-scoped service namespace `evalytics-qa:<tenant-id>` so credentials for different tenants cannot collide.
 
 ### 4. Execution contexts
 
