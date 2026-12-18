@@ -26,7 +26,7 @@ For GitHub Actions, store tenant credentials as **environment secrets** in the r
 
 A separate execution repository is not a mandatory prerequisite for this model. It may still be considered later if the broker threat model requires a separate boundary.
 
-For local execution, use the operating system credential store (through a supported keyring provider), process environment variables, or a hidden interactive prompt. Do not persist credentials in the repository.
+For local execution, use the operating system credential store (through a supported keyring provider), process environment variables, or a hidden interactive prompt. Keyring entries use the tenant-scoped service namespace `evalytics-qa:<tenant-id>`; for the current pilot, the service is `evalytics-qa:madhavis-academy`. Do not persist credentials in the repository.
 
 ## 2. Credential and configuration separation
 
