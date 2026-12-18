@@ -1,125 +1,144 @@
-# GitHub Actions secrets: storage, access, and lifecycle
+# Execution credentials: storage, access, and lifecycle
 
-- **Status:** Approved target design; not implemented or provisioned
+- **Status:** Approved design direction; implementation and live execution remain gated
 - **Date:** 2026-12-17
 - **Related:** ADR-0007, ADR-0008, `OWNER-EXECUTION-ARCHITECTURE.md`, `TENANT-REGISTRY-DESIGN.md`, `USAGE-LEDGER-DESIGN.md`
-- **Owner requirement:** Use GitHub Actions secrets for execution credentials.
+- **Owner requirement:** Use GitHub Actions encrypted secrets for GitHub-hosted execution credentials.
 
 ## 1. Decision
 
-Use **GitHub Actions environment secrets** for tenant-specific runtime credentials, as requested by the application owner. Do not substitute an external secrets manager as the primary design without the owner's agreement.
+The automation framework uses one repository-independent credential contract. The executing repository or local computer supplies the values; the framework does not depend on a particular repository name.
 
-The target location is the dedicated execution repository (preferred separation in the owner-operated architecture), in a protected environment dedicated to the authorized tenant, for example `evalytics-madhavis-academy`. The QA source repository remains the reviewed source of test code and documentation; it should not hold live tenant credentials. If the separate execution repository has not yet been created and secured, do not provision production credentials in the QA source repository as a shortcut.
+Canonical names:
 
-Environment secrets are preferred over broad repository secrets because they are exposed only to jobs that reference that environment, and environment protection rules can gate access. The workflow must reference the exact approved environment; arbitrary environment names are forbidden. See the GitHub documentation on [environment secrets](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) and [secrets](https://docs.github.com/en/actions/concepts/security/secrets).
+- `EVALYTICS_BASE_URL`
+- `EVALYTICS_USERNAME`
+- `EVALYTICS_PASSWORD`
 
-## 2. What belongs where
+Additional credentials, when separately approved and implemented, must use the `EVALYTICS_` prefix and be documented by purpose. Do not rename the three existing environment secrets without a separate migration decision.
 
-| Information | Storage | Notes |
+For GitHub Actions, store tenant credentials as **environment secrets** in the repository that runs the workflow:
+
+- Official QA execution uses the official QA repository's protected environment secrets.
+- A user-owned clone/fork uses secrets configured by that repository's owner in that repository's own protected environment.
+- A user-owned repository never receives or inherits the official QA repository's secret values.
+- The same secret names are used in every repository so the framework remains plug-and-play.
+
+A separate execution repository is not a mandatory prerequisite for this model. It may still be considered later if the broker threat model requires a separate boundary.
+
+For local execution, use the operating system credential store (through a supported keyring provider), process environment variables, or a hidden interactive prompt. Do not persist credentials in the repository.
+
+## 2. Credential and configuration separation
+
+| Information | Storage/source | Rules |
 |---|---|---|
-| Tenant ID, canonical origin, active/suspended state | Tenant registry | Non-secret metadata only; exact approved host is enforced independently by runner allow-list. |
-| Authorization evidence reference, scope, dates, limits, version | Authorization registry | Never store owner email contents or private evidence in workflow inputs. |
-| Test account email / username | Protected tenant profile or approved non-secret configuration | Only designated synthetic QA account identifiers; do not confuse identifiers with passwords. |
-| Passwords, API tokens, SMTP credentials, other runtime credentials | GitHub Actions environment secrets | Secret values are injected only into the approved job and never returned to the owner portal. |
-| Secret name/version, purpose, tenant binding, status, change ticket/PR, timestamps | Credential metadata registry / audit log | Metadata only. Never store the secret value or a recoverable copy. |
-| Active credential version selection | Reviewed workflow configuration / protected control-plane metadata | Must resolve only to an allow-listed secret name for the selected tenant and credential purpose. No owner-supplied secret name. |
-| GitHub App private key / broker credential | Dedicated broker's protected secret storage, separate from tenant runtime secrets | Never expose it to the runner or owner. Prefer short-lived installation tokens after app authentication. |
+| Tenant ID | CLI/workflow selector or approved non-secret configuration | Must resolve to an active registry record; never grants authorization by itself. |
+| Canonical tenant origin | Authorization-backed tenant registry / fixed tenant profile | Must be exact-host allow-listed. A user-supplied URL is not trusted merely because it is supplied as a secret. |
+| `EVALYTICS_BASE_URL` | Executing repository's protected environment secret or local credential/configuration provider | Compare with the registry's canonical origin; reject mismatches. |
+| `EVALYTICS_USERNAME` | Executing repository's protected environment secret or local credential store/prompt | Use only for the selected, authorized tenant. |
+| `EVALYTICS_PASSWORD` | Executing repository's protected environment secret or local credential store/prompt | Never print, persist in repository files, or include in reports. |
+| Authorization evidence, scope, dates, limits, version | Private authorization record and non-secret registry metadata | Never put private evidence or contact details in workflow inputs. |
+| Credential source/type and non-secret audit reference | Run metadata / security audit stream | Do not record credential values or password hashes. |
 
-The tenant registry must not contain passwords or token values. The credential metadata registry may identify a secret by its GitHub environment and secret name, but must not contain the value.
+The current pilot remains fixed to Madhavi's Academy. Tenant selection for additional academies is not available until each tenant has separate written authorization and is registered by a QA administrator under ADR-0007.
 
-## 3. Environment and access boundary
+## 3. GitHub Actions setup
 
-1. Create one GitHub Actions environment per approved tenant (or a stricter equivalent boundary), initially only for Madhavi's Academy.
-2. Configure deployment branch restrictions to the fixed protected execution ref. Do not allow pull-request refs or arbitrary branches to receive live secrets.
-3. Configure required reviewers/protection rules where supported by the repository plan and environment configuration. A job must not receive environment secrets until protection rules pass.
-4. Only the QA repository/ execution-repository administrator or explicitly delegated QA secret custodian may create, rotate, or delete secrets. The owner can request an operational run but receives no GitHub repository access, secret-management permission, or secret value.
-5. Only the fixed reviewed workflow may reference the environment. Do not accept an environment name, secret name, secret value, branch, workflow path, or command from the owner.
-6. Keep workflow token permissions minimal. Do not grant the runner `secrets: write` or repository administration. The runner receives only the secret values explicitly mapped into the approved process.
-7. Do not expose secrets in command-line arguments, URLs, test parameters, screenshots, traces, artifacts, exception messages, or logs. Pass them through process environment variables or supported secret inputs and redact any derived sensitive values.
+Each repository that is intended to run GitHub-hosted tests configures its own protected GitHub Actions environment and adds the canonical secrets there.
 
-GitHub notes that environment secrets are available only to jobs referencing that environment, and only after required environment protection rules pass. Environment secrets are not a substitute for runner isolation; the design uses GitHub-hosted runners and no self-hosted runner.
+Example workflow mapping:
 
-## 4. Secret naming and immutable versioning
+```yaml
+jobs:
+  offline-or-approved-run:
+    runs-on: ubuntu-latest
+    environment: evalytics
+    env:
+      EVALYTICS_BASE_URL: ${{ secrets.EVALYTICS_BASE_URL }}
+      EVALYTICS_USERNAME: ${{ secrets.EVALYTICS_USERNAME }}
+      EVALYTICS_PASSWORD: ${{ secrets.EVALYTICS_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the selected QA command
+        run: python -m pytest
+```
 
-Treat every credential value as an immutable version. Never rotate a credential by overwriting the currently active secret name.
+This is an illustrative mapping only. It does not enable live execution. The actual workflow must use a protected reviewed ref, least-privilege token permissions, exact tenant/suite allow-lists, and all applicable execution gates.
 
-Example names (illustrative only; no secrets have been created):
+Requirements:
 
-- `EVA_MADHAVIS_ACADEMY_LOGIN_PASSWORD_V001`
-- `EVA_MADHAVIS_ACADEMY_LOGIN_PASSWORD_V002`
-- `EVA_MADHAVIS_ACADEMY_API_TOKEN_V001`
+1. Use environment secrets rather than broad repository secrets where possible.
+2. Configure the environment with the intended protection rules and deployment-branch restrictions.
+3. Map only the required secret values into the job/process environment.
+4. Do not expose secrets to pull-request code from forks or other untrusted workflow contexts.
+5. Never accept secret names, secret values, environment names, branch names, workflow paths, URLs, or commands as free-form owner/user inputs.
+6. A user-owned repository's owner is responsible for protecting that repository's own secrets. The official QA repository's permissions and secrets remain independent.
+7. Do not assume that a user-owned repository run is an officially governed QA run. It must use a reviewed release and the central policy controls to be reported as governed.
 
-A new credential value gets a new versioned secret name. The active-version pointer is changed only through a reviewed and audited configuration change. The workflow's mapping must be a closed allow-list; it must not interpolate arbitrary user-controlled secret names. The implementation must prove the selection mechanism works in offline tests before any live credential is provisioned.
+## 4. Local execution
 
-This avoids replacing the prior value during routine rotation and preserves a rollback option. GitHub secret values cannot be retrieved in plaintext after they have been stored. Updating a secret with the same name replaces its value; deletion removes that named secret. Therefore, versioning is the rollback mechanism, not an assumption that GitHub can reveal an older value.
+The local provider uses the same canonical names as GitHub Actions.
 
-## 5. Lifecycle procedures
+Supported source order for the local implementation:
 
-### Create
+1. Explicit process environment values, for controlled non-interactive execution.
+2. The user's OS credential store/keyring (macOS Keychain, Windows Credential Manager, or Linux Secret Service, where a supported backend is available).
+3. A hidden interactive prompt when a terminal is available and no value was found.
 
-1. Confirm the tenant is active and the exact credential purpose is authorized.
-2. Confirm the execution environment and fixed workflow boundary are in place.
-3. Generate or receive the credential through an approved private channel; never place it in a PR, issue, chat transcript, source file, or workflow input.
-4. Create a new versioned GitHub environment secret.
-5. Record metadata only: tenant ID, environment, secret name, credential purpose, version, creator, timestamp, authorization reference, and status.
-6. Add the new version to the reviewed allow-list/configuration; do not activate it until the change is reviewed.
-7. Verify configuration without printing or retrieving the secret value. Any functional credential verification must remain subject to the current authorization and live-execution gates.
+The implementation must fail closed if the required value is missing or empty. A missing value in a non-interactive run must not trigger an indefinite prompt or silently use a different tenant's value.
 
-### Update / rotate
+Never store credential values in:
 
-1. Treat rotation as **create-new-version then switch**, not overwrite.
-2. Create `V002` while `V001` remains unchanged.
-3. Review and approve the active-version mapping change through the QA PR process.
-4. Confirm the runner can resolve the new version using an offline fixture. Do not contact Evalytics merely to test secret plumbing.
-5. Activate the new mapping only after all applicable operational gates and separate run authorization are satisfied.
-6. Retain the previous version for a defined, documented rollback window. The retention period must be agreed before implementation; do not invent one.
-7. If rollback is required, switch the mapping back to the prior version through the same controlled process and audit it.
+- committed files, tenant TOML/JSON/YAML, or test data;
+- plaintext `.env` files in the repository;
+- command-line arguments or shell history;
+- URLs, screenshots, traces, browser recordings, artifacts, logs, exception text, or reports.
 
-If an immediate compromise is suspected, disable the affected account/token at its issuer and stop runs; do not rely only on changing the selected version. Record the incident and revoke affected secret versions.
+A local credential provider retrieves values only. It does not create accounts, change passwords, authorize a tenant, or grant permission to test.
 
-### Delete / revoke
+## 5. Access and trust boundaries
 
-1. Confirm the credential is no longer referenced by any active workflow, pending run, or rollback plan.
-2. Revoke or rotate it at the credential issuer where applicable. Deleting a GitHub secret does not invalidate a password/token already issued by the target service.
-3. Delete the specific versioned GitHub environment secret.
-4. Mark its metadata record `revoked` or `retired`; preserve the audit event and references. Never delete historical audit metadata to hide the change.
-5. Verify the workflow fails closed if it attempts to resolve a retired/missing version. Do not silently fall back to another tenant or credential.
-6. Retain no plaintext backup in GitHub, the registry, CI artifacts, logs, or the QA repository.
+- Only QA maintainers administer the official QA repository and its official environment secrets.
+- A user-owned clone/fork is a separate repository. Its owner configures and protects its own secrets.
+- The owner-facing portal does not receive or display tenant passwords and does not manage user-owned repository secrets.
+- The tenant registry and usage ledger contain metadata only, never secret values.
+- The runner resolves a tenant ID through the authorization-backed registry. The exact target host is validated independently of the credential source.
+- A modified user-owned copy is not a QA-reviewed release. Officially governed execution must use an approved immutable release/ref and the shared policy controls.
+- A user-controlled local or forked runner can be modified to bypass client-side checks. Do not claim that local code alone can prevent a determined user from bypassing the framework. Any stronger enforcement must be designed at the central execution/network boundary.
 
-### Emergency response
+## 6. Rotation, revocation, and audit
 
-- Owner may activate the central execution kill switch and request immediate cancellation.
-- The owner cannot reset the kill switch or change secrets directly.
-- QA administrator/secret custodian investigates, revokes compromised credentials, records the incident, and confirms all active jobs are stopped.
-- Only a QA administrator may reset the latched kill switch after review and explicit clearance.
-- Secret rotation does not replace the central kill switch, and the kill switch does not revoke a compromised credential.
+The canonical environment-variable names remain stable so the same workflow and framework work across repositories. Credential rotation changes the stored value behind the stable name; it does not require a code change or a new variable name.
 
-## 6. Audit requirements
+For each rotation, the authorized credential custodian must:
 
-Record create, activate, rotate, rollback, revoke, and delete events with actor, timestamp (UTC), tenant ID, credential purpose, secret name/version, environment, reason, related PR/change reference, and outcome. Never record secret values, hashes of low-entropy passwords, or screenshots containing secret values.
+1. Confirm the tenant remains active and the credential purpose is authorized.
+2. Rotate or replace the credential at its issuer using the issuer's supported process.
+3. Update the value in each approved execution repository/environment that is intended to use it. User-owned repositories are managed by their owners; the QA custodian must not assume access to them.
+4. Update the local OS credential store for any approved local operator who needs the credential.
+5. Record non-secret metadata: tenant ID, credential purpose, stable secret name, repository/environment or local source type, actor, timestamp, reason, authorization reference, and outcome.
+6. Verify configuration without printing or retrieving the stored plaintext.
+7. Revoke compromised credentials at their issuer and stop affected runs. Deleting a GitHub secret alone does not invalidate a credential already issued by the target service.
 
-GitHub's secret APIs and UI do not provide a read-back path for the stored plaintext. Audit records prove which named version was configured and when; they do not prove the secret's value. Access reviews should verify who can administer the execution repository and environment.
+GitHub does not provide plaintext read-back of stored secrets. If a prior credential must be restored, obtain a valid replacement from the issuer and update the stable secret name through the approved process. Do not assume GitHub retains a readable prior value.
+
+Never store secret values, low-entropy password hashes, or recoverable credential copies in the registry, usage ledger, audit log, issue, pull request, chat, or report.
 
 ## 7. Required implementation checks (offline first)
 
-- A job without the exact tenant environment cannot access tenant environment secrets.
-- An unapproved ref cannot reach the live environment.
-- Owner-supplied tenant, environment, secret name, URL, branch, workflow, or command values are rejected.
-- Missing, retired, or unknown secret version blocks before target traffic.
-- The selected secret is passed only to the intended process and never appears in logs, artifacts, traces, screenshots, or reports.
-- Rotation creates a new name and leaves the old value untouched until explicit retirement.
-- Rollback changes only the active version mapping.
-- Delete/revoke leaves an immutable audit record and causes missing/retired versions to fail closed.
-- Workflow and broker identities cannot read back or disclose stored secret values to the owner.
-- These checks run offline and do not contact Evalytics.
+- The same canonical names are resolved in the official QA repository and a test user-owned repository.
+- A workflow receives only the secrets explicitly mapped from its own repository/environment.
+- A missing or empty environment value fails closed.
+- Local environment, keyring, and prompt providers return the requested value without logging it.
+- A non-interactive local run fails clearly when a value is missing.
+- A keyring backend failure does not cause a fallback to another tenant's credential.
+- An unapproved tenant ID, mismatched base URL, expired authorization, or disallowed suite blocks before application traffic.
+- A user-supplied secret/environment name cannot select arbitrary credentials.
+- No credential value appears in logs, screenshots, traces, artifacts, exception messages, or reports.
+- No live Evalytics request is made by these checks.
 
-## 8. Current status
+## 8. Live-execution gate
 
-This is a design decision, not a claim that GitHub environments or secrets have been created. No live tenant secret has been provisioned by this PR. The separate execution repository, environment protection configuration, secret custodian process, version selector, audit store, and offline lifecycle tests remain implementation work. Live execution remains blocked by the existing authorization/runtime readiness gates.
+The current owner authorization is limited to Madhavi's Academy and its stated scope/limits. It records GitHub Actions access but does not yet explicitly confirm user-owned-repository or local-machine execution. Do not enable those live execution contexts until the owner confirms them in writing and the shared authorization, quota, concurrency, and stop controls are implemented and reviewed.
 
-## References
-
-- [GitHub Actions secrets](https://docs.github.com/en/actions/concepts/security/secrets)
-- [Using secrets in GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)
-- [Contexts reference: secrets context and index syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts)
-- [Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
+No additional tenant is authorized by this document. Each additional tenant requires its own written authorization and QA-admin registry activation under ADR-0007.
