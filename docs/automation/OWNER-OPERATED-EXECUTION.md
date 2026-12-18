@@ -160,10 +160,16 @@ The following are not decided by this document and must not be silently assumed 
 - Report storage and retention period.
 - Whether the owner may view raw screenshots or only redacted summaries.
 
-## GitHub Actions secret management
+## Repository-independent execution and credentials
 
-Tenant runtime credentials are stored as GitHub Actions **environment secrets**, scoped to the dedicated execution repository and a fixed environment for the authorized tenant. This follows the application owner's stated requirement. The QA source repository does not store live credentials. The owner may request a run but cannot access, create, update, or delete secrets.
+The framework uses the same canonical credential names in every execution repository and on local machines: `EVALYTICS_BASE_URL`, `EVALYTICS_USERNAME`, and `EVALYTICS_PASSWORD`.
 
-Only a designated QA administrator/secret custodian manages secret lifecycle operations. Each credential rotation creates a new versioned secret name; routine updates must not overwrite the currently active name. The active version is selected through reviewed, allow-listed configuration. Rollback switches the active reference to the retained prior version. Deletion/revocation is audited, and credentials must also be revoked at their issuer where appropriate.
+For GitHub Actions, the executing repository supplies its own GitHub Actions environment secrets using these names. The official QA repository retains its own protected secrets; a user-owned clone/fork must configure its own values and does not inherit official QA secrets. A separate execution repository is not mandatory.
 
-The tenant registry stores only metadata and references, never secret values. The workflow does not accept owner-supplied secret names or environment names. Missing or retired credentials fail closed. See [GitHub Actions secrets lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md) for the full procedure and offline acceptance criteria. No live credentials are provisioned by this design change.
+For local execution, credentials are retrieved through the same names from process environment variables, an OS credential store/keyring, or a hidden interactive prompt. Do not commit credentials, use plaintext repository `.env` files, pass passwords on the command line, or write credentials to reports.
+
+The tenant ID is resolved through the authorization-backed tenant registry. A supplied ID, URL, username, or password does not grant permission to test a tenant. Only a QA administrator may activate a tenant after verifying its separate written authorization under ADR-0007. The current approval remains limited to Madhavi's Academy.
+
+A clone/fork is controlled by its owner and may be modified. It cannot be represented as an official QA-reviewed release after modification. Officially governed execution must use a reviewed immutable release/ref and shared authorization, quota, concurrency, and emergency-stop controls.
+
+The current owner email does not explicitly confirm user-owned-repository or local-machine live execution. Those contexts remain disabled for live Evalytics traffic until the owner confirms them in writing and the central controls are implemented and verified. See [ADR-0008](../adr/ADR-0008-owner-access-without-repository-write.md) and [execution credential storage and lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
