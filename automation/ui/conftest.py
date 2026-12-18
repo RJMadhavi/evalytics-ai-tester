@@ -51,7 +51,7 @@ def base_url(tenant_profile):
     if kill_switch_active():
         pytest.exit("Kill switch is on. Stopping before browser setup.", returncode=2)
     try:
-        configured_base_url = get_secret("EVALYTICS_BASE_URL").rstrip("/")
+        configured_base_url = get_secret("EVALYTICS_BASE_URL", tenant_id=tenant_profile.tenant_id).rstrip("/")
     except RuntimeError as exc:
         raise pytest.UsageError(str(exc)) from exc
     if configured_base_url != tenant_profile.base_url:
