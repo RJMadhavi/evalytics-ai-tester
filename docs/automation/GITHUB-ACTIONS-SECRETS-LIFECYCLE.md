@@ -2,7 +2,7 @@
 
 - **Status:** Approved design direction; implementation and live execution remain gated
 - **Date:** 2026-12-17
-- **Related:** ADR-0007, ADR-0008, `OWNER-EXECUTION-ARCHITECTURE.md`, `TENANT-REGISTRY-DESIGN.md`, `USAGE-LEDGER-DESIGN.md`
+- **Related:** ADR-0007, ADR-0008, `OWNER-EXECUTION-ARCHITECTURE.md`, `TENANT-REGISTRY-DESIGN.md`, `USAGE-LEDGER-DESIGN.md`, [CI validation and cost-control policy](CI-COST-CONTROL-POLICY.md)
 - **Owner requirement:** Use GitHub Actions encrypted secrets for GitHub-hosted execution credentials.
 
 ## 1. Decision
@@ -142,3 +142,12 @@ Never store secret values, low-entropy password hashes, or recoverable credentia
 The current owner authorization is limited to Madhavi's Academy and its stated scope/limits. It records GitHub Actions access but does not yet explicitly confirm user-owned-repository or local-machine execution. Do not enable those live execution contexts until the owner confirms them in writing and the shared authorization, quota, concurrency, and stop controls are implemented and reviewed.
 
 No additional tenant is authorized by this document. Each additional tenant requires its own written authorization and QA-admin registry activation under ADR-0007.
+
+
+## 9. CI and secret isolation
+
+Routine pull-request CI is offline-only and must not receive the canonical tenant secrets. Offline validation does not need `EVALYTICS_BASE_URL`, `EVALYTICS_USERNAME`, or `EVALYTICS_PASSWORD`. Keep secret mapping out of general PR validation workflows.
+
+If a separately authorized live workflow is implemented, inject credentials only into the narrowest execution step that needs them, not at workflow or job scope where unrelated actions and checkout steps can inherit them. The workflow must also pass the authorization-backed tenant, quota, concurrency, and stop gates before application traffic.
+
+See [CI validation and cost-control policy](CI-COST-CONTROL-POLICY.md) for the recommended PR checks, trigger policy, and billing distinctions between the public QA repository and private user-owned clones.
