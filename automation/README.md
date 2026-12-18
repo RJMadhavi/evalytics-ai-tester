@@ -36,12 +36,12 @@ For local use, install the optional keyring dependency:
 python -m pip install -r automation/requirements-local.txt
 ```
 
-The keyring service name is `evalytics-qa`. Store each value through the OS keyring prompt:
+The keyring service is tenant-scoped as `evalytics-qa:<tenant-id>`. For the current pilot, store each value through the OS keyring prompt:
 
 ```bash
-keyring set evalytics-qa EVALYTICS_BASE_URL
-keyring set evalytics-qa EVALYTICS_USERNAME
-keyring set evalytics-qa EVALYTICS_PASSWORD
+keyring set evalytics-qa:madhavis-academy EVALYTICS_BASE_URL
+keyring set evalytics-qa:madhavis-academy EVALYTICS_USERNAME
+keyring set evalytics-qa:madhavis-academy EVALYTICS_PASSWORD
 ```
 
 If a keyring value is missing and an interactive terminal is available, the provider prompts without echoing the value. Non-interactive execution fails closed when a required value is unavailable.
