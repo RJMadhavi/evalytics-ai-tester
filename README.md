@@ -101,6 +101,7 @@ These activities must not be treated as approved merely because a framework, scr
 - [Module list and scope](docs/modules.yaml)
 - [Risk register](docs/risk-register.md)
 - [Architecture decision records](docs/adr)
+- [CI validation and cost-control policy](docs/automation/CI-COST-CONTROL-POLICY.md)
 
 ## Owner-operated execution architecture
 
