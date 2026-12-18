@@ -376,21 +376,23 @@ The owner must not receive:
 - MFA/session policy and owner account recovery.
 - QA-admin authentication and approval workflow.
 - GitHub App versus another dispatch broker and exact permission set.
-- Whether a separate private execution repository/service is justified to reduce Actions permission blast radius.
+- Whether a reusable workflow, separate execution repository, broker, or network boundary is justified by the final threat model.
 - Ledger database and transaction/locking technology.
 - Queue/outbox implementation and scheduler hosting.
-- Secret manager and runner workload identity.
+- OS-keyring integration and runner credential-source identity.
 - Report/evidence store and retention.
 - Alerting/notification channel and emergency stop operator model.
 
-## 15. GitHub Actions tenant-secret handling
+## 16. Repository-independent execution and credential handling
 
-The owner-required secret store is GitHub Actions **environment secrets** in the dedicated execution repository, scoped to a fixed environment for the approved tenant. The QA source repository contains reviewed code and documentation, not live tenant credentials. The owner portal and owner identity cannot view or administer secrets.
+The automation framework is repository-independent. It uses the same canonical runtime names in the official QA repository, a user-owned clone/fork, and local execution: `EVALYTICS_BASE_URL`, `EVALYTICS_USERNAME`, and `EVALYTICS_PASSWORD`.
 
-The tenant registry stores only tenant identity, canonical origin, authorization state/version, limits, and a reference to the credential metadata record. It never stores a password, token, or secret value. Credential metadata records the GitHub environment, secret name/version, purpose, status, and audit/change references only.
+For GitHub Actions, the repository that runs the workflow supplies its own GitHub Actions **environment secrets** using those names. The official QA repository retains its own protected environment secrets. A user-owned repository must configure its own values; it receives no access to official QA secrets. A separate execution repository is not mandatory for this plug-and-play model.
 
-Routine rotation is create-new-version then switch: create a new versioned environment secret, review the active-version mapping, validate selection offline, and retain the old version for an agreed rollback window. Never overwrite the active secret name as the normal rotation path. GitHub does not return stored plaintext; same-name updates replace the value and deletion removes the named secret. Revoke compromised credentials at their issuer as well as removing the GitHub secret.
+For local execution, the same names are resolved from process environment variables, an OS credential store/keyring, or a hidden interactive prompt. Credentials are never stored in tenant profiles, committed files, plaintext `.env` files, command-line arguments, or reports. The keyring provider must be validated on each supported operating system before being described as production-ready.
 
-The workflow accepts no owner-provided secret name, environment name, or value. It uses a fixed tenant environment and a reviewed allow-list of secret versions. Missing, retired, or unknown versions fail closed before application traffic. Secret values are passed only to the intended process and are excluded from logs, artifacts, traces, screenshots, and reports.
+The tenant registry stores non-secret tenant identity, canonical origin, authorization state/version, permitted scope, limits, and non-secret credential-source metadata. It never stores a password or token. The tenant ID must resolve to an active, authorization-backed registry record; the runner compares the configured base URL with that record and its exact-host allow-list. Arbitrary URLs and owner-supplied secret/environment names are rejected.
 
-See [GitHub Actions secrets lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md) for creation, rotation, rollback, deletion/revocation, audit, and offline acceptance checks. This is a target design; the execution repository, environment, secrets, and lifecycle automation are not yet implemented or provisioned.
+The same framework can execute from the official QA repository, a user-owned GitHub repository, or a local checkout. A user-owned copy is independently controlled and may be modified; it is not an official QA-reviewed release. Governed execution must use a reviewed immutable release/ref and the shared policy controls. User-owned GitHub Actions and local live execution remain disabled until the owner explicitly confirms those execution contexts and the central authorization, quota, concurrency, and stop controls are implemented and verified.
+
+The usage ledger stores only non-secret credential-source references and run metadata. It must never store credential values, password hashes, or reversible representations. See [execution credential storage and lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
