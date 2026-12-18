@@ -37,12 +37,12 @@ For local execution, the secret provider checks process environment variables, a
 python -m pip install -r automation/requirements-local.txt
 ```
 
-The keyring service name is `evalytics-qa`. A local operator can store values with the OS keyring CLI, for example:
+The keyring service is tenant-scoped as `evalytics-qa:<tenant-id>`. For the current pilot, a local operator can store values with the OS keyring CLI, for example:
 
 ```bash
-keyring set evalytics-qa EVALYTICS_BASE_URL
-keyring set evalytics-qa EVALYTICS_USERNAME
-keyring set evalytics-qa EVALYTICS_PASSWORD
+keyring set evalytics-qa:madhavis-academy EVALYTICS_BASE_URL
+keyring set evalytics-qa:madhavis-academy EVALYTICS_USERNAME
+keyring set evalytics-qa:madhavis-academy EVALYTICS_PASSWORD
 ```
 
 The keyring command prompts for each value. Do not use a command-line argument to pass the password itself. If a keyring value is absent and a terminal is available, the provider uses a hidden prompt. A non-interactive run fails closed when a required value is unavailable.
