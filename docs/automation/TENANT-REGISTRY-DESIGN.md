@@ -129,8 +129,10 @@ Activation must remain blocked until the authorization checker, runtime allow-li
 
 ## Credential references (no secret values)
 
-The tenant registry must not store passwords, API tokens, SMTP credentials, or other secret values. For the owner-required GitHub Actions secret design, the registry may hold a non-secret reference containing the execution repository/environment identifier and credential-purpose/version metadata. The actual value remains in the GitHub Actions environment secret.
+The tenant registry must not store passwords, API tokens, SMTP credentials, or other secret values. It may store non-secret metadata identifying the credential purpose, approved source type, and reference needed by the execution adapter. The reference must not contain a recoverable secret.
 
-A registry entry must bind a tenant to its exact fixed GitHub environment and an allow-listed credential purpose. It must not accept a GitHub environment name, secret name, credential value, or target URL from the owner at run time. Unknown, retired, or mismatched credential references block execution. Credential creation, rotation, rollback, and deletion are governed by [GitHub Actions secrets lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
+For GitHub Actions, the executing repository supplies its own environment secrets using the canonical names `EVALYTICS_BASE_URL`, `EVALYTICS_USERNAME`, and `EVALYTICS_PASSWORD`. For local execution, the same names are resolved through an OS credential store/keyring, process environment, or secure prompt. The registry does not need to know or read the secret value.
 
-The current registry entry remains limited to Madhavi's Academy. A new tenant cannot be made eligible merely by creating a GitHub environment or secret.
+The tenant registry binds the tenant ID to its canonical origin, authorization, approved suite, limits, and lifecycle state. It must not accept a free-form URL, arbitrary environment name, secret name, or credential value from the owner at run time. The runner compares the configured base URL with the registry's canonical origin and exact-host allow-list.
+
+A GitHub environment or a set of credentials does not activate a tenant. Only a QA administrator may register and activate a tenant after independently verifying its written authorization. The current registry remains limited to Madhavi's Academy. See [ADR-0008](../adr/ADR-0008-owner-access-without-repository-write.md) and [execution credential storage and lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
