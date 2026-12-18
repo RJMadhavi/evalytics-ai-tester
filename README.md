@@ -114,6 +114,8 @@ Built by **Madhavi Joshi**. This project is independent and is not an official E
 
 Test code and documentation are released under the MIT License (see `LICENSE`). This license does not cover the Evalytics application or its content.
 
-## GitHub Actions secret governance
+## Execution and credential governance
 
-Tenant runtime credentials are intended to use GitHub Actions environment secrets in a dedicated execution repository, scoped to a fixed approved-tenant environment. The QA source repository does not hold live credentials, and the owner does not receive secret-management access. Rotation uses versioned secret names and reviewed activation/rollback; deletion and revocation are audited. The registry and ledger contain metadata/references only, never secret values. See [GitHub Actions secrets lifecycle](docs/automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md). This is a target design; no live credentials have been provisioned.
+The framework is repository-independent and uses the same credential contract in the official QA repository, a user's own clone/fork, and local execution: `EVALYTICS_BASE_URL`, `EVALYTICS_USERNAME`, and `EVALYTICS_PASSWORD`. Each GitHub repository supplies its own protected environment secrets; local execution uses an OS credential store, environment variables, or a secure prompt. User-owned repositories do not receive the official QA repository's secrets, and a clone/fork does not grant write access to the official repository.
+
+The tenant ID must resolve through the authorization-backed registry. Credentials do not grant tenant authorization. The current owner approval covers Madhavi's Academy only; user-owned GitHub Actions and local live execution require explicit owner confirmation and verified central controls before they may contact Evalytics. See [ADR-0008](docs/adr/ADR-0008-owner-access-without-repository-write.md) and [execution credential storage and lifecycle](docs/automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
