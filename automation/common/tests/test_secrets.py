@@ -4,10 +4,13 @@ from common.secrets import SecretConfigurationError, get_secret
 
 
 class RuntimeSecretTests(unittest.TestCase):
+    TENANT_ID = "madhavis-academy"
+
     def test_reads_canonical_value_from_injected_environment(self):
         self.assertEqual(
             get_secret(
                 "EVALYTICS_PASSWORD",
+                tenant_id=self.TENANT_ID,
                 environ={"EVALYTICS_PASSWORD": "not-logged"},
             ),
             "not-logged",
@@ -17,6 +20,7 @@ class RuntimeSecretTests(unittest.TestCase):
         self.assertEqual(
             get_secret(
                 "EVALYTICS_INVALID_PASSWORD",
+                tenant_id=self.TENANT_ID,
                 environ={"EVALYTICS_INVALID_PASSWORD": "x"},
             ),
             "x",
@@ -26,22 +30,36 @@ class RuntimeSecretTests(unittest.TestCase):
         with self.assertRaisesRegex(
             SecretConfigurationError, "EVALYTICS_PASSWORD.*missing or empty"
         ):
-            get_secret("EVALYTICS_PASSWORD", environ={})
+            get_secret("EVALYTICS_PASSWORD", tenant_id=self.TENANT_ID, environ={})
 
     def test_empty_secret_fails_closed(self):
         with self.assertRaises(SecretConfigurationError):
-            get_secret("EVALYTICS_PASSWORD", environ={"EVALYTICS_PASSWORD": ""})
+            get_secret(
+                "EVALYTICS_PASSWORD",
+                tenant_id=self.TENANT_ID,
+                environ={"EVALYTICS_PASSWORD": ""},
+            )
 
     def test_invalid_secret_name_is_rejected(self):
         for name in ("password", "EVALYTICS_PASSWORD; echo unsafe", "EVALYTICS password"):
             with self.assertRaises(SecretConfigurationError):
-                get_secret(name, environ={})
+                get_secret(name, tenant_id=self.TENANT_ID, environ={})
 
-    def test_reads_from_injected_keyring_provider(self):
+    def test_invalid_tenant_id_is_rejected(self):
+        with self.assertRaises(SecretConfigurationError):
+            get_secret("EVALYTICS_PASSWORD", tenant_id="../other", environ={})
+
+    def test_reads_from_tenant_scoped_keyring_provider(self):
         self.assertEqual(
             get_secret(
                 "EVALYTICS_USERNAME",
-                keyring_get=lambda name: "qa-user" if name == "EVALYTICS_USERNAME" else None,
+                tenant_id=self.TENANT_ID,
+                keyring_get=lambda service, name: (
+                    "qa-user"
+                    if service == "evalytics-qa:madhavis-academy"
+                    and name == "EVALYTICS_USERNAME"
+                    else None
+                ),
                 interactive=False,
             ),
             "qa-user",
@@ -51,7 +69,8 @@ class RuntimeSecretTests(unittest.TestCase):
         self.assertEqual(
             get_secret(
                 "EVALYTICS_PASSWORD",
-                keyring_get=lambda name: None,
+                tenant_id=self.TENANT_ID,
+                keyring_get=lambda service, name: None,
                 prompt=lambda name: "prompted-value",
                 interactive=True,
             ),
@@ -62,7 +81,8 @@ class RuntimeSecretTests(unittest.TestCase):
         with self.assertRaises(SecretConfigurationError):
             get_secret(
                 "EVALYTICS_PASSWORD",
-                keyring_get=lambda name: None,
+                tenant_id=self.TENANT_ID,
+                keyring_get=lambda service, name: None,
                 interactive=False,
             )
 
