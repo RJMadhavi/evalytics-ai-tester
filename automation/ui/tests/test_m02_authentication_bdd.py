@@ -16,9 +16,9 @@ def login_page(page):
     return LoginPage(page)
 
 
-def _required_environment_value(name: str) -> str:
+def _required_environment_value(name: str, tenant_id: str) -> str:
     try:
-        return get_secret(name)
+        return get_secret(name, tenant_id=tenant_id)
     except RuntimeError as exc:
         raise pytest.UsageError(str(exc)) from exc
 
@@ -29,20 +29,20 @@ def tenant_login_page_is_open(login_page, base_url):
 
 
 @when(parsers.parse('the user submits email "{email}" and password "{password}"'))
-def user_submits_login_form(login_page, email, password):
+def user_submits_login_form(login_page, email, password, tenant_profile):
     if email == "<blank>":
         email_value = ""
     elif email == "<registered-email>":
-        email_value = _required_environment_value("EVALYTICS_TEST_EMAIL")
+        email_value = _required_environment_value("EVALYTICS_TEST_EMAIL", tenant_profile.tenant_id)
     elif email == "<unregistered-email>":
-        email_value = _required_environment_value("EVALYTICS_UNREGISTERED_EMAIL")
+        email_value = _required_environment_value("EVALYTICS_UNREGISTERED_EMAIL", tenant_profile.tenant_id)
     else:
         email_value = email
 
     if password == "<blank>":
         password_value = ""
     elif password == "<invalid-password>":
-        password_value = _required_environment_value("EVALYTICS_INVALID_PASSWORD")
+        password_value = _required_environment_value("EVALYTICS_INVALID_PASSWORD", tenant_profile.tenant_id)
     else:
         password_value = password
 
