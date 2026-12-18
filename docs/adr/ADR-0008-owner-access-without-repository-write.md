@@ -4,7 +4,7 @@
 - **Decision date:** 2026-12-17
 - **Decision update:** 2026-12-17
 - **Decider:** Madhavi Joshi (QA project owner)
-- **Related:** ADR-0007; `docs/governance/AUTHORIZATION.md`; `docs/automation/OWNER-OPERATED-EXECUTION.md`; `docs/automation/OWNER-EXECUTION-ARCHITECTURE.md`; `docs/automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md`; `docs/automation/USAGE-LEDGER-DESIGN.md`
+- **Related:** ADR-0007; `docs/governance/AUTHORIZATION.md`; `docs/automation/OWNER-OPERATED-EXECUTION.md`; `docs/automation/OWNER-EXECUTION-ARCHITECTURE.md`; `docs/automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md`; `docs/automation/USAGE-LEDGER-DESIGN.md`; `docs/automation/CI-COST-CONTROL-POLICY.md`
 - **Scope:** QA repository access, credential sourcing, and local/GitHub-hosted execution. This ADR does not authorize a new tenant or enable live execution.
 
 ## Context
@@ -126,6 +126,16 @@ The framework is repository-independent; the authorization and trust model is no
 - All governed execution contexts share the same durable quota ledger, global concurrency lock, and emergency stop.
 - Offline tests demonstrate secret-source selection and failure behavior without contacting Evalytics.
 - No live execution capability is enabled merely by accepting this ADR.
+
+## CI validation and cost control
+
+1. Routine pull-request validation is offline-only. It must not contact Evalytics, authenticate to the tenant, send email, invoke live AI services, or consume owner-authorized application quotas.
+2. Offline CI must not receive tenant credentials. The canonical runtime secrets are reserved for a separately authorized execution path.
+3. Run the smallest useful checks for the changed files: documentation lint for docs-only changes; relevant offline pytest tests for framework changes; and collection-only validation for BDD scenarios where appropriate.
+4. Prefer one standard GitHub-hosted Linux runner with sequential validation steps. Avoid matrices, parallel jobs, unnecessary duplicate triggers, scheduled CI, and artifact/cache storage unless a documented need justifies them.
+5. Live Evalytics execution is never an automatic PR or push check. It requires a separate manually gated workflow and the central authorization, quota, concurrency, and emergency-stop controls.
+6. The official QA repository is public. Under GitHub's current policy, standard GitHub-hosted runners in public repositories are free; larger runners and storage have separate billing rules. A user's private clone may draw from that repository owner's included compute allowance and may incur charges after it is exhausted. Usage is charged to the repository owner. Local execution does not consume GitHub Actions runner minutes.
+7. The detailed trigger, path-selection, validation, and billing guidance is maintained in [the CI validation and cost-control policy](../automation/CI-COST-CONTROL-POLICY.md). Recheck GitHub's current billing documentation before enabling Actions in a private user-owned repository.
 
 ## Revisit when
 
