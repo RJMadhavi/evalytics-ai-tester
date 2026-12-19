@@ -1,6 +1,6 @@
 # Central credential-vault architecture and access control
 
-- **Status:** Architecture approved; provider selection and implementation pending
+- **Status:** Architecture approved; offline access-policy prototype implemented; provider selection and production adapter pending
 - **Decision basis:** User-approved Option B — support official QA GitHub Actions, user-owned GitHub Actions, and local execution.
 - **Related:** ADR-0008, ADR-0009, GITHUB-ACTIONS-SECRETS-LIFECYCLE.md, TENANT-REGISTRY-DESIGN.md, USAGE-LEDGER-DESIGN.md, AUTHORIZATION.md
 - **Scope:** Credential storage, identity, retrieval, account inventory, access control, audit, and lifecycle. This document does not authorize live execution or account creation.
@@ -221,7 +221,7 @@ class CredentialProvider:
     def revoke_account_credential(self, tenant_id, account_ref, reason): ...
 ~~~
 
-The interface is a design contract, not implemented code. Provider-specific adapters implement it. Tests and Page Objects depend only on the interface.
+The provider-neutral Protocol and normalized access-policy evaluator are implemented in automation/common/credential_access.py. The in-memory fake provider and fictional identity/account tests are in automation/common/tests/test_credential_access.py. This is an offline policy prototype only: it does not authenticate real GitHub OIDC tokens, perform human login, persist secrets, or connect to a vault provider. Provider-specific adapters remain unimplemented. Tests and Page Objects must depend only on the interface.
 
 The provider must:
 - resolve account references through the tenant/account registry;
@@ -285,7 +285,7 @@ The selected provider must support both GitHub workload identity and human local
 
 1. Review this architecture and ADR-0009.
 2. Select a provider and record a separate technology decision.
-3. Implement an offline fake-vault adapter and policy evaluator using fictional tenants/accounts.
+3. Extend the offline fake-vault/policy prototype where provider-specific claims or lifecycle behavior require it.
 4. Test official-repository, user-owned-repository, and local identity claims; verify that clone/fork does not grant access.
 5. Test account-level read/write isolation, role separation, secret rotation/revocation, audit completeness, outage behavior, and no-bulk-export.
 6. Integrate the selected provider behind CredentialProvider using non-production/fake credentials first.
