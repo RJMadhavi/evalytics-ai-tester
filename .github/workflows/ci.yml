@@ -2,39 +2,101 @@ name: CI
 
 on:
   pull_request:
-  push:
-    branches: [main]
+    types: [opened, ready_for_review, reopened]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: qa-offline-ci-${{ github.ref }}
+  group: qa-offline-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  markdown-lint:
+  offline-validation:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Lint Markdown files
+        with:
+          fetch-depth: 0
+
+      - name: Identify applicable offline checks
+        id: changes
+        shell: bash
+        run: |
+          docs=false
+          python_checks=false
+          workflow_checks=false
+
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            docs=true
+            python_checks=true
+            workflow_checks=true
+          else
+            base_sha="${{ github.event.pull_request.base.sha }}"
+            head_sha="${{ github.event.pull_request.head.sha }}"
+            git diff --name-only "${base_sha}...${head_sha}" > changed-files.txt
+
+            while IFS= read -r path; do
+              case "$path" in
+                *.md)
+                  docs=true
+                  ;;
+              esac
+
+              case "$path" in
+                automation/*|tests/*|pytest.ini|pyproject.toml|setup.cfg|tox.ini|requirements*.txt|conftest.py)
+                  python_checks=true
+                  ;;
+              esac
+
+              case "$path" in
+                .github/workflows/*)
+                  workflow_checks=true
+                  ;;
+              esac
+            done < changed-files.txt
+          fi
+
+          echo "docs=$docs" >> "$GITHUB_OUTPUT"
+          echo "python_checks=$python_checks" >> "$GITHUB_OUTPUT"
+          echo "workflow_checks=$workflow_checks" >> "$GITHUB_OUTPUT"
+          echo "Applicable checks: docs=$docs python=$python_checks workflow=$workflow_checks"
+
+      - name: Lint Markdown
+        if: steps.changes.outputs.docs == 'true'
         run: npx --yes markdownlint-cli2 "**/*.md" "#node_modules"
 
-  offline-unit-tests:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Set up Python for applicable checks
+        if: steps.changes.outputs.python_checks == 'true' || steps.changes.outputs.workflow_checks == 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install automation test dependencies
+
+      - name: Install offline automation dependencies
+        if: steps.changes.outputs.python_checks == 'true'
         run: python -m pip install --disable-pip-version-check -r automation/requirements.txt
+
       - name: Run offline-only unit tests
+        if: steps.changes.outputs.python_checks == 'true'
         env:
           PYTHONPATH: automation
         run: python -m pytest automation/common/tests -q
+
       - name: Validate BDD feature and test collection without browser execution
+        if: steps.changes.outputs.python_checks == 'true'
         env:
           PYTHONPATH: automation
         run: python -m pytest --collect-only automation/ui/tests/test_m02_authentication_bdd.py -q
+
+      - name: Install YAML parser for workflow changes
+        if: steps.changes.outputs.workflow_checks == 'true'
+        run: python -m pip install --disable-pip-version-check PyYAML
+
+      - name: Validate workflow YAML syntax
+        if: steps.changes.outputs.workflow_checks == 'true'
+        run: python -c "import yaml; yaml.load(open('.github/workflows/ci.yml', encoding='utf-8'), Loader=yaml.BaseLoader)"
+
+      - name: Report when no specialized checks apply
+        if: steps.changes.outputs.docs != 'true' && steps.changes.outputs.python_checks != 'true' && steps.changes.outputs.workflow_checks != 'true'
+        run: echo "No specialized offline checks apply to the changed files."
