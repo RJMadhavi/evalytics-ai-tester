@@ -79,6 +79,26 @@ The framework is repository-independent; the authorization and trust model is no
 4. The portal/broker is not an authorization-granting authority. Tenant and suite eligibility is determined by the authorization-backed registry and runtime policy controls.
 5. The exact GitHub App/broker permission set, portal identity provider, hosting, database, and queue remain subject to separate threat modelling and implementation review.
 
+## 7. Authorization expiry, renewal, and retained QA assets
+
+1. Tenant authorization is time-bounded. The authorization `valid_until` value is authoritative; once the validity period ends, governed live execution is blocked even if a scheduled job, cached UI state, credential, or background lifecycle update still exists.
+2. At expiry, the tenant becomes non-runnable. New individual-case, feature-suite, and full-regression requests are blocked; pending schedules are paused or marked blocked; running work must not be newly dispatched. The execution service must recheck expiry at request acceptance, dispatch, and immediately before the first application request.
+3. Expiry does not delete or invalidate QA assets. Test cases, automation code, framework releases, reports, evidence references, defect traceability, and historical authorization records are retained under the repository's retention and privacy rules. Offline checks that do not contact the tenant may continue.
+4. Renewal requires new written owner approval. A QA administrator verifies the authorizing party, exact tenant/environment, effective dates, approved and declined activities, operating limits, emergency arrangements, and any scope changes. The original approval record is immutable; renewal creates a new authorization version/evidence reference and audit event.
+5. The same tenant registry identity may be retained for a renewal only after QA-admin verification. The authorization version, validity dates, permitted capabilities, suite mappings, limits, and evidence reference must be updated as a reviewed new version. Any tenant or environment change requires separate registration and authorization.
+6. Credentials, a request from the owner, a portal toggle, or an expired record's old suite mapping cannot renew authorization or reactivate a tenant. Only the QA administrator may activate the new verified authorization version after the required controls are implemented and checked.
+7. Renewal does not automatically resume old schedules. The owner must review and resubmit or explicitly confirm pending requests; each request is revalidated against the renewed scope and current controls.
+8. The portal may accept a renewal request at any time, but a live run may start only inside the renewed authorization's permitted operating window and after all blackout, quota, concurrency, stop, and other preflight checks pass.
+9. If renewal is not obtained, live execution remains blocked. The owner may still review the inventory and historical reports and run offline-only validation. No automatic grace period or implicit extension is permitted.
+
+## 8. Owner test selection levels and inventory eligibility
+
+1. The owner-facing control plane is intended to support three request granularities: an individual test case, a reviewed feature/suite, and the full eligible regression set.
+2. The owner may view the broader test inventory, but visibility does not mean every candidate test is automated, approved, or runnable. Each case must expose a truthful eligibility state, such as automated and eligible, manual-only, not yet automated, blocked by authorization, blocked by dependency/data, or retired.
+3. An individual case is runnable only when it has reviewed automation, belongs to an approved suite, is mapped to the selected tenant's current authorization, and passes all runtime preflight controls. Manual-only cases may be documented and reported but cannot be dispatched as automated tests.
+4. Feature suites and full regression include only cases eligible under the current tenant authorization and reviewed suite definitions. The system must show excluded cases and safe reasons rather than silently implying full coverage.
+5. The owner may select and request execution but may not edit test definitions, change expected results, alter suite membership, or override eligibility and authorization controls.
+
 ## Rationale
 
 - **One framework:** test code does not change based on repository name or execution location.
