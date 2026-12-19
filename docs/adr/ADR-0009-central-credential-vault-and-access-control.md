@@ -1,6 +1,6 @@
 # ADR-0009: Central credential vault and execution-context access control
 
-- **Status:** Accepted architecture; provider selection and implementation pending
+- **Status:** Accepted architecture; offline policy prototype implemented; provider selection and production adapter pending
 - **Decision date:** 2026-12-18
 - **Decider:** Madhavi Joshi (QA project owner)
 - **Related:** ADR-0007, ADR-0008, AUTHORIZATION.md, CREDENTIAL-VAULT-ARCHITECTURE.md, GITHUB-ACTIONS-SECRETS-LIFECYCLE.md, TENANT-REGISTRY-DESIGN.md, USAGE-LEDGER-DESIGN.md
@@ -104,10 +104,10 @@ The application repository remains permanently read-only. No live Evalytics test
 ## Implementation gates
 
 1. Select a provider in a separate technology decision after comparing GitHub OIDC, local human MFA/device login, per-account policies, audit, recovery, availability, and cost.
-2. Build a fake-vault and policy evaluator using fictional tenants and accounts.
-3. Test repository/ref/workflow identity constraints and local human identity constraints offline.
-4. Test role isolation, one-account retrieval, pending/active lifecycle, rotation/revocation, no-bulk-export, audit completeness, and fail-closed dependency outages.
-5. Integrate the provider using fake/non-production credentials.
+2. The provider-neutral CredentialProvider Protocol, normalized identity/account policy evaluator, and in-memory fake-vault tests are implemented for offline validation.
+3. Continue testing repository/ref/workflow identity constraints and local human identity constraints offline; the current prototype does not cryptographically verify identity tokens.
+4. Continue testing role isolation, one-account retrieval, pending/active lifecycle, rotation/revocation, no-bulk-export, audit completeness, and fail-closed dependency outages.
+5. Integrate the selected provider using fake/non-production credentials.
 6. Review migration of existing official QA environment secrets separately. Do not delete or rotate them during the design phase.
 7. Review account provisioning and live-readiness controls before creating any teacher/student accounts.
 
