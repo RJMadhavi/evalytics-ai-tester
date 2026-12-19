@@ -443,5 +443,43 @@ class CredentialAccessTests(unittest.TestCase):
         self.assertFalse(hasattr(self.vault, "export_credentials"))
 
 
+
+    def test_official_workload_repository_identity_mismatch_is_denied(self):
+        mismatch = replace(OFFICIAL, repository_id="wrong-official-repo-id")
+        with self.assertRaises(CredentialAccessDenied):
+            self.vault.get_account_credential(
+                mismatch, TENANT, STUDENT, "student-login", "username"
+            )
+
+    def test_account_pool_supports_at_least_300_student_references(self):
+        accounts = [
+            AccountRecord(
+                tenant_id=TENANT,
+                account_ref=f"student-{number:03d}",
+                role="student",
+                synthetic_alias=f"QA_STUDENT_{number:03d}",
+                lifecycle_status="active",
+                vault_secret_ref=f"fixture-vault/student-{number:03d}",
+                allowed_suite_ids=frozenset({"student-login"}),
+            )
+            for number in range(1, 301)
+        ]
+        values = {
+            account.account_ref: {
+                "username": f"fixture-student-{number:03d}",
+                "password": f"fictional-password-{number:03d}",
+            }
+            for number, account in enumerate(accounts, start=1)
+        }
+        pool = InMemoryFakeVault(self.policy, accounts, values)
+        self.assertEqual(len(pool.accounts), 300)
+        self.assertEqual(
+            pool.get_account_credential(
+                OFFICIAL, TENANT, accounts[-1], "student-login", "username"
+            ),
+            "fixture-student-300",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
