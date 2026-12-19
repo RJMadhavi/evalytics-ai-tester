@@ -160,6 +160,19 @@ The following are not decided by this document and must not be silently assumed 
 - Report storage and retention period.
 - Whether the owner may view raw screenshots or only redacted summaries.
 
+## Owner test selection and authorization lifecycle
+
+The owner-facing interface supports three request granularities:
+- **Individual test case:** request one reviewed automated case when it is mapped to an approved suite and eligible under the current tenant authorization.
+- **Feature/suite:** request a reviewed suite containing only cases currently eligible for that tenant and authorization.
+- **Full eligible regression:** request the complete set of currently eligible regression cases, not every candidate in the inventory regardless of automation or scope.
+
+The owner may browse the full test inventory. Each case must clearly show whether it is automated and eligible, manual-only, not yet automated, blocked by authorization/scope, blocked by missing data/dependency, or retired. A visible test case is not necessarily executable. The interface must identify exclusions and safe block reasons rather than imply that all candidate cases are runnable. The owner may request runs but cannot edit test definitions, expected results, suite membership, or authorization eligibility.
+
+Authorization expiry does not remove the test inventory, automation, framework, reports, or historical evidence. It blocks all live requests and dispatches for that tenant. Pending schedules are paused/blocked and are not automatically restarted. Offline checks may continue only if they do not contact the tenant or consume its quotas.
+
+To resume live testing, the owner must provide new written authorization. A QA administrator verifies the evidence, tenant/environment, dates, scope, limits, blackout and stop arrangements, records a new authorization version while retaining the old record, reconciles suite mappings and controls, and activates the renewed version. The owner then reviews and resubmits or confirms any desired runs. No automatic grace period, credential-based renewal, or automatic schedule restart is permitted. A different tenant requires separate registration and authorization.
+
 ## Repository-independent execution and credentials
 
 The framework uses the same canonical credential names in every execution repository and on local machines: `EVALYTICS_BASE_URL`, `EVALYTICS_USERNAME`, and `EVALYTICS_PASSWORD`.
