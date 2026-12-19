@@ -19,7 +19,7 @@ title: Fictional QA Authorization Fixture
 status: Approved with limits
 ---
 
-- Tenant(s) the tester may use: \`qa-fictional.evalytics.in\`
+- Tenant(s) the tester may use: qa-fictional.evalytics.in
 - Start date: 2030-01-01
 - End date: 2030-12-31
 - Evidence is stored privately at: Fictional test fixture only
@@ -130,7 +130,7 @@ class AuthorizationChecks(unittest.TestCase):
 
     def test_tenant_list_must_contain_exact_host(self):
         changed = FICTIONAL_APPROVED.replace(
-            "\`qa-fictional.evalytics.in\`", "\`*.evalytics.in\`"
+            "qa-fictional.evalytics.in", "*.evalytics.in"
         )
         self.assertTrue(any("exact, non-placeholder tenant hostname" in p
                             for p in self.check(text=changed)))
