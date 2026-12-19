@@ -160,3 +160,15 @@ For GitHub Actions, the executing repository supplies its own environment secret
 The tenant registry binds the tenant ID to its canonical origin, authorization, approved suite, limits, and lifecycle state. It must not accept a free-form URL, arbitrary environment name, secret name, or credential value from the owner at run time. The runner compares the configured base URL with the registry's canonical origin and exact-host allow-list.
 
 A GitHub environment or a set of credentials does not activate a tenant. Only a QA administrator may register and activate a tenant after independently verifying its written authorization. The current registry remains limited to Madhavi's Academy. See [ADR-0008](../adr/ADR-0008-owner-access-without-repository-write.md) and [execution credential storage and lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
+
+## Account credential references and access policy
+
+The tenant registry remains the authority for tenant identity, canonical origin, authorization version, permitted scope, limits, and lifecycle. Account credentials are managed through the separate account registry and central vault defined in [ADR-0009](../adr/ADR-0009-central-credential-vault-and-access-control.md) and [the credential-vault architecture](CREDENTIAL-VAULT-ARCHITECTURE.md).
+
+The account registry may associate a tenant and account reference with a role, synthetic alias, lifecycle status, allowed suite IDs, and opaque vault reference. It must not store login passwords, tokens, or other secret values. The vault must resolve one account reference and one requested credential field at a time; test runners must not list or export the complete account pool.
+
+A tenant becoming active does not automatically activate every account or grant every execution surface access. Each read/write operation is separately constrained by the authenticated workload or human identity, tenant, authorization version, execution context, suite, account role, account reference, and operation. Unknown or unavailable identity, policy, registry, vault, or audit dependencies fail closed.
+
+The initial account-pool design supports one existing owner/admin test account, at least two teachers, and at least 300 students. The owner/admin credential is restricted to the official provisioning/admin workflow. Teacher/student suites receive only their assigned role-specific account references. This inventory target is not evidence that accounts exist and does not itself authorize account creation.
+
+The current official GitHub environment secrets remain unchanged until a provider is selected, integrated, and separately approved for migration. User-owned GitHub repositories and local execution do not inherit official credentials. Their live vault policies remain disabled until the owner confirms those execution contexts in writing and all central controls are verified.
