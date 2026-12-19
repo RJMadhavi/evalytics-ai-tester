@@ -21,6 +21,9 @@ I, [Full name], acting as [Owner / authorized role] for [Organization / applicat
 ### 1. Authorization decision
 
 - Authorization ID: [Unique identifier assigned by the owner or QA administrator]
+- Authorization type: [NEW / RENEWAL / AMENDMENT / SCOPE_EXPANSION / REPLACEMENT]
+- Previous authorization ID: [Required for RENEWAL / AMENDMENT / SCOPE_EXPANSION / REPLACEMENT; otherwise NONE]
+- Previous authorization version: [Required when a previous authorization exists; otherwise NONE]
 - Overall decision: [APPROVED WITH LIMITS / DECLINED]
 - Application / service: [Exact name]
 - Tenant / academy / customer: [Exact name and unique identifier]
@@ -31,6 +34,8 @@ I, [Full name], acting as [Owner / authorized role] for [Organization / applicat
 - Approval effective date and time: [YYYY-MM-DD HH:MM]
 - Expiry date and time: [YYYY-MM-DD HH:MM]
 - Time zone: [IANA time zone, e.g. Asia/Kolkata]
+
+**Authorization type guidance:** Use NEW when no prior authorization exists. Use RENEWAL for a new validity period, AMENDMENT for a change to an existing authorization, SCOPE_EXPANSION for additional activities or execution contexts, and REPLACEMENT when a new record replaces an earlier one. For every type except NEW, identify the exact previous authorization ID and version. Do not edit or overwrite the prior authorization record.
 
 This authorization applies only to the tester, activities, tenant(s), URL(s), execution locations, dates and limits explicitly approved in this response. It does not authorize testing of any other tenant, environment, customer, system or service.
 
@@ -187,7 +192,9 @@ Complete this section separately. Do not ask the owner to fill it.
 - Execution locations explicitly approved: [Pending / Verified / Rejected]
 - Required technical safeguards verified: [Pending / Verified / Rejected]
 - Conflicts with existing authorization resolved: [Pending / Verified / Rejected]
+- Authorization type and predecessor linkage checked: [Pending / Verified / Rejected]
 - Authorization version recorded: [Version / ID]
+- Supersedes authorization ID / version: [ID / version, or NONE]
 - QA administrator decision: [PENDING REVIEW / REJECTED / VERIFIED — CONTROLS PENDING / ACTIVE]
 - Activation date and reviewer: [Only after all gates pass]
 
