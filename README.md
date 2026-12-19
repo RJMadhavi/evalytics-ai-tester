@@ -101,6 +101,11 @@ These activities must not be treated as approved merely because a framework, scr
 - [Module list and scope](docs/modules.yaml)
 - [Risk register](docs/risk-register.md)
 - [Architecture decision records](docs/adr)
+- [CI validation and cost-control policy](docs/automation/CI-COST-CONTROL-POLICY.md)
+
+## Owner-operated execution architecture
+
+The owner-facing request experience is designed around an authorization-backed tenant registry. The owner may select only a tenant already registered and activated by a QA administrator after written authorization is verified. A tenant request is not permission to test it. The current owner authorization still covers only Madhavi's Academy; no additional tenant is currently authorized. See [ADR-0007](docs/adr/ADR-0007-authorization-backed-tenant-registry.md), [ADR-0008](docs/adr/ADR-0008-owner-access-without-repository-write.md), [owner-operated execution requirements](docs/automation/OWNER-OPERATED-EXECUTION.md), [detailed execution architecture and diagrams](docs/automation/OWNER-EXECUTION-ARCHITECTURE.md), [tenant registry design](docs/automation/TENANT-REGISTRY-DESIGN.md), and [shared usage ledger design](docs/automation/USAGE-LEDGER-DESIGN.md). These documents describe the target design; they do not mean the owner portal, registry, shared ledger, or live execution controls have been implemented.
 
 ## About
 
@@ -109,3 +114,9 @@ Built by **Madhavi Joshi**. This project is independent and is not an official E
 ## License
 
 Test code and documentation are released under the MIT License (see `LICENSE`). This license does not cover the Evalytics application or its content.
+
+## Execution and credential governance
+
+The framework is repository-independent and uses the same credential contract in the official QA repository, a user's own clone/fork, and local execution: `EVALYTICS_BASE_URL`, `EVALYTICS_USERNAME`, and `EVALYTICS_PASSWORD`. Each GitHub repository supplies its own protected environment secrets; local execution uses an OS credential store, environment variables, or a secure prompt. User-owned repositories do not receive the official QA repository's secrets, and a clone/fork does not grant write access to the official repository.
+
+The tenant ID must resolve through the authorization-backed registry. Credentials do not grant tenant authorization. The current owner approval covers Madhavi's Academy only; user-owned GitHub Actions and local live execution require explicit owner confirmation and verified central controls before they may contact Evalytics. See [ADR-0008](docs/adr/ADR-0008-owner-access-without-repository-write.md) and [execution credential storage and lifecycle](docs/automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).

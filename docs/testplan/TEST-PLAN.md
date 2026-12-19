@@ -13,6 +13,10 @@ methodology: Agile (Scrum-style, 2-week sprints)
 
 # Evalytics Master Test Plan
 
+
+> **Current governance addendum — 2026-12-16 (takes precedence over conflicting historical planning text below).** The owner's formal email authorization dated 2026-12-13 is recorded in [AUTHORIZATION.md](../governance/AUTHORIZATION.md). It authorizes only the Madhavi's Academy production tenant and only the activities and limits in that record. Load, spike, stress, endurance/soak, vulnerability scanning, penetration testing, automated security tools, production tenant-isolation testing, AI-agent testing, parallel execution, and additional tenants/environments are not authorized. Security checks are manual only. Current owner-operable execution design is documented in [ADR-0007](../adr/ADR-0007-authorization-backed-tenant-registry.md), [owner-operated execution requirements](../automation/OWNER-OPERATED-EXECUTION.md), [tenant registry design](../automation/TENANT-REGISTRY-DESIGN.md), and [shared usage ledger design](../automation/USAGE-LEDGER-DESIGN.md). These are design artifacts, not evidence that the portal, registry, ledger, or live runtime safeguards are implemented. No live run is permitted until the controls and remaining blockers in the authorization/readiness records have been resolved and execution is separately authorized.
+
+
 ## 1. Purpose and Goals
 
 **Purpose:** Verify the quality of Evalytics, an AI-powered online exam portal for coaching academies, across functional, non-functional and security dimensions (AI testing is limited to the reasoning of generated solutions, ADR-0001 and ADR-0004), and set up AI agents that keep testing the application as it changes.
@@ -536,3 +540,6 @@ Each module (M01-M18) becomes at least one Epic-linked story set. Each story lin
 | 0.1.0 | 2026-11-14 | MadhaviJ | Initial draft from public-page recon |
 | 0.2.0 | 2026-11-15 | MadhaviJ | Goals rewritten to nine goals (added unit, load, stress, accessibility, API as explicit goals); strategies added for G2, G3/G4, G7, G8; agent layer extended with change detection; estimates re-baselined to about 554 h; sprint roadmap aligned with README; learning and showcase items removed |
 | 0.3.0 | 2026-11-28 | MadhaviJ | AI testing narrowed to the reasoning of generated solutions (ADR-0001, ADR-0004); load testing conditions and capacity rules recorded, stress testing deferred because there is no staging environment (ADR-0002); fast-track schedule added as 9.4 (ADR-0003); modules.yaml and coverage script added; estimates re-baselined to about 511 h; recon from the source added under docs/recon |
+
+
+| 0.4.0-governance-addendum | 2026-12-16 | MadhaviJ | Added current authorization and owner-operated execution governance overlay; historical planning retained, conflicting test scope superseded by the current owner authorization and ADR-0007. |
