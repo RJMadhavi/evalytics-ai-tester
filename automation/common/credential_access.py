@@ -197,6 +197,38 @@ class CredentialAccessPolicy:
         if account.lifecycle_status != "pending":
             self._deny("Only pending account credentials may be activated")
 
+    def authorize_rotate(
+        self,
+        identity: ExecutionIdentity,
+        tenant_id: str,
+        account: AccountRecord,
+    ) -> None:
+        self._require_verified(identity)
+        if not self._is_official_provisioner(identity):
+            self._deny("Only the official provisioner may rotate account credentials")
+        if tenant_id != account.tenant_id:
+            self._deny("Account does not belong to the requested tenant")
+        if account.role not in {"owner_admin", "teacher", "student"}:
+            self._deny("Account role is not recognized")
+        if account.lifecycle_status not in {"active", "rotation_pending"}:
+            self._deny("Only active or rotation-pending credentials may be rotated")
+
+    def authorize_revoke(
+        self,
+        identity: ExecutionIdentity,
+        tenant_id: str,
+        account: AccountRecord,
+    ) -> None:
+        self._require_verified(identity)
+        if not self._is_official_provisioner(identity):
+            self._deny("Only the official provisioner may revoke account credentials")
+        if tenant_id != account.tenant_id:
+            self._deny("Account does not belong to the requested tenant")
+        if account.role not in {"owner_admin", "teacher", "student"}:
+            self._deny("Account role is not recognized")
+        if account.lifecycle_status in {"revoked", "retired"}:
+            self._deny("Account credential is already revoked or retired")
+
 
 class CredentialProvider(Protocol):
     """Provider-neutral contract; production adapters implement these methods.
