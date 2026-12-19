@@ -48,6 +48,10 @@ If a keyring value is missing and an interactive terminal is available, the prov
 
 Never commit credentials, put them in tenant TOML/JSON/YAML, pass passwords as command-line arguments, or print/report secret values. The base URL must match the canonical origin in the approved tenant profile; it is not an arbitrary URL override.
 
+## Authorization validation
+
+The offline authorization parser and its fictional-record unit tests are documented in [OFFLINE-AUTHORIZATION-SAFEGUARDS.md](../docs/automation/OFFLINE-AUTHORIZATION-SAFEGUARDS.md). Run them with the shared offline unit-test command below. A passing parser test does not verify private owner evidence, activate a tenant, or enable live execution.
+
 ## Design rules
 
 1. Test cases and approved expected results remain the source of truth.
