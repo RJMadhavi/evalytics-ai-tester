@@ -127,7 +127,15 @@ No repeated failed-login or password-reset attempts beyond what an individual te
 - Keep credentials, session tokens, personal data and sensitive evidence out of all shared artifacts.
 - Record test execution honestly; authorization is not evidence that a test was executed or passed.
 
-## 9. Authorization and execution gates
+## 9. Requesting, receiving and recording authorization
+
+Use the [owner authorization request email template](templates/OWNER-AUTHORIZATION-REQUEST-EMAIL.md) when requesting permission. Ask the owner to return the [owner authorization response email template](templates/OWNER-AUTHORIZATION-RESPONSE-EMAIL.md), or an equivalent written response containing every required decision and limit. The templates are reusable process aids; they do not grant permission by themselves.
+
+Follow the [authorization evidence ingestion and versioning design](AUTHORIZATION-INGESTION-DESIGN.md) when an email or signed letter is received. Keep the original evidence and private contact details outside this public repository. Record only sanitized metadata and a private evidence reference here or in the controlled authorization registry.
+
+The 2026-12-13 owner email remains the current authorization evidence reported in this record. These templates and this process update do not renew, amend, expand, replace, verify, or activate that authorization. Any future renewal or change requires a new written response, a new immutable authorization version, QA-admin verification, and a separate activation decision.
+
+## 10. Authorization and execution gates
 
 This email is the formal owner authorization record, but it does not remove the need for QA execution safeguards. Before live execution:
 
@@ -143,7 +151,7 @@ Security-specific checks must remain manual. A scenario that has both functional
 
 The current automation framework and CI configuration must be reviewed against these restrictions before any live browser/API workflow is enabled. The existing authorization checker currently requires the exact front-matter value `status: Approved` and has not yet been updated to enforce all of the new time-window, usage and stop limits. This record deliberately remains `Approved with limits`, so the current checker continues to fail closed. Do not change the status to bypass the gate. Reconcile and test the checker/guardrails in a separate reviewed change before enabling live execution. An offline CI success does not constitute an application test run.
 
-## 10. Change log
+## 11. Change log
 
 | Date | Change | Evidence / confirmation |
 |---|---|---|
