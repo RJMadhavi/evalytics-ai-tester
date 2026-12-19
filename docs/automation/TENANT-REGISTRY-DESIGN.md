@@ -127,6 +127,30 @@ Offline tests must cover unknown IDs, URL injection attempts, suffix-host confus
 
 Activation must remain blocked until the authorization checker, runtime allow-list, quota ledger, global concurrency lock, stop controls, and report redaction are all reconciled with the tenant record.
 
+## 10. Authorization expiry and renewal
+
+The registry lifecycle status and the authorization validity dates are separate safeguards. The `valid_until` date is authoritative: an authorization is expired when that date/time is reached, regardless of a stale `active` lifecycle flag, cached portal state, valid credentials, or an already-created schedule. The preflight service and runner must check validity at request acceptance, dispatch, and immediately before the first target request.
+
+On expiry:
+- The tenant becomes non-runnable for all governed live execution.
+- Individual-case, feature-suite, and full-regression requests are blocked.
+- Pending schedules are paused or marked blocked and are not automatically replayed.
+- Existing QA assets and history are retained; expiry does not delete test cases, automation, reports, evidence references, defect links, or prior authorization versions.
+- Offline-only validation may continue only when it cannot contact the tenant or consume its quotas.
+
+Renewal workflow:
+1. The owner supplies new written authorization identifying the exact tenant/environment, validity dates, permitted and declined activities, limits, and any changed conditions.
+2. The QA administrator verifies the authorizing party and evidence privately, checks all scope and safety details, and records the evidence reference without publishing the original email or private contact information.
+3. Create a new immutable authorization version and audit event. Retain the previous version and its historical dates; do not overwrite the evidence or backdate the renewal.
+4. Reconcile approved suite IDs, test-case eligibility, time windows, quotas, blackout rules, stop conditions, and required technical controls against the new approval.
+5. Keep the tenant non-runnable until all required controls are implemented and verified. Only the QA administrator may activate the renewed version.
+6. Do not automatically resume schedules or queued run requests. The owner must review and resubmit or confirm them; normal preflight checks apply.
+
+A renewal for the same tenant may retain its stable registry ID while advancing the authorization version. A different tenant or environment requires a separate registration and written authorization. A scope expansion requires explicit written approval and enforceable controls for the added capability. Credentials or a portal request never renew or activate authorization.
+
+There is no implicit grace period. If renewal is not verified by expiry, live execution remains blocked. The owner may continue to view the test inventory and historical reports and request renewal, but cannot run live tests until activation is complete.
+
+
 ## Credential references (no secret values)
 
 The tenant registry must not store passwords, API tokens, SMTP credentials, or other secret values. It may store non-secret metadata identifying the credential purpose, approved source type, and reference needed by the execution adapter. The reference must not contain a recoverable secret.
