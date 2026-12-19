@@ -11,6 +11,7 @@ import pytest
 from common.authorization import require_authorization
 from common.live_safety import live_window_problems
 from common.configuration import load_tenant_profile
+from common.secrets import get_secret
 from common.guardrails import (
     GuardrailError,
     Throttle,
@@ -49,14 +50,22 @@ def base_url(tenant_profile):
         raise pytest.UsageError("Live execution preflight blocked:\\n- " + "\\n- ".join(preflight))
     if kill_switch_active():
         pytest.exit("Kill switch is on. Stopping before browser setup.", returncode=2)
-    require_host_allowed(tenant_profile.base_url, ALLOWED)
+    try:
+        configured_base_url = get_secret("EVALYTICS_BASE_URL", tenant_id=tenant_profile.tenant_id).rstrip("/")
+    except RuntimeError as exc:
+        raise pytest.UsageError(str(exc)) from exc
+    if configured_base_url != tenant_profile.base_url:
+        raise pytest.UsageError(
+            "EVALYTICS_BASE_URL does not match the canonical origin in the approved tenant profile"
+        )
+    require_host_allowed(configured_base_url, ALLOWED)
     try:
         require_authorization(
-            AUTH, tenant_profile.base_url, ["Automated UI testing"], allowed_hosts=ALLOWED
+            AUTH, configured_base_url, ["Automated UI testing"], allowed_hosts=ALLOWED
         )
     except GuardrailError as exc:
         raise pytest.UsageError(str(exc)) from exc
-    return tenant_profile.base_url
+    return configured_base_url
 
 
 @pytest.fixture(scope="session")

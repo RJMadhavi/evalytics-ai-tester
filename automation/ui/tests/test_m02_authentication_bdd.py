@@ -1,10 +1,10 @@
 """BDD implementation slice for M02; live execution remains authorization-gated."""
-import os
 from pathlib import Path
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
+from common.secrets import get_secret
 from ui.pages.login_page import LoginPage
 
 FEATURE = Path(__file__).resolve().parents[2] / "bdd" / "features" / "m02_authentication.feature"
@@ -16,13 +16,11 @@ def login_page(page):
     return LoginPage(page)
 
 
-def _required_environment_value(name: str) -> str:
-    value = os.environ.get(name)
-    if not value:
-        raise pytest.UsageError(
-            f"Required environment variable {name} is missing; provide it through a secure local secret store."
-        )
-    return value
+def _required_environment_value(name: str, tenant_id: str) -> str:
+    try:
+        return get_secret(name, tenant_id=tenant_id)
+    except RuntimeError as exc:
+        raise pytest.UsageError(str(exc)) from exc
 
 
 @given("the tenant login page is open")
@@ -31,20 +29,20 @@ def tenant_login_page_is_open(login_page, base_url):
 
 
 @when(parsers.parse('the user submits email "{email}" and password "{password}"'))
-def user_submits_login_form(login_page, email, password):
+def user_submits_login_form(login_page, email, password, tenant_profile):
     if email == "<blank>":
         email_value = ""
     elif email == "<registered-email>":
-        email_value = _required_environment_value("EVA_TEST_EMAIL")
+        email_value = _required_environment_value("EVALYTICS_TEST_EMAIL", tenant_profile.tenant_id)
     elif email == "<unregistered-email>":
-        email_value = _required_environment_value("EVA_UNREGISTERED_EMAIL")
+        email_value = _required_environment_value("EVALYTICS_UNREGISTERED_EMAIL", tenant_profile.tenant_id)
     else:
         email_value = email
 
     if password == "<blank>":
         password_value = ""
     elif password == "<invalid-password>":
-        password_value = _required_environment_value("EVA_INVALID_PASSWORD")
+        password_value = _required_environment_value("EVALYTICS_INVALID_PASSWORD", tenant_profile.tenant_id)
     else:
         password_value = password
 

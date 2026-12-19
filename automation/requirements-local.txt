@@ -1,0 +1,4 @@
+# Optional local OS credential-store support (macOS Keychain,
+# Windows Credential Manager, Linux Secret Service via Python keyring).
+-r requirements.txt
+keyring>=25,<27

@@ -1,75 +1,93 @@
-# Automation
+# Evalytics automation framework
 
-## Current pilot
+This directory contains the repository-independent Python/pytest automation framework for the Evalytics QA project. pytest is the test runner, Playwright is the UI driver, pytest-bdd supports readable business scenarios, and Page Objects hold reusable UI interactions.
 
-The current implementation pilot is M02 Authentication and Session for the fixed Madhavi's Academy tenant:
+## Framework layout
 
-- Academy: Madhavi's Academy
-- Tenant ID: `madhavis-academy`
-- Origin: `https://madhavis-academy.evalytics.in`
-- Profile: `automation/config/tenant_profiles/functional.toml`
+```text
+automation/
+├── common/             # shared configuration, authorization, safety, secrets
+│   └── tests/           # offline unit tests for shared components
+├── config/              # non-secret tenant identity and exact host allow-list
+├── data/factories/      # synthetic test-data factories
+├── ui/
+│   ├── pages/           # Page Objects
+│   └── tests/           # pytest / BDD UI scenarios
+├── reports/             # generated local run evidence (never commit secrets)
+├── bdd/features/        # Gherkin feature files
+├── pytest.ini
+├── requirements.txt
+└── requirements-local.txt
+```
 
-The profile contains identity and routing only. It must not contain credentials, student data or permission grants. The pilot does not create academies or tenants and does not select tenants dynamically. The exact hostname must also remain in `automation/config/allowed-hosts.json`.
+## Repository-independent credential contract
 
-## Offline checks (no Evalytics traffic)
+The framework uses the same canonical names in the official QA repository, a user-owned clone/fork, and local execution:
 
-Run from the repository root:
+- `EVALYTICS_BASE_URL`
+- `EVALYTICS_USERNAME`
+- `EVALYTICS_PASSWORD`
+
+For GitHub Actions, map the executing repository's own GitHub Actions environment secrets to these environment variables. A user-owned repository does not receive the official QA repository's secret values.
+
+For local use, install the optional keyring dependency:
 
 ```bash
+python -m pip install -r automation/requirements-local.txt
+```
+
+The keyring service is tenant-scoped as `evalytics-qa:<tenant-id>`. For the current pilot, store each value through the OS keyring prompt:
+
+```bash
+keyring set evalytics-qa:madhavis-academy EVALYTICS_BASE_URL
+keyring set evalytics-qa:madhavis-academy EVALYTICS_USERNAME
+keyring set evalytics-qa:madhavis-academy EVALYTICS_PASSWORD
+```
+
+If a keyring value is missing and an interactive terminal is available, the provider prompts without echoing the value. Non-interactive execution fails closed when a required value is unavailable.
+
+Never commit credentials, put them in tenant TOML/JSON/YAML, pass passwords as command-line arguments, or print/report secret values. The base URL must match the canonical origin in the approved tenant profile; it is not an arbitrary URL override.
+
+## Design rules
+
+1. Test cases and approved expected results remain the source of truth.
+2. Tests use Page Objects for UI interactions; assertions stay in test steps or focused assertion helpers.
+3. Tenant profiles contain non-secret identity/routing only. They do not grant authorization.
+4. Authorization and safety checks are centralized in `common.authorization`, `common.live_safety`, and `common.guardrails`.
+5. UI execution is sequential, uses one browser, and enforces at least two seconds between document navigations.
+6. CI is offline-only. It must not launch a browser against Evalytics.
+7. A test is not Passed or Failed until it has actually executed and its evidence has been recorded.
+
+## Install and run offline checks
+
+From the repository root:
+
+```bash
+python -m pip install -r automation/requirements.txt
 PYTHONPATH=automation python -m pytest automation/common/tests -q
+PYTHONPATH=automation python -m pytest --collect-only automation/ui/tests/test_m02_authentication_bdd.py -q
 ```
 
-These tests use local files and temporary test data. They do not open a browser or contact Evalytics.
+The first command runs only local unit tests. The second collects BDD scenarios without launching a browser or contacting Evalytics.
 
-## BDD browser tests — blocked until authorization is valid
+## Current M02 status
 
-The current BDD design slice includes `EVA-TC0104` (incorrect password), `EVA-TC0105` (unregistered email), and `EVA-TC0106` (required fields and email-format validation). These are implemented scenarios, not executed test results. The browser suite fails closed unless:
+M02 Authentication and Session is the first UI automation pilot.
 
-1. `EVA_LIVE_TESTS_ENABLED=1` is explicitly set.
-2. The fixed tenant profile is enabled and its exact hostname is allow-listed.
-3. `docs/governance/AUTHORIZATION.md` has status `Approved`, current dates, the exact tenant, a private evidence reference, and explicit permission for Automated UI testing.
-4. The kill switch is off.
+- `LoginPage` encapsulates login-page interactions.
+- `m02_authentication.feature` preserves traceability to EVA-TC0104, EVA-TC0105 and EVA-TC0106.
+- These scenarios are design/collection artifacts, not executed test results.
+- TC0104 and TC0105 are negative-authentication/security-related scenarios. The owner approved manual security checks only; do not run these as automated live checks.
+- TC0106 remains preparation/collection-only pending a written functional-only classification.
 
-The owner has now provided formal written authorization by email dated 2026-12-13; see `docs/governance/AUTHORIZATION.md` for the approved scope and limits. However, the current authorization checker still expects the legacy exact status `Approved` and does not enforce all newly approved time-window, usage and stop limits. The authorization record intentionally uses `Approved with limits`, so the existing checker continues to fail closed. Live browser execution remains blocked until the checker and runtime guardrails are reviewed and updated in a separate change. Do not change the status to bypass the gate.
+## Live execution status: BLOCKED
 
-Once the owner-confirmed authorization is recorded and reviewed, the intended command is:
+Owner authorization is recorded in `docs/governance/AUTHORIZATION.md` as `Approved with limits`. It covers Madhavi's Academy and states GitHub Actions access, but does not explicitly confirm user-owned-repository or local-machine live execution.
 
-```bash
-EVA_LIVE_TESTS_ENABLED=1 PYTHONPATH=automation python -m pytest automation/ui/tests/test_m02_authentication_bdd.py -q
-```
+Live execution remains blocked until all mandatory controls are implemented, reviewed and tested, including written owner confirmation for the execution context, tenant/scope authorization, IST window and exam checks, emergency contact, durable shared quota accounting, concurrency-one lock, emergency stop, and credential redaction.
 
-Do not run this command until the authorization checker and runtime guardrails have been reconciled, reviewed and tested against the 2026-12-13 owner limits.
+Do not set `EVA_LIVE_TESTS_ENABLED=1` or run the browser suite against Evalytics while these gates remain unresolved. No live test result is implied by successful offline CI.
 
-## Guardrails
+## Extension policy
 
-| Rule | Implementation |
-|---|---|
-| Fixed target | Single explicit TOML profile; no runtime URL override or tenant discovery. |
-| Exact target | Exact hostname from JSON; apex and other tenants are not implicitly allowed. |
-| HTTPS | HTTP, user-info URLs, nonstandard ports and unlisted hosts are blocked. |
-| Authorization | Checks Approved status, dates, tenant, private evidence reference and requested test type. |
-| Read-only by default | GET, HEAD and OPTIONS allowed. Only POST to the exact `EVA_LOGIN_POST_PATH` may be allowed when a scenario has `login_submit_ok`; the path must be explicitly established. PUT, PATCH and DELETE remain blocked. |
-| Sequential | pytest-xdist parallel workers are rejected. |
-| Delay | At least 500 ms Playwright slow motion and a shared session-wide minimum of 2 seconds between document navigations. |
-| Kill switch | `EVA_KILL=1` or `.local/KILL`. |
-| Network boundary | Browser requests must use HTTPS and the exact allow-listed host. |
-| Reports | Credential-like fields are recursively redacted; no credentials or session tokens belong in reports. |
-
-CI remains offline-only. Low-volume API performance and browser performance audits are permitted only within the exact limits in `docs/governance/AUTHORIZATION.md`; the runtime guardrails must be updated before these activities are enabled. Security checks are manual only. Automated security tests, AI-agent runs, production tenant-isolation testing, load, spike, stress and soak testing are not authorized. Parallel execution remains disabled. Open PR #1 remains untouched and unmerged.
-
-
-## M02 negative authentication scenarios
-
-The BDD pilot includes design-level scenarios for:
-
-- `EVA-TC0104`: reject an incorrect password with the generic login error.
-- `EVA-TC0105`: reject an unregistered email with the same generic login error.
-
-These scenarios submit authentication requests and are therefore marked `login_submit_ok`; this marker does not grant general write access. They also require distinct authorization scopes:
-
-- `auth_negative` requires an explicit `Security testing, authentication and lockout` approval with complete limits in `docs/governance/AUTHORIZATION.md`.
-- `unregistered_identity` requires an explicit `Security testing, authentication and account enumeration` approval. This scope is not currently present in the authorization table and must not be inferred from the wrong-password permission.
-
-Provide `EVA_TEST_EMAIL`, `EVA_UNREGISTERED_EMAIL` and `EVA_INVALID_PASSWORD` through a secure local secret store only. Do not commit their values or print them in test output. The test cases each make one invalid login submission if eventually executed. Only the exact login POST path may be allowed: set `EVA_LOGIN_POST_PATH` to the verified absolute path after it has been established from approved documentation or evidence. If it is unset or does not exactly match the request path, the POST is blocked. Any cumulative attempt limit, account recovery procedure and monitoring must be confirmed before execution.
-
-**Execution remains blocked:** the current authorization record is Draft and contains unresolved placeholders. Do not set `EVA_LIVE_TESTS_ENABLED=1` or run these scenarios against Evalytics until the owner-confirmed authorization record is complete and all required scopes and limits are validated. CI only collects the BDD scenarios; it does not launch a browser or contact the application.
+Add API clients/tests only when the API test scope is designed and the applicable rate/volume ledger is available. Add execution dispatch, owner scheduling, and portal integration as a separate control-plane project; do not put broker or portal responsibilities into Page Objects or test cases. Load, spike, stress, endurance/soak, automated security scanning, penetration testing, AI-agent testing, production tenant-isolation testing, and parallel execution remain out of scope under the current authorization.
