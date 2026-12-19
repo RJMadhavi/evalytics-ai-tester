@@ -383,6 +383,44 @@ The owner must not receive:
 - Report/evidence store and retention.
 - Alerting/notification channel and emergency stop operator model.
 
+## 17. Authorization expiry and renewal lifecycle
+
+Authorization is a time-bounded permission record, not a permanent tenant property. The registry's `valid_until` date is authoritative. The control plane and runner must check it at request acceptance, scheduled dispatch, and immediately before the first application request. Expiry blocks governed live execution even if credentials remain valid or a schedule was created earlier.
+
+At expiry:
+- Block new individual-case, feature-suite, and full-regression live requests.
+- Pause or mark pending schedules as blocked; do not dispatch them.
+- Do not automatically resume queued requests after renewal.
+- Preserve test inventory, reviewed automation, framework releases, historical reports, evidence references, defect traceability, and authorization history.
+- Continue only offline checks that cannot contact the tenant or consume owner-authorized application quotas.
+
+Renewal is a controlled authorization-version change:
+1. The owner supplies new written approval for the exact tenant and environment.
+2. A QA administrator verifies the authorizing party, validity period, scope, declined activities, limits, blackout/time-window rules, emergency arrangements, and evidence.
+3. The system records a new immutable authorization version and audit event. The prior authorization record is retained; it is not overwritten.
+4. Suite mappings and enforceable controls are reconciled with the renewed scope. Any scope expansion remains disabled until its controls are implemented and reviewed.
+5. A QA administrator activates the renewed version only after required controls are verified. Credentials, portal requests, or an old active flag cannot renew authorization.
+6. The owner reviews and resubmits or confirms any desired runs/schedules. Every request is revalidated; renewal does not itself trigger a run.
+
+The portal may accept renewal requests outside the permitted run window. Actual execution remains restricted to the renewed authorization's allowed window and all current preflight controls. If approval is not renewed, live execution remains blocked with no grace period or automatic extension.
+
+## 18. Owner test selection and truthful availability
+
+The owner interface supports three request levels: an individual test case, a reviewed feature/suite, and the full eligible regression set. The owner may browse the complete test inventory, but the interface must distinguish candidate cases from executable automation.
+
+Each test case should expose an explicit state, including automated and currently eligible, manual-only, not yet automated, blocked by authorization/scope, blocked by missing data or dependency, or retired. Individual execution is allowed only for reviewed automation mapped to an approved suite and the current tenant authorization. Suite and regression requests include only eligible cases and must disclose excluded cases with safe reasons. The owner can request runs but cannot edit test cases, expected results, suite membership, or eligibility.
+
+## 19. Expiry and renewal acceptance criteria
+
+- An authorization whose validity has ended is non-runnable even if a scheduled run or cached portal view says otherwise.
+- Expiry is checked by the authoritative service and again by the runner before application traffic.
+- No live run is dispatched after expiry; pending schedules do not silently roll forward.
+- Prior authorization versions and audit events remain available for traceability.
+- Renewal requires new written evidence, QA-admin verification, a new authorization version, and revalidation of suite mappings and controls.
+- No automatic grace period, credential-based renewal, or automatic restart is possible.
+- Offline-only validation and access to retained QA assets remain available after expiry.
+- The owner can distinguish individual cases, feature suites, full eligible regression, manual-only cases, and blocked/not-yet-automated cases.
+
 ## 16. Repository-independent execution and credential handling
 
 The automation framework is repository-independent. It uses the same canonical runtime names in the official QA repository, a user-owned clone/fork, and local execution: `EVALYTICS_BASE_URL`, `EVALYTICS_USERNAME`, and `EVALYTICS_PASSWORD`.
