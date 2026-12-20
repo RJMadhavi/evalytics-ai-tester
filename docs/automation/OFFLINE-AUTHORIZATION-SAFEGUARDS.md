@@ -32,6 +32,8 @@ The offline authorization parser validates:
 11. A row marked manual-only cannot authorize automated execution.
 12. Unknown execution modes block.
 
+Additional scope-boundary rules: scope decisions are read only from the explicitly named `Permitted testing scope` section; similarly formatted tables elsewhere cannot grant permission. An empty requested-scope list or blank requested scope also blocks authorization.
+
 The checker does not infer permission from a related activity, a credential, a tenant URL, or a broad status. In particular, security subcategories map to the owner's single Security testing row, which is manual-only under the current authorization and therefore blocks automated execution.
 
 ## 3. Fictional offline test coverage
