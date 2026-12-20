@@ -71,16 +71,36 @@ def _parse_labeled_fields(text: str) -> tuple[dict[str, str], list[str]]:
 
 
 def _parse_scope_table(text: str) -> tuple[dict[str, tuple[str, str]], list[str]]:
+    """Read scope decisions only from the designated permitted-scope section."""
     rows: dict[str, tuple[str, str]] = {}
     problems: list[str] = []
-    for number, line in enumerate(text.splitlines(), start=1):
+    heading = re.search(
+        r"(?im)^#{1,6}\s+(?:\d+\.\s*)?Permitted testing scope\s*$", text
+    )
+    if not heading:
+        return rows, ["Authorization document is missing the 'Permitted testing scope' section"]
+
+    section = text[heading.end():]
+    next_heading = re.search(r"(?m)^#{1,6}\s+", section)
+    if next_heading:
+        section = section[:next_heading.start()]
+
+    header_seen = False
+    for number, line in enumerate(section.splitlines(), start=1):
         stripped = line.strip()
         if not stripped.startswith("|"):
             continue
         cells = [cell.strip() for cell in stripped.strip("|").split("|")]
-        if len(cells) < 3 or cells[0].casefold() in {"test type", "activity"}:
+        if len(cells) < 3:
+            problems.append(f"Authorization scope table row {number} must have at least three columns")
+            continue
+        if cells[0].casefold() in {"test type", "activity"}:
+            header_seen = True
             continue
         if all(re.fullmatch(r":?-{3,}:?", cell) for cell in cells[:3]):
+            continue
+        if not header_seen:
+            problems.append("Authorization scope table must begin with a recognized header row")
             continue
         activity, decision, limits = cells[:3]
         if not activity:
@@ -91,6 +111,8 @@ def _parse_scope_table(text: str) -> tuple[dict[str, tuple[str, str]], list[str]
             problems.append(f"Duplicate authorization scope row '{activity}'")
             continue
         rows[key] = (decision, limits)
+    if not header_seen:
+        problems.append("Authorization permitted-scope section is missing its table header")
     return rows, problems
 
 
@@ -233,8 +255,20 @@ def authorization_problems(
     if confirmed and start and end and not (start <= confirmed <= end):
         problems.append("Owner confirmation date must fall within the authorization date range")
 
-    for requested_scope in scopes:
-        row = _matching_scope(scope_rows, requested_scope)
+    try:
+        requested_scopes = tuple(scopes)
+    except (TypeError, ValueError):
+        requested_scopes = ()
+        problems.append("Requested authorization scopes must be a non-empty sequence")
+
+    if not requested_scopes:
+        problems.append("At least one requested authorization scope is required")
+
+    for requested_scope in requested_scopes:
+        if not isinstance(requested_scope, str) or not requested_scope.strip():
+            problems.append("Every requested authorization scope must be a non-empty string")
+            continue
+        row = _matching_scope(scope_rows, requested_scope.strip())
         if row is None:
             problems.append(f"Authorization table has no explicit row for '{requested_scope}'")
             continue
