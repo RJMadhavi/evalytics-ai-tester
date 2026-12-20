@@ -174,3 +174,11 @@ The framework is repository-independent; the authorization and trust model is no
 - OS-keyring integration is validated on macOS, Windows, and Linux.
 - A threat model determines whether a reusable workflow, separate execution repository, broker, or network boundary is needed.
 - GitHub Actions environment or reusable-workflow behavior changes.
+
+## Decision update — central credential vault (2026-12-18)
+
+ADR-0009 records the accepted central credential-vault architecture and supersedes only the long-term credential-storage/source details in this ADR where they describe each repository's GitHub environment secrets and local keyring as the final store. The repository-independent framework, Option B execution surfaces, independent repository identities, no-inheritance rule, and live-authorization restrictions in this ADR remain in force.
+
+The long-term credential source is a central provider-independent vault. Official QA GitHub Actions, separately registered user-owned GitHub Actions, and authenticated local execution must each authenticate independently. The owner/admin application account is restricted to a reviewed provisioning/admin workflow; teacher/student suites retrieve only their assigned account credentials. User-owned repositories and local clones do not inherit official QA credentials.
+
+The current official GitHub environment secrets and the current environment/keyring/prompt resolver remain unchanged as transitional/bootstrap mechanisms. No secrets are migrated, deleted, or rotated by this decision. No vault provider has been selected, no vault has been provisioned, and no new account has been created. See [ADR-0009](ADR-0009-central-credential-vault-and-access-control.md) and [the credential-vault architecture](../automation/CREDENTIAL-VAULT-ARCHITECTURE.md).

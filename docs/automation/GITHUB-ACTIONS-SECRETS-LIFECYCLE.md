@@ -1,5 +1,21 @@
 # Execution credentials: storage, access, and lifecycle
 
+## Architecture update — central credential vault (2026-12-18)
+
+**Current target decision:** ADR-0009 and [the central credential-vault architecture](CREDENTIAL-VAULT-ARCHITECTURE.md) supersede any conflicting older wording below about per-repository GitHub environment secrets or local keychains as the final long-term account-credential store.
+
+- The long-term source for application account credentials is one central, provider-independent vault.
+- Official QA GitHub Actions, separately registered user-owned GitHub Actions, and authenticated local execution are supported through independent identities and account-level policies (Option B).
+- GitHub OIDC is the preferred workload identity for Actions; local access uses a named human identity with MFA and short-lived authentication. No long-lived shared vault token.
+- User-owned repositories do not inherit the official QA identity, namespace, or credentials. A clone/fork alone grants no access.
+- The owner/admin account is privileged and restricted to a narrowly reviewed provisioning/admin workflow. Teacher/student suites receive only their assigned account references.
+- The current GitHub environment secrets and current environment/keyring/prompt resolver are transitional/bootstrap mechanisms. Do not delete, rotate, migrate, or replace the existing secrets in this design-only change.
+- The existing canonical names remain compatibility names for the current pilot; the larger account pool uses account-specific vault references rather than hundreds of GitHub secrets.
+- No vault provider has been selected. Provider selection, implementation, migration, and live access remain separate gated work.
+
+This update is architecture support, not authorization. The current owner approval does not explicitly confirm live execution from user-owned repositories or local machines. Those policies remain disabled until written confirmation and the shared execution controls are complete.
+
+
 - **Status:** Approved design direction; implementation and live execution remain gated
 - **Date:** 2026-12-17
 - **Related:** ADR-0007, ADR-0008, `OWNER-EXECUTION-ARCHITECTURE.md`, `TENANT-REGISTRY-DESIGN.md`, `USAGE-LEDGER-DESIGN.md`, [CI validation and cost-control policy](CI-COST-CONTROL-POLICY.md)
