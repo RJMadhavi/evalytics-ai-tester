@@ -26,6 +26,8 @@ status: Approved with limits
 - Reference: FICTIONAL-REFERENCE-001 (not real evidence)
 - The owner confirmed this scope on: 2030-01-01
 
+## Permitted testing scope
+
 | Test type | Permitted? | Limits and notes |
 |-----------|-----------|------------------|
 | Functional testing | Approved with limits | Synthetic data only; no real user data |
@@ -187,6 +189,28 @@ class AuthorizationChecks(unittest.TestCase):
 
     def test_unknown_execution_mode_blocks(self):
         self.assertTrue(any("Execution mode" in p for p in self.check(mode="unknown")))
+
+    def test_scope_rows_outside_permitted_scope_section_are_ignored(self):
+        changed = FICTIONAL_APPROVED.replace(
+            "## Permitted testing scope",
+            "## Other notes\n\n| Test type | Permitted? | Limits and notes |\n"
+            "|---|---|---|\n| Automated UI and regression testing | Approved | Untrusted row |\n\n"
+            "## Permitted testing scope",
+        )
+        self.assertEqual(self.check(text=changed), [])
+
+    def test_missing_permitted_scope_section_blocks(self):
+        changed = FICTIONAL_APPROVED.replace("## Permitted testing scope\n", "")
+        self.assertTrue(any("missing the 'Permitted testing scope' section" in p
+                            for p in self.check(text=changed)))
+
+    def test_empty_requested_scope_list_blocks(self):
+        self.assertTrue(any("At least one requested authorization scope" in p
+                            for p in self.check(scopes=())))
+
+    def test_blank_requested_scope_blocks(self):
+        self.assertTrue(any("non-empty string" in p
+                            for p in self.check(scopes=("",))))
 
     def test_require_authorization_raises_closed(self):
         with tempfile.TemporaryDirectory() as directory:
