@@ -97,6 +97,9 @@ These activities must not be treated as approved merely because a framework, scr
 
 - [Master Test Plan](docs/testplan/TEST-PLAN.md)
 - [Authorization and scope](docs/governance/AUTHORIZATION.md)
+- [Owner authorization request email template](docs/governance/templates/OWNER-AUTHORIZATION-REQUEST-EMAIL.md)
+- [Owner authorization response email template](docs/governance/templates/OWNER-AUTHORIZATION-RESPONSE-EMAIL.md)
+- [Authorization evidence ingestion and versioning design](docs/governance/AUTHORIZATION-INGESTION-DESIGN.md)
 - [Capacity and execution rules](docs/governance/CAPACITY-RULES.md)
 - [Module list and scope](docs/modules.yaml)
 - [Risk register](docs/risk-register.md)

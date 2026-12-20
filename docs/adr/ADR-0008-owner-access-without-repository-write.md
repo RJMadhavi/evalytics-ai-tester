@@ -7,6 +7,15 @@
 - **Related:** ADR-0007; `docs/governance/AUTHORIZATION.md`; `docs/automation/OWNER-OPERATED-EXECUTION.md`; `docs/automation/OWNER-EXECUTION-ARCHITECTURE.md`; `docs/automation/GITHUB-ACTIONS-SECRETS-LIFECYCLE.md`; `docs/automation/USAGE-LEDGER-DESIGN.md`; `docs/automation/CI-COST-CONTROL-POLICY.md`
 - **Scope:** QA repository access, credential sourcing, and local/GitHub-hosted execution. This ADR does not authorize a new tenant or enable live execution.
 
+## Related authorization intake artifacts
+
+- [Owner authorization request email template](../governance/templates/OWNER-AUTHORIZATION-REQUEST-EMAIL.md)
+- [Owner authorization response email template](../governance/templates/OWNER-AUTHORIZATION-RESPONSE-EMAIL.md)
+- [Authorization evidence ingestion and versioning design](../governance/AUTHORIZATION-INGESTION-DESIGN.md)
+- [Current authorization and scope record](../governance/AUTHORIZATION.md)
+
+These artifacts define how written permission is requested, received, verified, versioned and activated. They do not alter the execution-context approvals or enable live execution by themselves.
+
 ## Context
 
 The QA framework must remain maintainable by QA while being usable by authorized people who do not have write access to the official QA repository. A user may want to run the same framework through GitHub Actions in their own repository or from a local computer.
@@ -165,7 +174,6 @@ The framework is repository-independent; the authorization and trust model is no
 - OS-keyring integration is validated on macOS, Windows, and Linux.
 - A threat model determines whether a reusable workflow, separate execution repository, broker, or network boundary is needed.
 - GitHub Actions environment or reusable-workflow behavior changes.
-
 
 ## Decision update — central credential vault (2026-12-18)
 

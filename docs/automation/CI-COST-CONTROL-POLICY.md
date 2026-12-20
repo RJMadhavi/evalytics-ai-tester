@@ -1,6 +1,6 @@
 # CI validation and cost-control policy
 
-- **Status:** Approved policy direction; workflow implementation remains subject to PR review
+- **Status:** Approved policy; event-gated, changed-area workflow implementation proposed in PR #47
 - **Date:** 2026-12-17
 - **Related:** ADR-0008, [GitHub Actions credential lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md), [framework v1](FRAMEWORK-V1.md)
 
@@ -32,7 +32,7 @@ GitHub may change its billing model. Recheck the official billing documentation 
 3. **Run checks relevant to changed files.** Documentation-only changes should not install the browser stack or run the full automation suite.
 4. **Prefer one standard Linux runner.** Use a single `ubuntu-latest` job and sequential steps for the normal validation path.
 5. **Avoid matrices and parallel jobs by default.** Add them only when a demonstrated compatibility requirement justifies the extra runner jobs.
-6. **Avoid duplicate triggers.** Prefer pull-request validation as the primary gate. A push-to-main run should be retained only when it provides a distinct required check; otherwise it duplicates work already performed on the PR.
+6. **Do not run CI for every PR commit.** Trigger the normal offline workflow when a PR is opened, marked ready for review, or reopened—not on the `synchronize` event. Provide `workflow_dispatch` for an intentional recheck after later commits. Remove duplicate push-to-main validation unless a separately required check justifies it. Before merge, confirm the successful run's commit SHA matches the PR head SHA; an earlier successful run does not validate later commits.
 7. **No scheduled CI by default.** Do not schedule recurring offline jobs unless there is a specific maintenance need.
 8. **No artifacts or caches by default.** Upload reports, screenshots, traces, videos, or caches only when necessary, with retention and privacy reviewed first.
 9. **Cancel superseded PR runs.** Use workflow concurrency so a newer commit can cancel an obsolete run for the same PR.
@@ -51,34 +51,42 @@ GitHub may change its billing model. Recheck the official billing documentation 
 
 Use changed-file/path filtering where it makes the workflow materially cheaper. If a workflow is configured as a required status check, design path filtering carefully: a skipped required workflow can leave a PR waiting for a check that never reports. Prefer one workflow with conditional steps/jobs or an always-reported lightweight gate where required checks must remain predictable.
 
-## 5. Target workflow shape
+## 5. Target workflow shape and event policy
 
-The normal PR workflow should:
+The normal offline workflow should:
 
-- Trigger on `pull_request` for relevant QA documentation, automation, test, dependency, and workflow paths.
+- Trigger on pull-request `opened`, `ready_for_review`, and `reopened` events only. Do not subscribe to `synchronize`; additional commits do not automatically start another CI run.
+- Provide `workflow_dispatch` for a deliberate recheck after additional commits or before merge.
+- Avoid a duplicate push-to-main run. The PR validation is the primary review signal.
 - Use `permissions: contents: read` unless a documented step needs more.
-- Run on one standard Linux runner.
-- Execute applicable checks sequentially in one job where practical.
-- Use a concurrency group keyed to the PR and cancel superseded runs.
-- Install only the dependencies required for the changed areas.
-- Run unit tests that are guaranteed offline.
-- Use `pytest --collect-only` for BDD discovery/collection checks; collection must not launch a browser or contact Evalytics.
-- Avoid credentials, browser artifacts, caches, and report uploads unless a separately reviewed requirement exists.
+- Run on one standard `ubuntu-latest` runner and execute applicable checks sequentially in one job.
+- Use a concurrency group keyed to the PR number and cancel superseded runs.
+- Determine changed files and run only relevant checks: Markdown lint for Markdown changes; offline Python unit tests and BDD collection for automation/test/dependency changes; YAML syntax validation for workflow changes.
+- On manual dispatch, run the complete offline validation set.
+- Install only dependencies required for the applicable checks.
+- Never pass tenant credentials to offline CI. BDD collection must not launch a browser or contact Evalytics.
+- Avoid browser artifacts, caches, and report uploads unless a separately reviewed requirement exists.
 
-The exact workflow YAML must be reviewed against the repository's actual directory structure, Python version, required status checks, and dependency files before implementation. This policy does not itself change `.github/workflows/ci.yml`.
+**Revalidation rule:** Because later commits do not trigger CI automatically, the reviewer must deliberately dispatch CI against the intended PR branch when revalidation is needed. Before approval/merge, verify that the completed workflow run's `head_sha` equals the current PR head SHA. A successful run on an older commit is not evidence that newer commits passed.
 
-## 6. Current workflow baseline (observed in this PR branch)
+If branch protection or repository rules require a status check on every PR head SHA, configure the required-check policy to match this event-gated model before relying on it as a merge gate. The repository branch-protection endpoint was not available to this review, so required-check configuration remains unverified.
 
-At the time this policy was added, `.github/workflows/ci.yml` contains:
+The workflow implementation proposed in PR #47 is a single sequential job with changed-area detection. This policy does not permit any PR event, push event, or manual offline validation to contact the live Evalytics tenant.
 
-- Triggers for `pull_request`, pushes to `main`, and `workflow_dispatch`.
-- Two independent jobs on `ubuntu-latest`: Markdown lint and offline Python/BDD collection checks.
-- Python 3.12 for the offline test job.
-- No tenant credential mapping in this workflow.
-- No application login or live Evalytics test step.
-- No artifact upload or cache step.
+## 6. Workflow implementation status
 
-This is a description of the workflow file, not evidence that a workflow run has executed or passed. The two independent jobs may run concurrently. The target policy above recommends consolidating ordinary validation into one runner/job where practical and avoiding a duplicate push-to-main run unless it serves a distinct required purpose. Any workflow edit should be handled and reviewed as a separate implementation change.
+The workflow implementation proposed in PR #47:
+
+- Uses `pull_request` event types `opened`, `ready_for_review`, and `reopened`; it does not trigger on `synchronize`.
+- Uses `workflow_dispatch` for an intentional full offline recheck.
+- Does not run on pushes to `main`.
+- Uses one standard Linux runner and one sequential job.
+- Detects changed files and conditionally runs Markdown lint, offline Python unit tests/BDD collection, or YAML syntax validation.
+- Uses Python 3.12 for applicable Python/YAML checks.
+- Does not receive tenant secrets, log in to Evalytics, send email, call live APIs, run Lighthouse, or invoke live AI/agent services.
+- Does not upload artifacts or use caches.
+
+This is the proposed workflow state on the PR branch, not a claim that the updated workflow has executed or passed. The previously successful CI run on an earlier commit does not validate the new workflow commit. A fresh run should occur when the PR is marked ready for review or by deliberate manual dispatch; its head SHA must match the PR head before merge.
 
 ## 7. Cost ownership and safeguards for clones
 
@@ -95,7 +103,9 @@ This is a description of the workflow file, not evidence that a workflow run has
 - Documentation-only changes do not unnecessarily install or execute the browser automation stack.
 - Framework changes run the smallest useful offline test set, with BDD collection validation where applicable.
 - The normal validation path uses one standard Linux runner and avoids matrices, parallel jobs, recurring schedules, and unnecessary artifacts/caches.
-- Superseded PR runs can be cancelled.
+- Additional commits to an open PR do not automatically trigger CI; CI can be deliberately dispatched when revalidation is needed.
+- Before merge, the successful workflow run SHA matches the current PR head SHA.
+- Superseded workflow runs can be cancelled.
 - No PR or push trigger can cause live Evalytics traffic or consume owner-authorized quotas.
 - Live execution is separately gated and uses the central authorization, ledger, lock, and stop controls.
 - Documentation distinguishes the official public repository from user-owned private clones and identifies who is billed.
