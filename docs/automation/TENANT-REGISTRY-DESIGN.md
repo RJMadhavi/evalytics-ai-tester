@@ -161,6 +161,10 @@ The tenant registry binds the tenant ID to its canonical origin, authorization, 
 
 A GitHub environment or a set of credentials does not activate a tenant. Only a QA administrator may register and activate a tenant after independently verifying its written authorization. The current registry remains limited to Madhavi's Academy. See [ADR-0008](../adr/ADR-0008-owner-access-without-repository-write.md) and [execution credential storage and lifecycle](GITHUB-ACTIONS-SECRETS-LIFECYCLE.md).
 
+## Authorization evidence intake and version history
+
+Tenant registration consumes a QA-admin-verified authorization version; it does not parse owner email and activate a tenant automatically. Use the [owner request template](../governance/templates/OWNER-AUTHORIZATION-REQUEST-EMAIL.md) and [owner response template](../governance/templates/OWNER-AUTHORIZATION-RESPONSE-EMAIL.md) for written intake. The [authorization ingestion design](../governance/AUTHORIZATION-INGESTION-DESIGN.md) specifies the private evidence store, sanitized metadata schema, evidence references and hashes, predecessor linkage, lifecycle/audit events, and activation checks. Preserve every prior version; renewal, amendment, scope expansion, replacement, and narrowing create a new immutable version. Unknown, ambiguous, expired, rejected, or unverified records remain non-runnable.
+
 ## Account credential references and access policy
 
 The tenant registry remains the authority for tenant identity, canonical origin, authorization version, permitted scope, limits, and lifecycle. Account credentials are managed through the separate account registry and central vault defined in [ADR-0009](../adr/ADR-0009-central-credential-vault-and-access-control.md) and [the credential-vault architecture](CREDENTIAL-VAULT-ARCHITECTURE.md).
