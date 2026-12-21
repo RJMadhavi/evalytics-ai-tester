@@ -1,0 +1,3 @@
+# Only hosts listed here may be tested. Adding a host is a deliberate human step.
+allowed_hosts:
+  - YOUR-TENANT-HOST
