@@ -65,8 +65,17 @@ TENANT_URL, TENANT_USERNAME, TENANT_PASSWORD (see .env.example)
 ## Definition of done
 Preflight passes, tests ran against TENANT_URL, report generated, docs
 updated, results stated honestly as separate counts: passed, failed,
-blocked, not run. Never weaken assertions, skip tests, or edit tests just to
-make them pass. Say plainly what you did not verify.
 
 ## Every response ends with
 Done / Next / Blocked / Decisions needed
+
+## markdown
+
+- In CI, these are provided by GitHub Actions secrets of the same names.
+  The workflow must pass them through `env:` and must never echo them.
+- Locally, use a git-ignored .env file.
+- If the credentials are not available in your environment, do not guess or
+  ask me to paste them. Write the workflow and code, state that tests were
+  not run, and report them as "not run".
+blocked, not run. Never weaken assertions, skip tests, or edit tests just to
+make them pass. Say plainly what you did not verify.
