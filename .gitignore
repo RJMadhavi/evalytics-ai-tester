@@ -154,6 +154,7 @@ reports/runs/**/*.zip
 
 # Test users and secrets (never commit)
 .local/
+/tests/smoke/app_config.json
 *.har
 .env
 automation/ui-artifacts/
