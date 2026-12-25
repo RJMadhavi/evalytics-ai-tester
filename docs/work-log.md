@@ -20,4 +20,8 @@ Built the [offline pilot gate](decisions/ADR-002-offline-pilot.md), tests and ma
 
 ## 2026-12-25 · Sprint lifecycle reconciliation
 
-Applied the [eight-stage lifecycle](sprint-working-guide.md#6-required-sprint-lifecycle) to operator instructions and automation. Restored Sprint 02 review and retrospective and the documented partial 12 December actual. Added separate Sprint 03 and 04 records. Unknown hours remain blank. Sprint 04 is open. CI now checks sprint files and burndown integrity on PR updates.
+Applied the [eight-stage lifecycle](sprint-working-guide.md#6-required-sprint-lifecycle) to operator instructions and automation. Restored Sprint 02 review and retrospective and the documented partial 12 December actual. Added separate Sprint 03 and 04 records. Unknown hours remain blank. Sprint 04 is open. Sprint file checks were introduced here. See the selective CI follow-up below.
+
+## 2026-12-25 · Selective CI
+
+PR #52 now selects checks by path on opening, reopening or marking a PR ready. Later commits require local validation or a fresh manual CI dispatch against the updated branch. Manual CI runs all offline groups.

@@ -119,3 +119,5 @@ Read these files in order:
 5. `sprints/sprint-00/retro.md` — lessons and process improvements.
 
 Sprint 0 is **Partially Achieved — Closed with carryovers**. Historical gaps remain visible by design. This is better than manufacturing a complete-looking report from missing data.
+
+CI selects sprint validation for sprint folders, summaries and checker edits on PR opening, reopening or ready for review. After later pushes, validate locally or dispatch CI on the updated branch. Re-running an earlier job checks its original commit.
