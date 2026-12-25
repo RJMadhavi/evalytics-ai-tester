@@ -1,0 +1,13 @@
+# Sprint 05 · Framework design and functional login pilot
+
+Lifecycle: active
+
+## Goal and scope
+
+Map EVA-TC0101 once using the existing Python, Playwright and pytest-bdd stack. Reuse LoginPage and BasePage. Verify one owner sign-in, academy identity, retained owner controls, current counts and absence of foreign records using synthetic browser fixtures. Keep TC0104–0106 excluded. Capture the architecture, component contracts, evidence and handover.
+
+## Acceptance and dependencies
+
+Collect one new scenario. Exercise it in isolated Chromium without tenant access. Prove incorrect data fails and preserve the live hold. A live milestone requires the full approved oracle, reviewed host and submission path, synthetic owner, shared lock and accounting, verified stop controls and a human operator. No simulated result earns live credit.
+
+Capacity, duration and committed hours are unconfirmed. Revisit estimates with the owner. Carry forward Sprint 04's record checklist and check the CSV at each session end.
