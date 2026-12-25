@@ -1,5 +1,9 @@
 # Sprint 05 notes
 
+## Dashboard follow-up · 2026-12-25
+
+Recorded the observed login POST path and updated the synthetic UI. Playwright exposed no redirected_from pointer for the intercepted response. Verified ordered request and response events instead. Keep the operational hold.
+
 ## 2026-12-25
 
 Opened from merged PR #52 after PR #1 closed unmerged. Reuse the current automation tree. Plan an isolated TC0101 rehearsal with fictional values. No effort figures supplied.

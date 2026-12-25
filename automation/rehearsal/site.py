@@ -5,10 +5,12 @@ from urllib.parse import parse_qs
 from uuid import uuid4
 
 ORIGIN = "https://academy.invalid"
-FORM = """<form method="post" action="/session">
-<input type="email" name="email" required>
-<input type="password" name="password" required>
-<button>Sign in</button></form>"""
+FORM = """<form method="post" action="/login">
+<p>Sign in to your academy account</p>
+<label>Email Address<input type="email" name="email" placeholder="you@example.com" required></label>
+<label>Password<input type="password" name="password" placeholder="Your password" required></label>
+<label><input type="checkbox" name="remember">Keep me logged in for 30 days</label>
+<button>Sign In</button></form>"""
 
 
 @dataclass
@@ -19,7 +21,7 @@ class Academy:
     password: str = field(default_factory=lambda: uuid4().hex, repr=False)
     records: dict = field(default_factory=lambda: {
         "Subjects": ["Biology", "History"], "Batches": ["Morning"],
-        "Students": ["A", "B", "C"], "Questions": [],
+        "Students Enrolled": ["A", "B"], "Students Tested": ["A"], "Total Questions": [],
     })
 
     def expected_totals(self):
@@ -29,10 +31,10 @@ class Academy:
 def render(academy):
     rows = "".join(
         f'<li data-academy="{academy.key}"><span>{escape(label)}</span>'
-        f'<output>{len(items)}</output></li>' for label, items in academy.records.items()
+        f'<output>{len(items)}{" active" if label == "Batches" else ""}</output></li>' for label, items in academy.records.items()
     )
-    return (f'<main data-academy="{academy.key}"><h1>{escape(academy.name)}</h1>'
-            f'<p>{escape(academy.owner)}</p><button>Manage academy</button>'
+    return (f'<main data-academy="{academy.key}"><header>{escape(academy.name)}</header><h1>Teacher Dashboard</h1>'
+            f'<p>Welcome back, <strong>{escape(academy.owner)}</strong></p><button>New Subject</button><button>Manage academy</button>'
             f'<ul>{rows}</ul></main>')
 
 
@@ -47,15 +49,15 @@ class LocalSession:
         self.events.append((req.method, req.url))
         if self.events == [("GET", ORIGIN + "/login")]:
             route.fulfill(content_type="text/html", body=FORM)
-        elif self.events == [("GET", ORIGIN + "/login"), ("POST", ORIGIN + "/session")]:
+        elif self.events == [("GET", ORIGIN + "/login"), ("POST", ORIGIN + "/login")]:
             values = parse_qs(req.post_data or "")
             if values != {"email": [self.academy.owner], "password": [self.academy.password]}:
                 route.abort()
                 return
             self.authenticated = True
-            route.fulfill(content_type="text/html", body="<script>location.replace('/dashboard')</script>")
+            route.fulfill(status=302, headers={"Location": "/teacher/dashboard"})
         elif (self.authenticated and len(self.events) == 3
-              and self.events[-1] == ("GET", ORIGIN + "/dashboard")):
+              and self.events[-1] == ("GET", ORIGIN + "/teacher/dashboard")):
             route.fulfill(content_type="text/html", body=render(self.academy))
         else:
             route.abort()

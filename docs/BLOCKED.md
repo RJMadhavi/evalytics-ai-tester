@@ -33,8 +33,10 @@ See the [case matrix](traceability.md) for each primary hold. TC0101 remains con
 
 ## Sprint 04 hold
 
-TC0101 has no approved live mapping. Both operator configuration files retain placeholders. See [remaining controls](sprints/sprint-04.md). TC0104–0106 remain excluded.
+TC0101 has no approved live mapping. At S04 both operator configuration files retained placeholders. See [remaining controls](sprints/sprint-04.md). TC0104–0106 remain excluded.
 
 ## Sprint 05 · TC0101
 
 B7 is an offline binding only. No reviewed real dashboard selectors, independent counts or evidence of owner controls were supplied. Keep the full Sprint 04 hold, including the shared lock and accounting. No synthetic result changes the 218 live holds.
+
+S05 follow-up recorded the operator-observed login POST path. The synthetic account and positive workflow were confirmed by the tester. Human host review, verified markup, owner-only evidence, independent current totals and operational controls remain outstanding.

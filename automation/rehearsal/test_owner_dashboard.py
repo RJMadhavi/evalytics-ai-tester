@@ -27,12 +27,22 @@ def open_login(isolated_page, academy):
     login = LoginPage(isolated_page)
     login.open(ORIGIN)
     login.assert_login_form_displayed()
+    login.assert_owner_form()
     return session
 
 
 @when("the owner signs in once with valid credentials")
 def sign_in(isolated_page, academy):
-    LoginPage(isolated_page).submit(email=academy.owner, password=academy.password)
+    responses = []
+    isolated_page.on("response", lambda r: responses.append((r.request.method, r.url, r.status)))
+    with isolated_page.expect_response(ORIGIN + "/teacher/dashboard") as landing:
+        LoginPage(isolated_page).submit(email=academy.owner, password=academy.password)
+    response = landing.value
+    assert response.status == 200 and response.request.method == "GET"
+    assert responses == [
+        ("POST", ORIGIN + "/login", 302),
+        ("GET", ORIGIN + "/teacher/dashboard", 200),
+    ]
 
 
 @then("the authenticated dashboard belongs to that academy")
@@ -41,8 +51,8 @@ def check_dashboard(dashboard, academy, session):
     assert session.authenticated
     assert session.events == [
         ("GET", ORIGIN + "/login"),
-        ("POST", ORIGIN + "/session"),
-        ("GET", ORIGIN + "/dashboard"),
+        ("POST", ORIGIN + "/login"),
+        ("GET", ORIGIN + "/teacher/dashboard"),
     ]
 
 

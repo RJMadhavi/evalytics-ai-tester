@@ -15,4 +15,4 @@ class AcademyTotals:
             row = rows.filter(has=self.region.page.get_by_text(label, exact=True))
             expect(row).to_be_visible()
             expect(row).to_have_attribute("data-academy", academy_id)
-            expect(row.locator("output")).to_have_text(str(count))
+            expect(row.locator("output")).to_have_text(f"{count} active" if label == "Batches" else str(count))
