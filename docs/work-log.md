@@ -29,3 +29,9 @@ PR #52 now selects checks by path on opening, reopening or marking a PR ready. L
 ## 2026-12-25 · Sprint 05
 
 Opened sprint-05 with baseline cd3a367. Added the [framework design](automation/OWNER-DASHBOARD-PILOT.md), isolated B7, component tests, selective browser CI, updated mapping and handover. [Interim review](sprints/sprint-05.md) records the runtime dependency fix and outstanding live controls. No live execution.
+
+## 2026-12-25 · Sprint 05 issue review
+
+After PR #53 merged, checked nine open issues against main at 8d54e85. Closed #5 as completed and #7 and #14 as not planned. Those two retain unchecked or partial evidence and use Backlog with disposition not_planned under the existing status vocabulary. Exclude them from sprint selection. No history was deleted.
+
+Keep #4 open for Projects verification, #8–10 for approved walkthrough and evidence work, and #15 for estimate revision. [Defect #32](https://github.com/RJMadhavi/evalytics-ai-tester/issues/32) remains open until a fix and documented manual retest under the [defect workflow](defect-management-workflow.md). TC0101 does not cover TC0109.
