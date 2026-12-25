@@ -11,3 +11,5 @@ The pinned Python 3.12 stack passed dependency checks and 144 offline unit tests
 ## Risks and retrospective
 
 Matching the actual UI label exposed the need for independent selection controls. No reviewed node IDs exist. The shared GitHub concurrency group cannot serialize local or manual traffic. Central usage accounting, a shared lock across execution sources, verified environment protection, approved path and allowlist, complete functional classification and a synthetic account remain prerequisites. Do not enable a mapping by changing the list alone. Verify stop behavior, private evidence handling and redirect containment before any live run.
+
+See the [sprint folder](../../sprints/sprint-04/) for the plan, diary, burndown, review and retrospective.

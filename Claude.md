@@ -89,11 +89,11 @@ Tasks are at most 8 hours. If bigger, split them. Stories need acceptance criter
 
 ### 5.2 Sprint planning and tracking
 1. Ask the owner for weekly capacity if it is not recorded in `sprints/`.
-2. Compute velocity from the previous sprints' `burndown.csv` (completed hours vs planned). For sprint 0 or 1, plan at 80% of capacity.
+2. Use velocity only when planned and completed effort are documented. For sprint 0 or 1, plan at 80% of capacity.
 3. Pull Ready items by priority (P0 first), respecting `depends_on`. Do not overcommit.
 4. Write `sprints/sprint-NN/plan.md`: goal, capacity, committed items (ID, title, hours), risks, and what is explicitly not committed.
-5. Set `sprint:` and `status:` in each committed item, and append daily or per-session rows to `burndown.csv` (`date,remaining_hours,completed_hours`).
-6. At sprint end, write `review.md` (planned vs done, demo notes, defects found, metrics) and `retro.md` (keep, stop, try). Tag the repo `sprint-NN`.
+5. Set `sprint:` and `status:` in each committed item, and append daily or per-session rows to `burndown.csv` using the schema in docs/sprint-working-guide.md. Update notes.md first.
+6. At sprint end, write `review.md` (planned vs done, demo notes, defects found, metrics) and `retro.md` (keep, stop, try). Follow the lifecycle in docs/sprint-working-guide.md section 6 and validate before closure.
 7. After Sprint 0, re-baseline the estimates in TEST-PLAN section 9 and flag the delta to the owner.
 
 ### 5.3 Test design and test management

@@ -48,15 +48,17 @@ jobs:
             Task: ${{ inputs.action }} sprint ${{ inputs.sprint }} (use a two-digit folder, e.g. sprint-01).
             Capacity in hours (open only): ${{ inputs.capacity_hours }}
 
+            Follow docs/sprint-working-guide.md section 6. Validate with python scripts/check_sprints.py.
             If the task is "open":
-            - Compute velocity from earlier sprints' burndown.csv (or plan at 80% of capacity for the first sprints).
+            - Use observed velocity only if measured. Leave unknown hours blank.
             - Select Ready backlog items by priority (P0 first) and dependencies, without overcommitting.
             - Create sprints/sprint-NN/plan.md (goal, capacity, committed items with hours, risks, not committed)
-              and burndown.csv. Set `sprint:` and `status:` in each committed item's front matter.
+              with a standalone "Lifecycle: active" line, dated notes.md and baseline burndown.csv. Set `sprint:` and `status:` in each committed item's front matter.
 
             If the task is "close":
+            - Update notes and burndown, then validate outcomes.
             - Write sprints/sprint-NN/review.md (planned vs done, defects found, metrics with run IDs)
-              and retro.md (keep / stop / try). Finalise burndown.csv.
+              and retro.md (keep / stop / try). Record closure only when confirmed and update the plan marker accordingly.
             - Move unfinished items back to Backlog or Ready with a note and list the carry-over.
             - Update reports/dashboard.md and reports/traceability.md (run the scripts in scripts/ if they exist).
 

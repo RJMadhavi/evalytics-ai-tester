@@ -23,3 +23,5 @@ Refresh the active virtual environment with `python -m pip install -r automation
 For future local input, use the three keys in .env.example in an ignored root .env. Process values take precedence. Never commit values. Confirm config/allowed_hosts.yaml with the human maintainer and config/approved_login_path.txt against owner evidence. The page route does not prove the submission endpoint.
 
 After merge, configure required reviewers and main-only deployments for the pilot-review environment before dispatching Offline pilot rehearsal from main. Keep secrets out of this job. It verifies the hold, stores a temporary count-only report on the runner and never starts a browser. A green rehearsal does not authorize a live run.
+
+Before sprint review, run `python scripts/check_sprints.py` and follow [the lifecycle](sprint-working-guide.md#6-required-sprint-lifecycle).

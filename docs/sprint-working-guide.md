@@ -10,7 +10,7 @@ This guide explains the purpose and format of the files inside each `sprints/spr
 | `notes.md` | What happened during each work session? What is blocked and what is next? | At the end of each work session. |
 | `burndown.csv` | How much estimated work remains in the sprint? | At planning and at the end of each workday or work session. |
 | `review.md` | What did we plan, what was completed, what evidence supports it, and what carries over? | At sprint end. |
-| `retro.md` | How did the way we worked go, and what should we change next time? | At sprint end, after or alongside the review. |
+| `retro.md` | How did the way we worked go, and what should we change next time? | At sprint end, after the review. |
 
 ## 1. plan.md — the agreement for the sprint
 
@@ -51,7 +51,7 @@ Each CSV row is one observation:
 - `hours_remaining`: current estimate of hours still needed to finish the sprint commitment.
 - `notes`: brief reason for a change, blocker, scope adjustment or missing estimate.
 
-Illustrative example:
+Legacy example for S00–01. For current columns see section 6.
 
 ```csv
 date,hours_remaining,notes
@@ -82,13 +82,20 @@ This is about how the work was done, not whether the application passed testing.
 
 Choose small, verifiable actions. At the next sprint planning, check whether prior retrospective actions were completed.
 
-## 6. A simple sprint rhythm
+## 6. Required sprint lifecycle
 
-1. **Before:** choose a goal; confirm capacity; select realistic work; check acceptance criteria and dependencies; complete plan.md.
-2. **During:** work on selected items; add notes; update remaining effort; link evidence; raise blockers early.
-3. **Review:** compare plan with results; record evidence; carry unfinished work forward; do not call unverified work Done.
-4. **Retrospective:** identify what helped and slowed the team; choose a few improvement actions.
-5. **Next planning:** bring forward unfinished work, re-estimate when evidence warrants, and account for dependencies and capacity.
+**Plan → Execute → Update notes → Update burndown → Validate → Review → Retrospective → Close**
+
+1. **Plan** in `sprints/sprint-NN/plan.md`. Include a standalone `Lifecycle: active` line, goal, scope, acceptance criteria, capacity, estimates and risks. Create the notes and first CSV observation during planning.
+2. **Execute** approved work on the sprint branch. Link task IDs, commits and PRs to evidence.
+3. **Update notes** after each session with date, work completed, decisions, blockers and next steps.
+4. **Update burndown** for the same session. Use the [Sprint 04 header](../sprints/sprint-04/burndown.csv) from Sprint 03 onward. Record planned hours at baseline or replan, actual hours for that session, remaining estimate, completed and remaining tasks, blockers and remarks. Leave unknown hours blank and explain gaps. Preserve earlier formats.
+5. **Validate** the acceptance criteria and record pass, failure, blocked and unrun outcomes separately. Repeat steps 2–5 as work continues.
+6. **Review** planned versus delivered work in `review.md`. Include validation evidence, defects and carryovers.
+7. **Retrospective** in `retro.md`. Choose an improvement and check it at the next planning session.
+8. **Close** only after review and retrospective. Resolve or assign carryovers, record the closure date and decision in the review, replace the plan marker with `Lifecycle: closed`, update the work log and validate again.
+
+Run `python scripts/check_sprints.py sprint-NN` with the actual sprint number. For a closeout rehearsal use `python scripts/check_sprints.py claude/sprint-NN-close`. CI checks tracked folders, sprint summaries and sprint branches. Only active sprints from 05 onward can omit review and retro during delivery. A passing check establishes file and CSV integrity. The reviewer verifies evidence and closure. Historical reconstruction cannot establish approval or velocity.
 
 ## 7. Status vocabulary
 

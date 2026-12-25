@@ -57,12 +57,17 @@ EVALYTICS_BASE_URL, EVALYTICS_USERNAME, EVALYTICS_PASSWORD (see .env.example)
 
 ## Way of working
 1. Work backwards from the end goal: end state, milestones, sprints, tasks.
-2. Do one sprint per task: PLAN, BUILD, RUN, REPORT, DOCS, DELIVER.
+2. Do one sprint per task: Plan → Execute → Update notes → Update burndown → Validate → Review → Retrospective → Close.
 3. Work on a branch named sprint-XX. Open a pull request. NEVER merge and
    NEVER push to main.
 4. Stop and ask me about any scope, safety, or credential question.
 
 ## Definition of done
+Follow [the sprint guide](docs/sprint-working-guide.md#6-required-sprint-lifecycle).
+Keep plan.md, notes.md and burndown.csv in sprints/sprint-NN/ from planning.
+Require review.md and retro.md before closure. Run python scripts/check_sprints.py.
+Sprint summaries and the central log supplement these files.
+
 Preflight passes, tests ran against EVALYTICS_BASE_URL, report generated, docs
 updated, results stated honestly as separate counts: passed, failed,
 

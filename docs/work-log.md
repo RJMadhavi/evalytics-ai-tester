@@ -17,3 +17,7 @@ Updated the audit, holds and roadmap. Added the [matrix](traceability.md), [revi
 ## 2026-12-25 · Sprint 04
 
 Built the [offline pilot gate](decisions/ADR-002-offline-pilot.md), tests and manual rehearsal. Updated operator instructions, audit, matrix, holds, roadmap and handover. [Results and open controls](sprints/sprint-04.md) include 144 passing units and zero tenant executions. Confirm the operator host and login POST route privately before further review.
+
+## 2026-12-25 · Sprint lifecycle reconciliation
+
+Applied the [eight-stage lifecycle](sprint-working-guide.md#6-required-sprint-lifecycle) to operator instructions and automation. Restored Sprint 02 review and retrospective and the documented partial 12 December actual. Added separate Sprint 03 and 04 records. Unknown hours remain blank. Sprint 04 is open. CI now checks sprint files and burndown integrity on PR updates.
