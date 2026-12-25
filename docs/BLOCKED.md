@@ -28,3 +28,5 @@ The common hold concerns operational readiness. Verify the approved profile and 
 - Keep EVA-S0021 public smoke and EVA-S0022 signup tests outside live selection, including invalid submissions. Legacy story names and pytest markers confer no permission. Keep M05b deferred.
 
 Record any later disposition against the complete case, evidence and review date. Absence from a specific row grants no permission.
+
+See the [case matrix](traceability.md) for each primary hold. TC0101 remains conditional on review of the complete functional case.
