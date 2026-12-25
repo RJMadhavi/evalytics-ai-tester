@@ -28,3 +28,7 @@ Read downward for dependencies. Deliver upward from S03, continuing the existing
 ## Delivery controls
 
 For each sprint, plan the exact IDs, build on the previous PR, run only permitted validation, report outcomes, update the sprint record and deliver for review. Record risks, decisions, evidence, retrospective and unresolved questions at close. Keep historical sprints intact. Reassess authorization before each live action and share feature scope with the owner in advance. Keep manual-only, destructive, billing, multi-tenant and deferred work outside automation. Any future selection must come from the reconciled inventory and pass the same review.
+
+## Sprint progress
+
+[S03 offline review](sprint-03.md) completed on 25 December 2026. Inventory acceptance and pilot eligibility remain open.

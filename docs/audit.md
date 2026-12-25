@@ -47,3 +47,7 @@ The base has 173 tracked files and 402 reachable commits. Early planning and the
 [Owner authorization](governance/AUTHORIZATION.md) covers one named academy from 2026-12-13 through 2027-03-31. Require the intersection of the owner record, repository rules and current task. Only Monday–Saturday, 22:00–07:00 IST, never Sunday or during exams. Confirm emergency contact and exam schedule, one sequential browser and at least two seconds between navigations. Stop immediately for a page over five seconds, any 5xx, unreachability, owner request, unexpected impact or real data exposure. Notify privately with IST time and case. Respect §5 budgets and §8 reporting. No secrets, personal data or sensitive findings in artifacts.
 
 The owner approved limited functional UI, regression, BDD and API testing, including GitHub Actions. The [roadmap](sprints/roadmap.md) requires a live functional pilot. A human operator must verify the complete case against current scope and satisfy the [execution gates](BLOCKED.md) before dispatch. AI-agent testing remains excluded.
+
+## Sprint 03 reconciliation
+
+[ID comparison](sprints/sprint-03.md) confirmed 218 distinct working cases and one missing historical priority, TC0113. See the [case matrix](traceability.md).
