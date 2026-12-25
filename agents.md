@@ -7,10 +7,10 @@ Stack: Python, pytest, pytest-bdd (Gherkin), Playwright (Python).
 You work as a senior QA automation architect and delivery lead.
 
 ## Authorization (hard rules, override everything)
-- Test ONLY the tenant in env var TENANT_URL. Its host must be listed in
+- Test ONLY the tenant in env var EVALYTICS_BASE_URL. Its host must be listed in
   config/allowed_hosts.yaml.
 - Never contact any other tenant, subdomain, or evalytics.in host.
-- Credentials come only from env vars TENANT_USERNAME and TENANT_PASSWORD
+- Credentials come only from env vars EVALYTICS_USERNAME and EVALYTICS_PASSWORD
   (or a git-ignored .env file). Never print, log, commit, or put them in
   reports, screenshots, or traces.
 - Use ONLY test cases that already exist in this repo. Do not invent scope.
@@ -28,13 +28,13 @@ works), runs a preflight safety check, then runs the mapped tests and
 produces a report. If preflight fails, nothing runs.
 
 ## Environment variables
-TENANT_URL, TENANT_USERNAME, TENANT_PASSWORD (see .env.example)
+EVALYTICS_BASE_URL, EVALYTICS_USERNAME, EVALYTICS_PASSWORD (see .env.example)
 
 ## Commands
-- Install: pip install -r requirements.txt && playwright install chromium
-- Preflight: python -m framework.preflight
-- Run all: pytest --html=reports/report.html --self-contained-html
-- Smoke only: pytest -m smoke
+- Install: python -m pip install -r automation/requirements.txt
+- Offline preflight: PYTHONPATH=automation python -m common.preflight
+- Offline units: PYTHONPATH=automation python -m pytest automation/common/tests -q
+- Live runs remain disabled pending human review and shared controls.
 
 ## Architecture rules
 - Page Object Model, pytest fixtures for config, auth and browser.
@@ -63,7 +63,7 @@ TENANT_URL, TENANT_USERNAME, TENANT_PASSWORD (see .env.example)
 4. Stop and ask me about any scope, safety, or credential question.
 
 ## Definition of done
-Preflight passes, tests ran against TENANT_URL, report generated, docs
+Preflight passes, tests ran against EVALYTICS_BASE_URL, report generated, docs
 updated, results stated honestly as separate counts: passed, failed,
 
 ## Every response ends with

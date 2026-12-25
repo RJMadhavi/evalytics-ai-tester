@@ -8,10 +8,10 @@ from urllib.parse import urlparse
 
 import pytest
 
+from common.preflight import blockers, input_values
 from common.authorization import require_authorization
 from common.live_safety import live_window_problems
 from common.configuration import load_tenant_profile
-from common.secrets import get_secret
 from common.guardrails import (
     GuardrailError,
     Throttle,
@@ -32,6 +32,13 @@ ALLOWED = load_allowed_hosts(ROOT / "config" / "allowed-hosts.json")
 RUN = {"versions": set(), "seen_hosts": set(), "blocked": []}
 
 
+@pytest.hookimpl(tryfirst=True)
+def pytest_runtest_setup(item):
+    # Before session fixtures, including Playwright and secret lookup.
+    if os.environ.get("EVA_LIVE_TESTS_ENABLED") == "1" and blockers(item.nodeid):
+        pytest.exit("Live case blocked by pilot preflight", returncode=2)
+
+
 def pytest_addoption(parser):
     parser.addoption("--eva-action-delay-ms", action="store", type=int, default=500)
 
@@ -50,10 +57,7 @@ def base_url(tenant_profile):
         raise pytest.UsageError("Live execution preflight blocked:\\n- " + "\\n- ".join(preflight))
     if kill_switch_active():
         pytest.exit("Kill switch is on. Stopping before browser setup.", returncode=2)
-    try:
-        configured_base_url = get_secret("EVALYTICS_BASE_URL", tenant_id=tenant_profile.tenant_id).rstrip("/")
-    except RuntimeError as exc:
-        raise pytest.UsageError(str(exc)) from exc
+    configured_base_url = input_values(os.environ, REPO_ROOT)["EVALYTICS_BASE_URL"]
     if configured_base_url != tenant_profile.base_url:
         raise pytest.UsageError(
             "EVALYTICS_BASE_URL does not match the canonical origin in the approved tenant profile"
@@ -113,6 +117,8 @@ def guardrails(request, base_url, context, page, seen_hosts, navigation_throttle
         pytest.exit("Kill switch is on. Stopping.", returncode=2)
     if request.node.get_closest_marker("client_validation") is not None:
         pytest.skip("TC0106 input-validation automation is preparation-only: owner authorization classifies input-validation security checks as manual-only.")
+    if blockers(request.node.nodeid):
+        pytest.exit("Pilot checks failed before case", returncode=2)
     page.set_default_navigation_timeout(5000)
     login_submit = request.node.get_closest_marker("login_submit_ok") is not None
     auth_negative = request.node.get_closest_marker("auth_negative") is not None
@@ -172,6 +178,9 @@ def guardrails(request, base_url, context, page, seen_hosts, navigation_throttle
             return
         if req.resource_type == "document":
             navigation_throttle.wait()
+        if blockers(request.node.nodeid):
+            route.abort()
+            pytest.exit("Pilot checks failed before request", returncode=2)
         route.continue_()
 
     context.route("**/*", handler)

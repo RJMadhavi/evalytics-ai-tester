@@ -1,0 +1,36 @@
+name: Offline pilot rehearsal
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evalytics-functional-pilot
+  cancel-in-progress: false
+
+jobs:
+  rehearsal:
+    if: github.ref == 'refs/heads/main'
+    environment: pilot-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: automation
+      EVA_LIVE_TESTS_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r automation/requirements.txt
+      - run: python -m pytest automation/common/tests -q
+      - run: python -m pytest --collect-only automation/ui/tests/test_m02_authentication_bdd.py -q
+      - name: Verify the offline hold
+        run: |
+          status=0
+          python -m common.preflight > "$RUNNER_TEMP/pilot.json" || status=$?
+          test "$status" = 2
+          python -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["status"]=="BLOCKED" and r["executed"]==0 and r["blocker_count"]>0' "$RUNNER_TEMP/pilot.json"

@@ -322,3 +322,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | [EVA-TC1708](test-inventory/features/M18_multitenancy_isolation.md#L42) | Isolate results and analytics | P0 — proposed | — | Production isolation tests are excluded, including same-host isolation probes |
 | [EVA-TC1709](test-inventory/features/M18_multitenancy_isolation.md#L43) | Isolate activity logs and uploaded files | P0 — proposed | — | Production isolation tests are excluded, including same-host isolation probes |
 | [EVA-TC1710](test-inventory/features/M18_multitenancy_isolation.md#L44) | Verify AI assistant tenant grounding | P0 — proposed | — | Production isolation tests are excluded, including same-host isolation probes |
+
+## Sprint 04
+
+[Offline startup checks](sprints/sprint-04.md) changed no case bindings or live outcomes.

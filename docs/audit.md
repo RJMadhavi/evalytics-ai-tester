@@ -51,3 +51,7 @@ The owner approved limited functional UI, regression, BDD and API testing, inclu
 ## Sprint 03 reconciliation
 
 [ID comparison](sprints/sprint-03.md) confirmed 218 distinct working cases and one missing historical priority, TC0113. See the [case matrix](traceability.md).
+
+## Sprint 04 update
+
+The historical scope and setup findings above describe Phase 0. [Sprint 04](sprints/sprint-04.md) reconciles the UI label and input names, retires the public probe and leaves live selection empty.

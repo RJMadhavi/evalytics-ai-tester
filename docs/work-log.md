@@ -13,3 +13,7 @@ Updated the release plan to require a human-triggered live functional pilot afte
 ## 2026-12-25 · Sprint 03
 
 Updated the audit, holds and roadmap. Added the [matrix](traceability.md), [review](sprints/sprint-03.md), [inventory proposal](decisions/ADR-001-inventory.md) and [handover](handover.md). Verified 218 source links and six bindings against collection. Offline units passed 129, failed 0. No live cases ran. Confirm the inventory, TC0113 priority, allowlist maintainer and TC0101 scope.
+
+## 2026-12-25 · Sprint 04
+
+Built the [offline pilot gate](decisions/ADR-002-offline-pilot.md), tests and manual rehearsal. Updated operator instructions, audit, matrix, holds, roadmap and handover. [Results and open controls](sprints/sprint-04.md) include 144 passing units and zero tenant executions. Confirm the operator host and login POST route privately before further review.
