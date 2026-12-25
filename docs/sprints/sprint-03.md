@@ -27,3 +27,5 @@ Before Sprint 04, review [the baseline proposal](../decisions/ADR-001-inventory.
 ## Retrospective
 
 Equal totals hid different ID sets. Compare both directions on each revision and recheck linked rows when feature tables move. Preserve case-level outcomes when scenarios expand.
+
+See the [sprint folder](../../sprints/sprint-03/) for the plan, diary, burndown, review and retrospective.

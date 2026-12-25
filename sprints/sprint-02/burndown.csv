@@ -1,2 +1,3 @@
 date,actual_hours,hours_remaining,notes
+2026-12-12,0.5,,"Partial actual for authorization request from notes.md. Other work and remaining hours unknown."
 2026-12-13,2,,"User-reported work time: 2 hours. Work: static PR #1 vs PR #38 automation framework reconciliation; ADR-0006 decision; Sprint 2 plan and notes updates. No application tests executed."

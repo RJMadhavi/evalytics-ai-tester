@@ -30,3 +30,7 @@ The common hold concerns operational readiness. Verify the approved profile and 
 Record any later disposition against the complete case, evidence and review date. Absence from a specific row grants no permission.
 
 See the [case matrix](traceability.md) for each primary hold. TC0101 remains conditional on review of the complete functional case.
+
+## Sprint 04 hold
+
+TC0101 has no approved live mapping. Both operator configuration files retain placeholders. See [remaining controls](sprints/sprint-04.md). TC0104–0106 remain excluded.

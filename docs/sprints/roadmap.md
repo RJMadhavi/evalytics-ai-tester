@@ -32,3 +32,7 @@ For each sprint, plan the exact IDs, build on the previous PR, run only permitte
 ## Sprint progress
 
 [S03 offline review](sprint-03.md) completed on 25 December 2026. Inventory acceptance and pilot eligibility remain open.
+
+[S04 rehearsal](sprint-04.md) passed locally. S05 live execution depends on closing the listed controls.
+
+Use the [eight-stage lifecycle](../sprint-working-guide.md#6-required-sprint-lifecycle) for every sprint. Each summary links to the underlying sprint folder.

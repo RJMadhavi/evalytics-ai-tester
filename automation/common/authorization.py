@@ -21,7 +21,7 @@ _PLACEHOLDER = re.compile(r"(<[^>]+>|\bTBD\b|\bTODO\b|\bUNKNOWN\b)", re.I)
 # Security subcategories intentionally map to the single "Security testing"
 # row, whose current owner-approved limit is manual-only.
 SCOPE_ALIASES = {
-    "automated ui testing": {"automated ui and regression testing"},
+    "automated ui testing": {"automated ui and regression testing", "automated ui and regression"},
     "functional and exploratory testing": {"functional testing"},
     "security testing, authentication and lockout": {"security testing"},
     "security testing, authentication and account enumeration": {"security testing"},

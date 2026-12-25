@@ -1,0 +1,4 @@
+date,planned_hours,actual_hours,hours_remaining,tasks_completed,tasks_remaining,blockers,notes
+2026-12-25,,,,Offline startup rehearsal,Confirm human controls,Host and POST path pending,Reconstructed from PR #52. Hours unknown.
+2026-12-25,,,,Lifecycle reconciliation,Review documentation,No historical estimates,Session hours unknown.
+2026-12-25,,,,Selective CI routing,Review PR #52,,Hours unavailable.

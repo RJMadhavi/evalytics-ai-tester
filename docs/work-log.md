@@ -13,3 +13,15 @@ Updated the release plan to require a human-triggered live functional pilot afte
 ## 2026-12-25 · Sprint 03
 
 Updated the audit, holds and roadmap. Added the [matrix](traceability.md), [review](sprints/sprint-03.md), [inventory proposal](decisions/ADR-001-inventory.md) and [handover](handover.md). Verified 218 source links and six bindings against collection. Offline units passed 129, failed 0. No live cases ran. Confirm the inventory, TC0113 priority, allowlist maintainer and TC0101 scope.
+
+## 2026-12-25 · Sprint 04
+
+Built the [offline pilot gate](decisions/ADR-002-offline-pilot.md), tests and manual rehearsal. Updated operator instructions, audit, matrix, holds, roadmap and handover. [Results and open controls](sprints/sprint-04.md) include 144 passing units and zero tenant executions. Confirm the operator host and login POST route privately before further review.
+
+## 2026-12-25 · Sprint lifecycle reconciliation
+
+Applied the [eight-stage lifecycle](sprint-working-guide.md#6-required-sprint-lifecycle) to operator instructions and automation. Restored Sprint 02 review and retrospective and the documented partial 12 December actual. Added separate Sprint 03 and 04 records. Unknown hours remain blank. Sprint 04 is open. Sprint file checks were introduced here. See the selective CI follow-up below.
+
+## 2026-12-25 · Selective CI
+
+PR #52 now selects checks by path on opening, reopening or marking a PR ready. Later commits require local validation or a fresh manual CI dispatch against the updated branch. Manual CI runs all offline groups.

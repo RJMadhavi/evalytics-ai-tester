@@ -3,6 +3,24 @@ name: CI
 on:
   pull_request:
     types: [opened, ready_for_review, reopened]
+    paths:
+      - "**/*.md"
+      - "sprints/**"
+      - "docs/sprints/**"
+      - "scripts/*check_sprints.py"
+      - ".github/workflows/**"
+      - "automation/**"
+      - "config/**"
+      - "common/**"
+      - "ui/**"
+      - "tests/**"
+      - "pytest.ini"
+      - "pyproject.toml"
+      - "setup.cfg"
+      - "tox.ini"
+      - "requirements*.txt"
+      - "conftest.py"
+      - ".env.example"
   workflow_dispatch:
 
 permissions:
@@ -24,20 +42,22 @@ jobs:
         id: changes
         shell: bash
         run: |
+          sprints=false
           docs=false
           python_checks=false
           workflow_checks=false
 
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            sprints=true
             docs=true
             python_checks=true
             workflow_checks=true
           else
             base_sha="${{ github.event.pull_request.base.sha }}"
             head_sha="${{ github.event.pull_request.head.sha }}"
-            git diff --name-only "${base_sha}...${head_sha}" > changed-files.txt
+            git diff --no-renames --name-only -z "${base_sha}...${head_sha}" > changed-files.txt
 
-            while IFS= read -r path; do
+            while IFS= read -r -d '' path; do
               case "$path" in
                 *.md)
                   docs=true
@@ -45,7 +65,17 @@ jobs:
               esac
 
               case "$path" in
-                automation/*|tests/*|pytest.ini|pyproject.toml|setup.cfg|tox.ini|requirements*.txt|conftest.py)
+                sprints/*|docs/sprints/*|scripts/*check_sprints.py)
+                  sprints=true
+                  ;;
+              esac
+
+              case "$path" in
+                docs/governance/AUTHORIZATION.md|config/*|automation/config/*|.env.example)
+                  python_checks=true
+                  ;;
+                *.md) ;;
+                automation/*|common/*|ui/*|tests/*|pytest.ini|pyproject.toml|setup.cfg|tox.ini|requirements*.txt|conftest.py)
                   python_checks=true
                   ;;
               esac
@@ -58,10 +88,19 @@ jobs:
             done < changed-files.txt
           fi
 
+          echo "sprints=$sprints" >> "$GITHUB_OUTPUT"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
           echo "python_checks=$python_checks" >> "$GITHUB_OUTPUT"
           echo "workflow_checks=$workflow_checks" >> "$GITHUB_OUTPUT"
-          echo "Applicable checks: docs=$docs python=$python_checks workflow=$workflow_checks"
+          echo "Applicable checks: sprints=$sprints docs=$docs python=$python_checks workflow=$workflow_checks"
+
+      - name: Validate sprint records
+        if: steps.changes.outputs.sprints == 'true'
+        env:
+          SPRINT_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          python3 scripts/check_sprints.py "$SPRINT_BRANCH"
+          python3 -m unittest discover -s scripts -p test_check_sprints.py
 
       - name: Lint Markdown
         if: steps.changes.outputs.docs == 'true'
@@ -95,8 +134,16 @@ jobs:
 
       - name: Validate workflow YAML syntax
         if: steps.changes.outputs.workflow_checks == 'true'
-        run: python -c "import yaml; yaml.load(open('.github/workflows/ci.yml', encoding='utf-8'), Loader=yaml.BaseLoader)"
+        run: |
+          python - <<'PYTHON'
+          from pathlib import Path
+          import yaml
+          for path in Path(".github/workflows").iterdir():
+              if path.suffix in {".yaml", ".yml"}:
+                  yaml.safe_load(path.read_text(encoding="utf-8"))
+          PYTHON
+
 
       - name: Report when no specialized checks apply
-        if: steps.changes.outputs.docs != 'true' && steps.changes.outputs.python_checks != 'true' && steps.changes.outputs.workflow_checks != 'true'
+        if: steps.changes.outputs.sprints != 'true' && steps.changes.outputs.docs != 'true' && steps.changes.outputs.python_checks != 'true' && steps.changes.outputs.workflow_checks != 'true'
         run: echo "No specialized offline checks apply to the changed files."
