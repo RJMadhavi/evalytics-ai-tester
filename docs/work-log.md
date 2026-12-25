@@ -26,6 +26,10 @@ Applied the [eight-stage lifecycle](sprint-working-guide.md#6-required-sprint-li
 
 PR #52 now selects checks by path on opening, reopening or marking a PR ready. Later commits require local validation or a fresh manual CI dispatch against the updated branch. Manual CI runs all offline groups.
 
+## 2026-12-25 · Sprint 05 menus
+
+Updated the isolated dashboard and [menu contracts](automation/OWNER-DASHBOARD-PILOT.md) in PR #55. Recorded role ambiguity and added a check for missing profile Logout despite a matching main menu item. No tenant contact.
+
 ## 2026-12-25 · Sprint 05 dashboard follow-up
 
 Updated the [pilot](automation/OWNER-DASHBOARD-PILOT.md) with operator-provided routes and labels. Kept owner-specific verification synthetic. Recorded no credentials or personal data. Live preflight remains blocked.

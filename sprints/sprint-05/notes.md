@@ -1,5 +1,9 @@
 # Sprint 05 notes
 
+## Menu follow-up · 2026-12-25
+
+Replaced the invented management label with Academy Settings. Kept teacher role display separate from permissions. The first run located the account name in both greeting and hidden profile. Scoped the greeting assertion to its container. No live actions or screenshots recorded.
+
 ## Dashboard follow-up · 2026-12-25
 
 Recorded the observed login POST path and updated the synthetic UI. Playwright exposed no redirected_from pointer for the intercepted response. Verified ordered request and response events instead. Keep the operational hold.

@@ -40,3 +40,5 @@ TC0101 has no approved live mapping. At S04 both operator configuration files re
 B7 is an offline binding only. No reviewed real dashboard selectors, independent counts or evidence of owner controls were supplied. Keep the full Sprint 04 hold, including the shared lock and accounting. No synthetic result changes the 218 live holds.
 
 S05 follow-up recorded the operator-observed login POST path. The synthetic account and positive workflow were confirmed by the tester. Human host review, verified markup, owner-only evidence, independent current totals and operational controls remain outstanding.
+
+TC0101 menu evidence shows Teacher and Academy Settings together. The [role notes](automation/OWNER-DASHBOARD-PILOT.md#dashboard-menu-evidence) conflict on exclusivity. Keep the live hold.

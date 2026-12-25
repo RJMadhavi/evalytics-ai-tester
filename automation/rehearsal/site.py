@@ -17,6 +17,7 @@ FORM = """<form method="post" action="/login">
 class Academy:
     key: str = "fictional"
     name: str = "QA Academy"
+    display_name: str = "QA Owner"
     owner: str = "owner@example.invalid"
     password: str = field(default_factory=lambda: uuid4().hex, repr=False)
     records: dict = field(default_factory=lambda: {
@@ -28,13 +29,32 @@ class Academy:
         return {label: len(items) for label, items in self.records.items()}
 
 
+def menus(academy):
+    return f"""
+    <button popovertarget="navigation">Main menu</button>
+    <button popovertarget="profile">Profile</button>
+    <nav popover id="navigation" aria-label="Main menu">
+      <button>Dashboard</button><button>Subjects</button><button>Reports</button>
+      <button>Assignments</button><button>Enrollments</button><button>Batches</button>
+      <button>Genie — Ask Your Data</button><button>Equation Converter</button>
+      <button>Academy Settings</button><button>Settings</button><button>Switch to Dark</button>
+      <button>Activity Log</button><button>Report an Issue</button><button>Logout</button>
+    </nav>
+    <nav popover id="profile" aria-label="Profile">
+      <strong>{escape(academy.display_name)}</strong><span>{escape(academy.owner)}</span>
+      <span>Teacher</span><span>Language</span><span>English</span>
+      <button>Settings</button><button>Activity Log</button>
+      <button>Report an Issue</button><button>Logout</button>
+    </nav>"""
+
+
 def render(academy):
     rows = "".join(
         f'<li data-academy="{academy.key}"><span>{escape(label)}</span>'
         f'<output>{len(items)}{" active" if label == "Batches" else ""}</output></li>' for label, items in academy.records.items()
     )
-    return (f'<main data-academy="{academy.key}"><header>{escape(academy.name)}</header><h1>Teacher Dashboard</h1>'
-            f'<p>Welcome back, <strong>{escape(academy.owner)}</strong></p><button>New Subject</button><button>Manage academy</button>'
+    return (f'<main data-academy="{academy.key}"><header>{escape(academy.name)}</header>{menus(academy)}<h1>Teacher Dashboard</h1>'
+            f'<p>Welcome back, <strong>{escape(academy.display_name)}</strong></p><button>New Subject</button>'
             f'<ul>{rows}</ul></main>')
 
 
@@ -48,7 +68,7 @@ class LocalSession:
         req = route.request
         self.events.append((req.method, req.url))
         if self.events == [("GET", ORIGIN + "/login")]:
-            route.fulfill(content_type="text/html", body=FORM)
+            route.fulfill(content_type="text/html; charset=utf-8", body=FORM)
         elif self.events == [("GET", ORIGIN + "/login"), ("POST", ORIGIN + "/login")]:
             values = parse_qs(req.post_data or "")
             if values != {"email": [self.academy.owner], "password": [self.academy.password]}:
@@ -58,6 +78,6 @@ class LocalSession:
             route.fulfill(status=302, headers={"Location": "/teacher/dashboard"})
         elif (self.authenticated and len(self.events) == 3
               and self.events[-1] == ("GET", ORIGIN + "/teacher/dashboard")):
-            route.fulfill(content_type="text/html", body=render(self.academy))
+            route.fulfill(content_type="text/html; charset=utf-8", body=render(self.academy))
         else:
             route.abort()

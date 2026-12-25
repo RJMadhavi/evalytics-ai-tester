@@ -17,9 +17,9 @@ def test_detects_broken_dashboard(isolated_page, dashboard, fault):
     academy = Academy()
     isolated_page.set_content(render(academy))
     if fault == "disabled":
-        isolated_page.get_by_role("button", name="Manage academy").evaluate("el => el.disabled = true")
+        isolated_page.get_by_text("Academy Settings", exact=True).evaluate("el => el.disabled = true")
         with pytest.raises(AssertionError, match="enabled"):
-            dashboard.verify_owner_controls()
+            dashboard.menus.verify_navigation()
         return
     if fault == "stale":
         academy.records["Students Enrolled"].append("D")
@@ -29,3 +29,11 @@ def test_detects_broken_dashboard(isolated_page, dashboard, fault):
         isolated_page.evaluate("document.body.insertAdjacentHTML('beforeend', '<div data-academy=unrelated>Other</div>')")
     with pytest.raises(AssertionError):
         dashboard.totals.verify(academy.key, academy.expected_totals())
+
+
+def test_missing_profile_logout_cannot_match_main_menu(isolated_page, dashboard):
+    academy = Academy()
+    isolated_page.set_content(render(academy))
+    isolated_page.locator("#profile").get_by_text("Logout", exact=True).evaluate("el => el.remove()")
+    with pytest.raises(AssertionError, match="visible"):
+        dashboard.menus.verify_profile(academy.display_name, academy.owner)

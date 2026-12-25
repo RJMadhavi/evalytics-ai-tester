@@ -47,7 +47,7 @@ def sign_in(isolated_page, academy):
 
 @then("the authenticated dashboard belongs to that academy")
 def check_dashboard(dashboard, academy, session):
-    dashboard.verify_identity(ORIGIN, academy.key, academy.name, academy.owner)
+    dashboard.verify_identity(ORIGIN, academy.key, academy.name, academy.display_name)
     assert session.authenticated
     assert session.events == [
         ("GET", ORIGIN + "/login"),
@@ -56,9 +56,12 @@ def check_dashboard(dashboard, academy, session):
     ]
 
 
-@then("the owner retains management access")
-def check_controls(dashboard):
-    dashboard.verify_owner_controls()
+@then("the owner sees enabled Academy Settings and the expected teacher profile")
+def check_controls(dashboard, academy, session):
+    dashboard.menus.verify_navigation()
+    dashboard.menus.verify_profile(academy.display_name, academy.owner)
+    assert len(session.events) == 3
+    assert dashboard.page.url == ORIGIN + dashboard.path
 
 
 @then("all displayed totals match current records for that academy alone")

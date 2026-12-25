@@ -28,7 +28,13 @@ flowchart TD
 
 The operator observed POST `/login` returning 302 followed by GET `/teacher/dashboard` returning 200 on the same academy origin. The offline fixture models a direct redirect and checks both ordered responses. A Location header was not supplied. The observed Teacher Dashboard, greeting, New Subject, Subjects, Total Questions, Students Enrolled, Students Tested and active Batches inform the fixture. Counts come from fictional records.
 
-New Subject is a teaching control. It does not establish owner privileges. Manage academy remains a synthetic stand-in until an owner-only signal is verified. Keep the account name, screenshots, IPs and real totals out of the fixture. Cached third-party assets do not grant permission to expand the allowlist.
+New Subject is a teaching control. It does not establish owner privileges. The observed Academy Settings entry replaces the fictional Manage academy button. Keep the account name, screenshots, IPs and real totals out of the fixture. Cached third-party assets do not grant permission to expand the allowlist.
+
+## Dashboard menu evidence
+
+The [menu component](../../automation/ui/components/dashboard_menus.py) opens and dismisses each synthetic panel separately. It checks 14 main entries including both Academy Settings and Settings. The profile shows a display name, email, Teacher badge, Language and English, plus Settings, Activity Log, Report an Issue and Logout. The fixture uses invented identities. No menu destination is activated. Popover behavior, accessible names and enabled states are fixture assumptions.
+
+The [flow template](../recon/academy-flows.md) associates academy settings with Owner. The [unverified sitemap](../recon/sitemap.md) lists Teacher. The screenshot confirms visibility for this account only. Keep the full owner capability requirement open until the product rule is known. The badge alone does not establish a defect.
 
 ## Live boundary
 

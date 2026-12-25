@@ -35,4 +35,4 @@ python -m pip install -r automation/requirements.txt
 PYTHONPATH=automation python -m pytest automation/rehearsal -q
 ```
 
-Expect one synthetic BDD scenario and five component checks. No tenant credentials are required. A fixture discovery error mentioning _arg2fixturedefs indicates a pytest compatibility problem. Refresh the pinned requirements and rerun the scenario. See the [component contracts](automation/OWNER-DASHBOARD-PILOT.md).
+Expect one synthetic BDD scenario and six component checks. No tenant credentials are required. A fixture discovery error mentioning _arg2fixturedefs indicates a pytest compatibility problem. Refresh the pinned requirements and rerun the scenario. See the [component contracts](automation/OWNER-DASHBOARD-PILOT.md).
