@@ -1,0 +1,7 @@
+# Sprint 05 · Framework and owner login pilot
+
+**Active · 2026-12-25** — [Plan](../../sprints/sprint-05/plan.md), [notes](../../sprints/sprint-05/notes.md), [burndown](../../sprints/sprint-05/burndown.csv).
+
+The [architecture](../automation/OWNER-DASHBOARD-PILOT.md) implements one isolated TC0101 mapping. The [dependency decision](../decisions/ADR-003-synthetic-login.md) explains why scenario execution is required alongside collection.
+
+[Review](../../sprints/sprint-05/review.md) and [retrospective](../../sprints/sprint-05/retro.md) cover the offline increment. Live acceptance and closure remain pending.

@@ -42,12 +42,14 @@ jobs:
         id: changes
         shell: bash
         run: |
+          rehearsal=false
           sprints=false
           docs=false
           python_checks=false
           workflow_checks=false
 
           if [[ "${GITHUB_EVENT_NAME}" == "workflow_dispatch" ]]; then
+            rehearsal=true
             sprints=true
             docs=true
             python_checks=true
@@ -61,6 +63,13 @@ jobs:
               case "$path" in
                 *.md)
                   docs=true
+                  ;;
+              esac
+
+              case "$path" in
+                *.md) ;;
+                automation/rehearsal/*|automation/ui/pages/*|automation/ui/components/*|automation/bdd/features/owner_dashboard.feature|automation/requirements.txt|automation/pytest.ini)
+                  rehearsal=true
                   ;;
               esac
 
@@ -88,6 +97,7 @@ jobs:
             done < changed-files.txt
           fi
 
+          echo "rehearsal=$rehearsal" >> "$GITHUB_OUTPUT"
           echo "sprints=$sprints" >> "$GITHUB_OUTPUT"
           echo "docs=$docs" >> "$GITHUB_OUTPUT"
           echo "python_checks=$python_checks" >> "$GITHUB_OUTPUT"
@@ -126,7 +136,14 @@ jobs:
         if: steps.changes.outputs.python_checks == 'true'
         env:
           PYTHONPATH: automation
-        run: python -m pytest --collect-only automation/ui/tests/test_m02_authentication_bdd.py -q
+        run: python -m pytest --collect-only automation/ui/tests/test_m02_authentication_bdd.py automation/rehearsal/test_owner_dashboard.py -q
+
+      - name: Exercise synthetic dashboard in offline Chromium
+        if: steps.changes.outputs.rehearsal == 'true'
+        env:
+          PYTHONPATH: automation
+          EVA_LIVE_TESTS_ENABLED: "0"
+        run: python -m pytest automation/rehearsal -q
 
       - name: Install YAML parser for workflow changes
         if: steps.changes.outputs.workflow_checks == 'true'
