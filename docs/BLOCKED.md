@@ -2,6 +2,10 @@
 
 Reviewed 2026-12-21 against [agents.md](../agents.md) and [owner authorization](governance/AUTHORIZATION.md) §§2–8. Apply the stricter rule. All 218 current feature rows are **BLOCKED for live execution** until the common gates in the [audit](audit.md) are satisfied. Zero are READY. The following additional restrictions survive fixing setup. Ranges are inclusive EVA-TC suffixes and can overlap. Never run a blocked case or silently remove a conflicting step.
 
+## How to clear a block
+
+The common hold concerns operational readiness. Verify the approved profile and scope parser, protected credentials, cross-run limits, emergency stops and [window checks](audit.md#release-boundary) before human dispatch. Record the reviewer and evidence for each selected case. Clearing these checks leaves manual-only and excluded activities outside live automation. Reconsider those restrictions only if the owner changes the scope in writing.
+
 ## Scope conflicts
 
 | EVA-TC suffix | Why live automation is blocked |
