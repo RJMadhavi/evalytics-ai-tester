@@ -25,3 +25,7 @@ Applied the [eight-stage lifecycle](sprint-working-guide.md#6-required-sprint-li
 ## 2026-12-25 · Selective CI
 
 PR #52 now selects checks by path on opening, reopening or marking a PR ready. Later commits require local validation or a fresh manual CI dispatch against the updated branch. Manual CI runs all offline groups.
+
+## 2026-12-25 · Sprint 05
+
+Opened sprint-05 with baseline cd3a367. Added the [framework design](automation/OWNER-DASHBOARD-PILOT.md), isolated B7, component tests, selective browser CI, updated mapping and handover. [Interim review](sprints/sprint-05.md) records the runtime dependency fix and outstanding live controls. No live execution.

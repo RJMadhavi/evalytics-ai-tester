@@ -1,10 +1,10 @@
-# Sprint 03 traceability
+# Sprint 05 traceability
 
 Each case links to its source row. Priorities retain [Sprint 01](../sprints/sprint-01/p0-p1-test-readiness-matrix.md) review status. A dash means no explicit BDD binding. All cases are **BLOCKED** for live automation and **not run**. Reasons below supplement the [common conditions and overlapping restrictions](BLOCKED.md). Only TC0101 is proposed for the first pilot.
 
 ## Scenario bindings
 
-[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). Each reference below identifies one collected Chromium test.
+[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). Seven scenarios map to four IDs. The other 214 have no explicit binding.
 
 | Ref | Scenario | pytest function |
 |---|---|---|
@@ -14,6 +14,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | B4 | Email format is validated | `test_email_format_is_validated` |
 | B5 | Reject an incorrect password with a generic response | `test_reject_an_incorrect_password_with_a_generic_response` |
 | B6 | Reject an unregistered email with the same generic response | `test_reject_an_unregistered_email_with_the_same_generic_response` |
+| B7 | Owner reaches the current academy dashboard | `test_owner_dashboard` |
 
 ## M01 academy creation onboarding
 
@@ -72,7 +73,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 | Case | Title | Priority | Binding | Main hold |
 |---|---|---|---|---|
-| [EVA-TC0101](test-inventory/features/M02_authentication_session.md#L38) | Login with valid owner credentials | P1 — owner-reviewed | — | Pilot pending full functional classification and synthetic owner |
+| [EVA-TC0101](test-inventory/features/M02_authentication_session.md#L38) | Login with valid owner credentials | P1 — owner-reviewed | B7 | Offline only. Pilot pending full functional classification and synthetic owner |
 | [EVA-TC0102](test-inventory/features/M02_authentication_session.md#L39) | Login with valid teacher credentials | P1 — proposed | — | Registration steps require account creation |
 | [EVA-TC0103](test-inventory/features/M02_authentication_session.md#L40) | Login with valid student credentials | P1 — proposed | — | Registration steps require account creation |
 | [EVA-TC0104](test-inventory/features/M02_authentication_session.md#L41) | Reject incorrect password | P1 — owner-reviewed | B5 | Manual-only authentication and input validation |

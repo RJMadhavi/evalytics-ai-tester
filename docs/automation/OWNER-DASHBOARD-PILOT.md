@@ -1,0 +1,29 @@
+# TC0101 · Owner dashboard architecture
+
+The [case](../test-inventory/features/M02_authentication_session.md#L38) requires a successful owner login, the correct academy, retained owner capabilities and data that matches current records. The offline rehearsal exercises the browser integration with a fictional site. It provides no evidence of Evalytics behavior.
+
+```mermaid
+flowchart TD
+    A[Gherkin TC0101] --> B[pytest-bdd steps]
+    B --> C[Session browser and isolated context]
+    C --> D[LoginPage via BasePage]
+    D --> E[Intercepted form POST]
+    E --> F[In-memory session]
+    F --> G[OwnerDashboard]
+    G --> H[AcademyTotals]
+    I[Synthetic records] --> F
+    I --> H
+    J[Unexpected request] --> K[Abort]
+```
+
+## Contracts
+
+- [Fixtures](../../automation/rehearsal/conftest.py) launch Chromium once, block service workers and disable network access in a fresh context per test. Teardown closes each context and the browser. The suite refuses live opt-in.
+- [LocalSession](../../automation/rehearsal/site.py) serves a fictional login form, validates one POST with ephemeral input and serves one authenticated dashboard GET. Any other routed request is aborted. The test checks the complete sequence. No live URL, password or storage state is loaded.
+- [LoginPage](../../automation/ui/pages/login_page.py) owns form actions. [OwnerDashboard](../../automation/ui/pages/owner_dashboard.py) checks the exact resulting URL, academy and owner identity, and a visible enabled management control. This is a UI signal only. No management action is executed.
+- [AcademyTotals](../../automation/ui/components/academy_totals.py) checks each labelled row against record counts for subjects, batches, students and questions. Playwright assertions retry until the expected DOM state appears. Changing data and deliberate mismatches test the assertions independently of the successful rendering path.
+- The fixture supplies both the simulated application and expected records. Real validation requires a separately verified current dataset. Synthetic selectors, paths and academy labels are assumptions. Checking labelled content cannot prove that arbitrary unlabelled real content belongs to the academy.
+
+## Live boundary
+
+Keep the synthetic origin and renderer isolated. Never switch this fixture to a tenant URL. No live mapping has been added. A human reviewer must verify the complete case, owner control, dashboard route, current-data source and permitted observation of academy context without probing another tenant. Keep the case blocked if any expectation lacks evidence. See [remaining controls](../BLOCKED.md) before any separate human-run pilot.

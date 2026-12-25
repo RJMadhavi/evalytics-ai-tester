@@ -25,3 +25,14 @@ For future local input, use the three keys in .env.example in an ignored root .e
 After merge, configure required reviewers and main-only deployments for the pilot-review environment before dispatching Offline pilot rehearsal from main. Keep secrets out of this job. It verifies the hold, stores a temporary count-only report on the runner and never starts a browser. A green rehearsal does not authorize a live run.
 
 Before sprint review, run `python scripts/check_sprints.py` and follow [the lifecycle](sprint-working-guide.md#6-required-sprint-lifecycle).
+
+## Sprint 05 · Run TC0101 offline
+
+From the repository root activate the virtual environment, then run the following commands with live mode unset. The rehearsal uses system Chromium or Google Chrome when available. Otherwise install Chromium with `python -m playwright install chromium`.
+
+```bash
+python -m pip install -r automation/requirements.txt
+PYTHONPATH=automation python -m pytest automation/rehearsal -q
+```
+
+Expect one synthetic BDD scenario and five component checks. No tenant credentials are required. A fixture discovery error mentioning _arg2fixturedefs indicates a pytest compatibility problem. Refresh the pinned requirements and rerun the scenario. See the [component contracts](automation/OWNER-DASHBOARD-PILOT.md).
