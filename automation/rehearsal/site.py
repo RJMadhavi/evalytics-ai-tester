@@ -53,9 +53,13 @@ def render(academy):
         f'<li data-academy="{academy.key}"><span>{escape(label)}</span>'
         f'<output>{len(items)}{" active" if label == "Batches" else ""}</output></li>' for label, items in academy.records.items()
     )
+    cards = "".join(
+        f'<article>{escape(subject)}</article>' for subject in academy.records["Subjects"]
+    )
+    subjects = f'<section aria-label="Your Subjects">{cards}</section>' if cards else ""
     return (f'<main data-academy="{academy.key}"><header>{escape(academy.name)}</header>{menus(academy)}<h1>Teacher Dashboard</h1>'
             f'<p>Welcome back, <strong>{escape(academy.display_name)}</strong></p><button>New Subject</button>'
-            f'<ul>{rows}</ul></main>')
+            f'<ul aria-label="Statistics">{rows}</ul>{subjects}</main>')
 
 
 class LocalSession:

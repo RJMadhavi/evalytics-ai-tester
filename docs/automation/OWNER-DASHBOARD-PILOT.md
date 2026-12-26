@@ -39,3 +39,9 @@ The [flow template](../recon/academy-flows.md) associates academy settings with 
 ## Live boundary
 
 Keep the synthetic origin and renderer isolated. Never switch this fixture to a tenant URL. No live mapping has been added. A human reviewer must verify the complete case, owner control, dashboard route, current-data source and permitted observation of academy context without probing another tenant. Keep the case blocked if any expectation lacks evidence. See [remaining controls](../BLOCKED.md) before any separate human-run pilot.
+
+## Empty academy
+
+The same TC0101 scenario runs against populated data, an empty fixture, and subjects without enrollment. Zero registered students implies zero enrolled and tested in these fixtures. Subject visibility follows the subject records independently. Match the visible cards to expected names without assuming order. An empty subject set requires zero cards and allows an absent section. A stale card fails even when the statistics show zero. The Subjects navigation item and New Subject action remain distinct from subject records.
+
+The empty fixture models zero counters for all metrics. The actual application's zero-counter presentation, blank-state message and section layout remain unverified. No existing academy records should be deleted to produce this state.

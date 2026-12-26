@@ -9,7 +9,7 @@ class AcademyTotals:
     def verify(self, academy_id, expected):
         # Every metric and the enclosing dashboard have an academy label.
         expect(self.region.page.locator("[data-academy]")).to_have_count(len(expected) + 1)
-        rows = self.region.get_by_role("listitem")
+        rows = self.region.get_by_role("list", name="Statistics").get_by_role("listitem")
         expect(rows).to_have_count(len(expected))
         for label, count in expected.items():
             row = rows.filter(has=self.region.page.get_by_text(label, exact=True))

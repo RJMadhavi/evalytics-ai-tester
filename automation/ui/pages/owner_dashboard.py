@@ -23,3 +23,12 @@ class OwnerDashboard(BasePage):
         expect(self.panel.get_by_text(f"Welcome back, {owner}", exact=True)).to_be_visible()
         expect(self.panel.get_by_role("button", name="New Subject", exact=True)).to_be_visible()
         expect(self.panel.get_by_text(f"Welcome back, {owner}", exact=True).get_by_text(owner, exact=True)).to_be_visible()
+
+    def verify_subjects(self, expected):
+        """Allow a missing section when empty. Ignore the Subjects navigation item."""
+        section = self.panel.get_by_role("region", name="Your Subjects", exact=True)
+        cards = section.get_by_role("article")
+        expect(cards).to_have_count(len(expected))
+        if expected:
+            expect(section).to_be_visible()
+            assert sorted(cards.all_inner_texts()) == sorted(expected)

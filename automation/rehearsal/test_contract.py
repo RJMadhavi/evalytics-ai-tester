@@ -37,3 +37,15 @@ def test_missing_profile_logout_cannot_match_main_menu(isolated_page, dashboard)
     isolated_page.locator("#profile").get_by_text("Logout", exact=True).evaluate("el => el.remove()")
     with pytest.raises(AssertionError, match="visible"):
         dashboard.menus.verify_profile(academy.display_name, academy.owner)
+
+
+def test_empty_subject_list_rejects_stale_card(isolated_page, dashboard):
+    academy = Academy()
+    academy.records["Subjects"] = []
+    isolated_page.set_content(render(academy))
+    isolated_page.locator("main").evaluate(
+        """el => el.insertAdjacentHTML('beforeend',
+           '<section aria-label="Your Subjects"><article>Stale</article></section>')"""
+    )
+    with pytest.raises(AssertionError, match="count"):
+        dashboard.verify_subjects([])

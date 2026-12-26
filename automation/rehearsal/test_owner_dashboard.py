@@ -10,14 +10,21 @@ from ui.pages.login_page import LoginPage
 FEATURE = Path(__file__).parents[1] / "bdd/features/owner_dashboard.feature"
 
 
+@pytest.mark.usefixtures("academy")
 @scenario(str(FEATURE), "Owner reaches the current academy dashboard")
 def test_owner_dashboard():
     pass
 
 
-@pytest.fixture
-def academy():
-    return Academy()
+@pytest.fixture(params=["populated", "empty", "no-enrollment"])
+def academy(request):
+    academy = Academy()
+    if request.param == "empty":
+        academy.records = {label: [] for label in academy.records}
+    elif request.param == "no-enrollment":
+        academy.records["Students Enrolled"] = []
+        academy.records["Students Tested"] = []
+    return academy
 
 
 @given("an owner associated with the academy opens its login page", target_fixture="session")
@@ -66,4 +73,5 @@ def check_controls(dashboard, academy, session):
 
 @then("all displayed totals match current records for that academy alone")
 def check_totals(dashboard, academy):
+    dashboard.verify_subjects(academy.records["Subjects"])
     dashboard.totals.verify(academy.key, academy.expected_totals())
