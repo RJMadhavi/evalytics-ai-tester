@@ -17,8 +17,8 @@ from common.live_safety import IST, live_window_problems
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = ("EVALYTICS_BASE_URL", "EVALYTICS_USERNAME", "EVALYTICS_PASSWORD")
 SCOPES = ("Automated UI testing", "Functional testing", "BDD-based test automation")
-LOGIN_NODE = "live/test_login.py::test_owner_login"
-APPROVED_NODE_IDS = frozenset({LOGIN_NODE})
+from live.catalog import CHECKS, LOGIN as LOGIN_NODE, SUITES
+APPROVED_NODE_IDS = frozenset(CHECKS)
 
 
 def input_values(env, root):
@@ -66,7 +66,9 @@ def blockers(node_id, *, env=None, root=ROOT, now=None):
         problems.append("Parallel workers prohibited")
     if node_id not in APPROVED_NODE_IDS:
         problems.append("No reviewed live mapping with shared execution and usage controls")
-    if node_id == LOGIN_NODE:
+    if node_id in APPROVED_NODE_IDS:
+        if node_id not in SUITES.get(env.get("EVA_SUITE", "Login"), ()):
+            problems.append("Check outside selected suite")
         required = {
             "GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "workflow_dispatch",
             "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",

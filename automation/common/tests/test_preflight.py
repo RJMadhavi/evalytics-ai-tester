@@ -26,7 +26,7 @@ def setup(tmp_path):
 def test_real_scope_words_and_no_live_selection(tmp_path, setup):
     assert pilot.configuration_problems(setup, tmp_path, NOW.date()) == []
     assert pilot.blockers("EVA-TC0101", env=setup, root=tmp_path, now=NOW)
-    assert pilot.APPROVED_NODE_IDS == {pilot.LOGIN_NODE}
+    assert pilot.APPROVED_NODE_IDS == set(pilot.SUITES["ReadOnly"])
 
 
 @pytest.mark.parametrize("key,value", [
@@ -84,3 +84,6 @@ def test_manual_login_only(tmp_path, setup):
     assert check(GITHUB_RUN_ATTEMPT="2")
     assert check(EVA_EXAM_DATES="2026-12-14")
     assert pilot.blockers("live/test_creation.py", env=setup, root=tmp_path, now=NOW)
+    for node in pilot.SUITES["ReadOnly"][1:]:
+        assert pilot.blockers(node, env=setup, root=tmp_path, now=NOW)
+        assert not pilot.blockers(node, env=setup | {"EVA_SUITE": "ReadOnly"}, root=tmp_path, now=NOW)

@@ -15,3 +15,7 @@ EVA-TC1801 now rehearses all three subject entry points offline. See the [case d
 ### Manual login pilot
 
 Review [B10](../traceability.md) and the [dispatch checklist](../handover.md#manual-owner-login-pilot) before the supervised run. The other live cases remain on hold.
+
+### Live batch reporting
+
+B10–B12 share one supervised login. [Selection and reports](../handover.md#selecting-a-batch-and-reading-results) describe coverage. A passing batch leaves full case acceptance open.

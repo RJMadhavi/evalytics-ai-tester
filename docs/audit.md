@@ -67,3 +67,7 @@ The Markdown inventory now contains 219 cases including the approved M19 subject
 ### 2026-12-27 · Manual login
 
 One manual workflow targets the allowlisted academy through evalytics-functional. Environment protections remain unverified. See the [operator checklist](handover.md#manual-owner-login-pilot) for boundaries.
+
+### 2026-12-27 · Reporting
+
+Three partial live bindings share one login. The remaining 216 inventory IDs have no enabled live binding. See [traceability](traceability.md) for the per-case hold, including exclusions.

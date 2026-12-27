@@ -27,3 +27,7 @@ Extend EVA-TC1801 with the menu, dashboard and first-subject routes. Require one
 ### 2026-12-27 · Manual live pilot
 
 Enable one supervised owner login and dashboard smoke check under EVA-TC0101. Enforce the approved origin, time, operator confirmations and single session. Record aggregate results only. Keep full data reconciliation and creation cases pending.
+
+### 2026-12-27 · Live conversion and reporting
+
+Start with TC0101, TC1801 and TC0307. Reuse one login across selected read-only checks. Require per-check outcomes and batch totals without tenant data. Keep manual-only and unverified write cases outside dispatch.

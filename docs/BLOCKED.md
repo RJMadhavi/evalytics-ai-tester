@@ -50,3 +50,7 @@ EVA-TC0307 and EVA-TC1801 remain blocked for live writes. Confirm the two forms,
 ### Manual login smoke exception · 2026-12-27
 
 B10 has a separate manual route subject to the [operator checklist](handover.md#manual-owner-login-pilot) and environment review. Full TC0101 stays blocked for independent current records, owner capability and isolation evidence. All creation writes remain blocked.
+
+### Read-only additions
+
+B11 and B12 extend B10 in the same supervised session. Only direct GETs to the new subject form and batch management page are eligible after sign-in. Keep TC1801 and TC0307 creation outcomes blocked until actual submission and persistence checks are implemented. All other live restrictions remain in force.

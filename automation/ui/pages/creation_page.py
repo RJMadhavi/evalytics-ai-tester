@@ -52,3 +52,17 @@ class CreationPage(BasePage):
         item = listing.get_by_text(name, exact=True)
         expect(item).to_have_count(1)
         expect(item).to_be_visible()
+
+    def verify_subject_form(self):
+        expect(self.page.get_by_role("heading", name="Create New Subject", exact=True)).to_be_visible()
+        for label in ("Subject Name", "Description", "Sections / Topics (one per line)"):
+            field = self.page.get_by_label(label, exact=True)
+            expect(field).to_be_visible()
+            expect(field).to_be_editable()
+        expect(self.button("Save Subject")).to_be_visible()
+        expect(self.button("Save Subject")).to_be_enabled()
+
+    def verify_batch_page(self):
+        expect(self.page.get_by_role("heading", name="Batch Management", exact=True)).to_be_visible()
+        expect(self.button("New Batch")).to_be_visible()
+        expect(self.button("New Batch")).to_be_enabled()

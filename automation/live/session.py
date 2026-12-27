@@ -1,9 +1,10 @@
-"""Only three document requests. Follow the verified Location explicitly."""
+"""Paced login followed by selected read-only documents."""
 from time import monotonic, sleep
 from urllib.parse import urljoin
 
 from playwright.sync_api import expect
 
+from live.catalog import SUBJECT, BATCH
 from ui.pages.login_page import LoginPage
 from ui.pages.owner_dashboard import OwnerDashboard
 
@@ -22,6 +23,7 @@ class Session:
             ("GET", self.target, 200),
         ]
         self.completed = 0
+        self.authenticated = False
         self.stopped = False
         self.last = None
         page.context.route("**/*", self.route)
@@ -82,3 +84,16 @@ class Session:
         if self.stopped or self.completed != 3:
             raise RuntimeError("Dashboard not reached")
         self.dashboard.verify_smoke(self.origin, academy)
+        self.authenticated = True
+
+    def inspect(self, node):
+        if not self.authenticated or self.stopped:
+            raise RuntimeError("Login prerequisite failed")
+        path = {SUBJECT: "/teacher/subjects/new", BATCH: "/teacher/batches"}[node]
+        url = self.origin + path
+        self.pace(len(self.sequence))
+        self.sequence.append(("GET", url, 200))
+        self.page.goto(url)
+        expect(self.page).to_have_url(url)
+        if self.stopped or self.completed != len(self.sequence):
+            raise RuntimeError("Navigation blocked")

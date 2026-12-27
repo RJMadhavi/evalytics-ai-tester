@@ -30,3 +30,7 @@ Three examples share the Create New Subject page. Dashboard buttons and field la
 ### 2026-12-27 · Live entry point
 
 Manual smoke coverage checks one login and the teacher landing page. The redirect is followed explicitly after validation. The workflow suppresses raw browser output, with no screenshots or traces containing academy data. The environment review and live result are outstanding.
+
+### 2026-12-27 · Reporting
+
+Added single and sequential report selections, durations, IST start and explicit partial scope. Proposed first dispatch on 2026-12-28 at 22:00 IST, conditional on main deployment, operator reservation, contact and exam checks. No scheduled trigger.

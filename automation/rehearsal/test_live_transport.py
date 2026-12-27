@@ -5,6 +5,8 @@ from threading import Thread
 import pytest
 
 from live.session import Session
+from live.catalog import SUBJECT, BATCH
+from ui.pages.creation_page import CreationPage
 from rehearsal.site import FORM
 
 
@@ -25,6 +27,13 @@ def test_transport(rehearsal_browser, valid):
                 <p>Welcome back, Owner</p><button>New Subject</button>"""
                 for label in ("Subjects", "Total Questions", "Students Enrolled", "Students Tested"):
                     html += f"<div><b>0</b><span>{label}</span></div>"
+            elif self.path == "/teacher/subjects/new":
+                html = """<h1>Create New Subject</h1><label>Subject Name<input></label>
+                <label>Description<textarea></textarea></label>
+                <label>Sections / Topics (one per line)<textarea></textarea></label>
+                <button>Save Subject</button>"""
+            elif self.path == "/teacher/batches":
+                html = "<h1>Batch Management</h1><button>New Batch</button>"
             else:
                 return self.send_error(403)
             self.send_response(200)
@@ -50,7 +59,13 @@ def test_transport(rehearsal_browser, valid):
             if valid:
                 session.submit("owner@example.invalid", "fixture")
                 session.verify("QA Academy")
-                assert requests == ["/login", "/login", "/teacher/dashboard"]
+                controls = CreationPage(session.page)
+                session.inspect(SUBJECT)
+                controls.verify_subject_form()
+                session.inspect(BATCH)
+                controls.verify_batch_page()
+                assert requests == ["/login", "/login", "/teacher/dashboard",
+                                    "/teacher/subjects/new", "/teacher/batches"]
             else:
                 with pytest.raises(Exception):
                     session.submit("owner@example.invalid", "fixture")

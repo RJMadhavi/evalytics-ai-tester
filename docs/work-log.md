@@ -53,3 +53,7 @@ Expanded creation.feature to three subject examples, moved creation controls int
 ### 2026-12-27 · Manual owner login
 
 Aligned allowlists and added a manual-only workflow, B10 login smoke binding, redacted summary and loopback transport checks. Validated 166 local checks and sprint records. Direct live selection outside dispatch failed closed before tenant contact as expected. No live result. Environment settings could not be read. Review operator coordination and protection rules before dispatch.
+
+### 2026-12-27 · Live batch and reports
+
+Extended PR #58 with a fixed suite catalog, B11 and B12 read-only checks, per-check HTML and JSON and the Actions summary. 169 local checks passed including loopback browser transport. Sprint records validated. The local preflight report recorded three blocked checks and zero executions. Monday dispatch remains manual and conditional. No tenant contact.

@@ -5,7 +5,7 @@ on:
       suite:
         description: Reviewed live coverage
         type: choice
-        options: [Login]
+        options: [Login, Subjects, Batches, ReadOnly]
         required: true
       browser:
         description: Run one browser
@@ -32,7 +32,7 @@ on:
         type: boolean
         default: false
       report:
-        description: Retain aggregate HTML report for one day
+        description: Retain HTML and JSON reports for one day
         type: boolean
         default: true
 
@@ -44,13 +44,14 @@ concurrency:
 
 jobs:
   login:
-    if: github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.suite == 'Login'
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     environment: evalytics-functional
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
       PYTHONPATH: automation
       EVA_BROWSER: ${{ inputs.browser }}
+      EVA_SUITE: ${{ inputs.suite }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,7 +61,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install -r automation/requirements.txt
       - run: python -m playwright install --with-deps "$EVA_BROWSER"
-      - name: Run one guarded dashboard smoke check
+      - name: Run sequential live checks
         timeout-minutes: 2
         env:
           EVALYTICS_BASE_URL: ${{ secrets.EVALYTICS_BASE_URL }}
@@ -78,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && inputs.report
         with:
-          name: login-summary
-          path: login-summary.html
+          name: live-results
+          path: live-results/
           retention-days: 1
           if-no-files-found: warn
