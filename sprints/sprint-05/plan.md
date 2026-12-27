@@ -15,3 +15,7 @@ Capacity, duration and committed hours are unconfirmed. Revisit estimates with t
 ## 2026-12-26 · TC0101 data variation
 
 Rehearse an academy with no subjects or registered students. Verify successful login and no subject cards without assuming an empty-state message. Preserve populated coverage and test subjects without enrollment separately.
+
+## 2026-12-26 · Creation BDD
+
+Rehearse EVA-TC1801 and EVA-TC0307 independently in offline Chromium. Verify each unique name appears once in the original academy after reload. Keep live writes disabled until the real forms, required fields, save routes and test data lifecycle are verified.

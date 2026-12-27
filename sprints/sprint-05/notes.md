@@ -18,3 +18,7 @@ Opened from merged PR #52 after PR #1 closed unmerged. Reuse the current automat
 ## 2026-12-26
 
 Added empty and no-enrollment data variations. The first run exposed missing parameter discovery for a fixture resolved inside BDD steps. Declaring the fixture on the scenario made all three runs collect and pass. Added a stale-card regression check. No tenant activity.
+
+### 2026-12-26 · Creation
+
+The owner approved a new subject case after inventory review. M19 adds EVA-TC1801 to the 218-case baseline. Batch creation reuses EVA-TC0307. Both exercise in-memory records only. See the [roadmap](../../docs/sprints/roadmap.md) for dashboard work deferred until after baseline automation.

@@ -38,3 +38,15 @@ For each sprint, plan the exact IDs, build on the previous PR, run only permitte
 Use the [eight-stage lifecycle](../sprint-working-guide.md#6-required-sprint-lifecycle) for every sprint. Each summary links to the underlying sprint folder.
 
 [S05](sprint-05.md) delivered the offline mapping. The human-run live milestone remains open.
+
+## After the baseline automation is complete
+
+Revisit these dashboard variations only after the other inventory tests are automated. Compare with existing login rehearsals before adding cases.
+
+- [ ] Fresh academy with four zero totals and “No subjects yet”.
+- [ ] Subjects without enrolled students.
+- [ ] Enrolled students without completed tests.
+- [ ] Populated academy with current counts.
+- [ ] First subject creation replaces the empty state.
+- [ ] Last subject removal restores the empty state (use a disposable fixture).
+- [ ] New Subject and Create First Subject open the same workflow.

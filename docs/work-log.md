@@ -41,3 +41,7 @@ Opened sprint-05 with baseline cd3a367. Added the [framework design](automation/
 ## 2026-12-26 · Sprint 05 empty dashboard
 
 Added independent subject and enrollment expectations to B7 in PR #55. Preserved one inventory ID and one scenario. See the [fixture assumptions](automation/OWNER-DASHBOARD-PILOT.md#empty-academy).
+
+### 2026-12-26 · Sprint 05 creation BDD
+
+Registered EVA-TC1801 with owner approval and reused EVA-TC0307. Added creation.feature and test_creation.py, updated traceability and sprint records, and deferred the dashboard checklist in the roadmap. Both new scenarios passed in isolated Chromium after replacing an intercepted redirect that failed offline with a scripted return to the list. All 219 Markdown IDs match traceability. Sprint records validated. No live requests. Real creation forms and record handling remain open.
