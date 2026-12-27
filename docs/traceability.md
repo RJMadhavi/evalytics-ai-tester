@@ -4,7 +4,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 ## Scenario bindings
 
-[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). B8 and B9 use [creation scenarios](../automation/bdd/features/creation.feature) and [offline steps](../automation/rehearsal/test_creation.py). Nine scenarios map to six IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 213 have no explicit binding.
+[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). B8 and B9 use [creation scenarios](../automation/bdd/features/creation.feature) and [offline steps](../automation/rehearsal/test_creation.py). B10 uses the [manual smoke scenario](../automation/bdd/features/live_login.feature) and [live steps](../automation/live/test_login.py). Ten scenarios map to six IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 213 have no explicit binding.
 
 | Ref | Scenario | pytest function |
 |---|---|---|
@@ -17,6 +17,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | B7 | Owner reaches the current academy dashboard | `test_owner_dashboard` |
 | B8 | Create a named subject (three entry points) | `test_create_subject` |
 | B9 | Create a batch | `test_create_batch` |
+| B10 | Owner signs in and reaches the academy dashboard | `test_owner_login` |
 
 ## M01 academy creation onboarding
 
@@ -75,7 +76,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 | Case | Title | Priority | Binding | Main hold |
 |---|---|---|---|---|
-| [EVA-TC0101](test-inventory/features/M02_authentication_session.md#L38) | Login with valid owner credentials | P1 — owner-reviewed | B7 | Offline only. Pilot pending full functional classification and synthetic owner |
+| [EVA-TC0101](test-inventory/features/M02_authentication_session.md#L38) | Login with valid owner credentials | P1 — owner-reviewed | B7, B10 | Manual smoke pending. Pilot pending full functional classification and synthetic owner |
 | [EVA-TC0102](test-inventory/features/M02_authentication_session.md#L39) | Login with valid teacher credentials | P1 — proposed | — | Registration steps require account creation |
 | [EVA-TC0103](test-inventory/features/M02_authentication_session.md#L40) | Login with valid student credentials | P1 — proposed | — | Registration steps require account creation |
 | [EVA-TC0104](test-inventory/features/M02_authentication_session.md#L41) | Reject incorrect password | P1 — owner-reviewed | B5 | Manual-only authentication and input validation |

@@ -33,7 +33,7 @@ See the [case matrix](traceability.md) for each primary hold. TC0101 remains con
 
 ## Sprint 04 hold
 
-TC0101 has no approved live mapping. At S04 both operator configuration files retained placeholders. See [remaining controls](sprints/sprint-04.md). TC0104–0106 remain excluded.
+At Sprint 04 TC0101 had no live mapping. At S04 both operator configuration files retained placeholders. See [remaining controls](sprints/sprint-04.md). TC0104–0106 remain excluded.
 
 ## Sprint 05 · TC0101
 
@@ -46,3 +46,7 @@ TC0101 menu evidence shows Teacher and Academy Settings together. The [role note
 ### Creation rehearsals
 
 EVA-TC0307 and EVA-TC1801 remain blocked for live writes. Confirm the two forms, mandatory inputs, save requests, return views and disposition of synthetic records before live integration. The subject rehearsal models the screenshot fields. The batch form models a name only.
+
+### Manual login smoke exception · 2026-12-27
+
+B10 has a separate manual route subject to the [operator checklist](handover.md#manual-owner-login-pilot) and environment review. Full TC0101 stays blocked for independent current records, owner capability and isolation evidence. All creation writes remain blocked.

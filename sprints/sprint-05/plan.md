@@ -23,3 +23,7 @@ Rehearse EVA-TC1801 and EVA-TC0307 independently in offline Chromium. Verify eac
 ### 2026-12-27 · Subject entry points
 
 Extend EVA-TC1801 with the menu, dashboard and first-subject routes. Require one persistent addition, preservation of existing records and removal of the first-subject prompt.
+
+### 2026-12-27 · Manual live pilot
+
+Enable one supervised owner login and dashboard smoke check under EVA-TC0101. Enforce the approved origin, time, operator confirmations and single session. Record aggregate results only. Keep full data reconciliation and creation cases pending.

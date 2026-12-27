@@ -17,8 +17,8 @@ from common.live_safety import IST, live_window_problems
 ROOT = Path(__file__).resolve().parents[2]
 INPUTS = ("EVALYTICS_BASE_URL", "EVALYTICS_USERNAME", "EVALYTICS_PASSWORD")
 SCOPES = ("Automated UI testing", "Functional testing", "BDD-based test automation")
-# No case has cleared full functional review or shared accounting yet.
-APPROVED_NODE_IDS = frozenset()
+LOGIN_NODE = "live/test_login.py::test_owner_login"
+APPROVED_NODE_IDS = frozenset({LOGIN_NODE})
 
 
 def input_values(env, root):
@@ -66,6 +66,16 @@ def blockers(node_id, *, env=None, root=ROOT, now=None):
         problems.append("Parallel workers prohibited")
     if node_id not in APPROVED_NODE_IDS:
         problems.append("No reviewed live mapping with shared execution and usage controls")
+    if node_id == LOGIN_NODE:
+        required = {
+            "GITHUB_ACTIONS": "true", "GITHUB_EVENT_NAME": "workflow_dispatch",
+            "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
+            "GITHUB_REPOSITORY": "RJMadhavi/evalytics-ai-tester",
+            "EVA_EXCLUSIVE_SESSION": "1", "EVA_LOGIN_POST_PATH": "/login",
+            "EVA_OPERATOR_DATE": now.astimezone(IST).date().isoformat(),
+        }
+        if any(env.get(k) != v for k, v in required.items()):
+            problems.append("Use a fresh supervised main dispatch for today's exclusive login")
     try:
         problems.extend(configuration_problems(env, root, now.astimezone(IST).date()))
     except (OSError, ValueError, yaml.YAMLError, GuardrailError):

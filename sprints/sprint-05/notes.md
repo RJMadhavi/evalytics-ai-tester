@@ -26,3 +26,7 @@ The owner approved a new subject case after inventory review. M19 adds EVA-TC180
 ### 2026-12-27 · EVA-TC1801
 
 Three examples share the Create New Subject page. Dashboard buttons and field labels match the screenshots. The hamburger route assumes an intermediate Subjects list with New Subject. Save and redirect are offline simulations. The first-subject transition now has offline coverage. Broader dashboard variations stay deferred.
+
+### 2026-12-27 · Live entry point
+
+Manual smoke coverage checks one login and the teacher landing page. The redirect is followed explicitly after validation. The workflow suppresses raw browser output, with no screenshots or traces containing academy data. The environment review and live result are outstanding.
