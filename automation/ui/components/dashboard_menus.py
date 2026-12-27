@@ -24,6 +24,10 @@ class DashboardMenus:
             expect(item).to_be_visible()
             expect(item).to_be_enabled()
 
+    def open_subjects(self):
+        menu = self._open("Main menu")
+        menu.get_by_role("button", name="Subjects", exact=True).click()
+
     def verify_navigation(self):
         menu = self._open("Main menu")
         self._verify_items(menu, (

@@ -50,3 +50,5 @@ Revisit these dashboard variations only after the other inventory tests are auto
 - [ ] First subject creation replaces the empty state.
 - [ ] Last subject removal restores the empty state (use a disposable fixture).
 - [ ] New Subject and Create First Subject open the same workflow.
+
+Sprint 05 now exercises the first-subject transition and both dashboard entry buttons offline under EVA-TC1801. Retain the checklist for live regression.

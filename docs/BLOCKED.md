@@ -45,4 +45,4 @@ TC0101 menu evidence shows Teacher and Academy Settings together. The [role note
 
 ### Creation rehearsals
 
-EVA-TC0307 and EVA-TC1801 remain blocked for live writes. Confirm the two forms, mandatory inputs, save requests, return views and disposition of synthetic records before live integration. The offline forms model names only.
+EVA-TC0307 and EVA-TC1801 remain blocked for live writes. Confirm the two forms, mandatory inputs, save requests, return views and disposition of synthetic records before live integration. The subject rehearsal models the screenshot fields. The batch form models a name only.

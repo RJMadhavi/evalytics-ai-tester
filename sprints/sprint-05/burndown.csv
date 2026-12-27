@@ -5,3 +5,4 @@ date,planned_hours,actual_hours,hours_remaining,tasks_completed,tasks_remaining,
 2026-12-25,,,,Architecture and synthetic rehearsal,Review and live pilot,Operator controls and real dashboard evidence missing,Hours unknown.
 2026-12-26,,,,Empty and populated data variations,Verify real empty presentation,No live evidence,Hours unknown.
 2026-12-26,,,,Subject and batch BDD scenarios,Review and live integration,Real creation forms and data lifecycle pending,Hours unknown.
+2026-12-27,,,,Three subject entry examples,Verify real DOM and save response,Live integration pending,Hours unknown.

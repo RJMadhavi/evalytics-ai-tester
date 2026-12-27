@@ -45,3 +45,7 @@ Added independent subject and enrollment expectations to B7 in PR #55. Preserved
 ### 2026-12-26 · Sprint 05 creation BDD
 
 Registered EVA-TC1801 with owner approval and reused EVA-TC0307. Added creation.feature and test_creation.py, updated traceability and sprint records, and deferred the dashboard checklist in the roadmap. Both new scenarios passed in isolated Chromium after replacing an intercepted redirect that failed offline with a scripted return to the list. All 219 Markdown IDs match traceability. Sprint records validated. No live requests. Real creation forms and record handling remain open.
+
+### 2026-12-27 · EVA-TC1801
+
+Expanded creation.feature to three subject examples, moved creation controls into CreationPage and reused DashboardMenus. Updated M19, traceability and sprint records. All 14 offline Chromium checks passed and sprint validation passed. No live submissions. Confirm Subjects list controls, actual save path and success view before live execution.

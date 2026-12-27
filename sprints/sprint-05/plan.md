@@ -19,3 +19,7 @@ Rehearse an academy with no subjects or registered students. Verify successful l
 ## 2026-12-26 · Creation BDD
 
 Rehearse EVA-TC1801 and EVA-TC0307 independently in offline Chromium. Verify each unique name appears once in the original academy after reload. Keep live writes disabled until the real forms, required fields, save routes and test data lifecycle are verified.
+
+### 2026-12-27 · Subject entry points
+
+Extend EVA-TC1801 with the menu, dashboard and first-subject routes. Require one persistent addition, preservation of existing records and removal of the first-subject prompt.

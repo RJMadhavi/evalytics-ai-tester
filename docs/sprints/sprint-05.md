@@ -9,3 +9,5 @@ The [architecture](../automation/OWNER-DASHBOARD-PILOT.md) implements one isolat
 ### Creation scenarios
 
 See [the sprint plan](../../sprints/sprint-05/plan.md) for EVA-TC1801 and EVA-TC0307. These run independently of login using synthetic forms. Review remains open.
+
+EVA-TC1801 now rehearses all three subject entry points offline. See the [case design](../test-inventory/features/M19_subjects.md) for assumptions and remaining live verification.

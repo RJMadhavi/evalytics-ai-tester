@@ -15,7 +15,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | B5 | Reject an incorrect password with a generic response | `test_reject_an_incorrect_password_with_a_generic_response` |
 | B6 | Reject an unregistered email with the same generic response | `test_reject_an_unregistered_email_with_the_same_generic_response` |
 | B7 | Owner reaches the current academy dashboard | `test_owner_dashboard` |
-| B8 | Create a named subject | `test_create_subject` |
+| B8 | Create a named subject (three entry points) | `test_create_subject` |
 | B9 | Create a batch | `test_create_batch` |
 
 ## M01 academy creation onboarding
