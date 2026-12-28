@@ -24,16 +24,19 @@ def test_transport(rehearsal_browser, valid):
                 html = FORM
             elif self.path == "/teacher/dashboard" and self.headers.get("Cookie") == "session=fixture":
                 html = """<header>QA Academy</header><h1>Teacher Dashboard</h1>
+                <nav hidden><a href="/teacher/academy-settings">Academy Settings</a>
+                <a href="/teacher/subjects">Subjects</a><a href="/teacher/batches">Batches</a></nav>
                 <p>Welcome back, Owner</p><button>New Subject</button>"""
                 for label in ("Subjects", "Total Questions", "Students Enrolled", "Students Tested"):
                     html += f"<div><b>0</b><span>{label}</span></div>"
             elif self.path == "/teacher/subjects/new":
-                html = """<h1>Create New Subject</h1><label>Subject Name<input></label>
-                <label>Description<textarea></textarea></label>
-                <label>Sections / Topics (one per line)<textarea></textarea></label>
-                <button>Save Subject</button>"""
+                html = """<h1>Create New Subject</h1><form method="post"><label>Subject Name<input name="name"></label>
+                <label>Description<textarea name="description"></textarea></label>
+                <label>Sections / Topics (one per line)<textarea name="topics"></textarea></label>
+                <button>Save Subject</button></form>"""
             elif self.path == "/teacher/batches":
-                html = "<h1>Batch Management</h1><button>New Batch</button>"
+                html = """<h1>Batch Management</h1><button>New Batch</button>
+                <form hidden method="post" action="/teacher/batches/new"><input name="name"></form>"""
             else:
                 return self.send_error(403)
             self.send_response(200)
@@ -59,11 +62,14 @@ def test_transport(rehearsal_browser, valid):
             if valid:
                 session.submit("owner@example.invalid", "fixture")
                 session.verify("QA Academy")
+                session.dashboard.menus.verify_owner_destinations(session.origin)
                 controls = CreationPage(session.page)
                 session.inspect(SUBJECT)
-                controls.verify_subject_form()
+                draft = ("QA_Physics", "QA_Practice", ("Motion", "Energy"))
+                controls.fill_subject_draft(*draft)
+                controls.verify_subject_draft(session.origin, *draft)
                 session.inspect(BATCH)
-                controls.verify_batch_page()
+                controls.verify_batch_form(session.origin)
                 assert requests == ["/login", "/login", "/teacher/dashboard",
                                     "/teacher/subjects/new", "/teacher/batches"]
             else:
@@ -74,3 +80,27 @@ def test_transport(rehearsal_browser, valid):
             context.close()
             server.shutdown()
             thread.join()
+
+
+def test_wrong_owner_destination(isolated_page):
+    from ui.components.dashboard_menus import DashboardMenus
+
+    isolated_page.set_content("""
+        <nav><a href="https://academy.invalid/teacher/subjects">Subjects</a>
+        <a href="https://academy.invalid/teacher/batches">Batches</a>
+        <a href="https://academy.invalid/teacher/settings">Academy Settings</a></nav>""")
+    with pytest.raises(AssertionError):
+        DashboardMenus(isolated_page).verify_owner_destinations("https://academy.invalid")
+
+
+@pytest.mark.parametrize("method,path", [
+    ("get", "/teacher/batches/new"),
+    ("post", "/teacher/batches"),
+])
+def test_wrong_batch_form(isolated_page, method, path):
+    isolated_page.set_content(f"""
+        <h1>Batch Management</h1><button>New Batch</button>
+        <form method="{method}" action="https://academy.invalid{path}">
+        <input name="name"></form>""")
+    with pytest.raises(AssertionError, match="batch creation form"):
+        CreationPage(isolated_page).verify_batch_form("https://academy.invalid")

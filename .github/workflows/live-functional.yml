@@ -5,7 +5,7 @@ on:
       suite:
         description: Reviewed live coverage
         type: choice
-        options: [Login, Subjects, Batches, ReadOnly]
+        options: [Login, Subjects, Batches, ReadOnly, OwnerFlows]
         required: true
       browser:
         description: Run one browser

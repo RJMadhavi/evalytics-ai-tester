@@ -63,3 +63,7 @@ Aligned allowlists and added a manual-only workflow, B10 login smoke binding, re
 ### 2026-12-27 · Live batch and reports
 
 Extended PR #58 with a fixed suite catalog, B11 and B12 read-only checks, per-check HTML and JSON and the Actions summary. 169 local checks passed including loopback browser transport. Sprint records validated. The local preflight report recorded three blocked checks and zero executions. Monday dispatch remains manual and conditional. No tenant contact.
+
+### 2026-12-28 · Owner navigation and creation preparation
+
+Added OwnerFlows to the manual workflow, catalog, feature and page objects. Verified selection order for ReadOnly and OwnerFlows, four distinct result rows, rejected mismatched destinations and validated sprint records. 173 local tests passed. No live run or record creation. Review the provisional DOM mappings after the pilot.

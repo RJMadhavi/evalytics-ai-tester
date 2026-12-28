@@ -4,7 +4,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 ## Scenario bindings
 
-[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). B8 and B9 use [creation scenarios](../automation/bdd/features/creation.feature) and [offline steps](../automation/rehearsal/test_creation.py). B10 uses the [manual smoke scenario](../automation/bdd/features/live_login.feature) and [live steps](../automation/live/test_login.py). Twelve scenarios map to six IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 213 have no explicit binding.
+[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). B8 and B9 use [creation scenarios](../automation/bdd/features/creation.feature) and [offline steps](../automation/rehearsal/test_creation.py). B10–B15 use the [manual smoke scenarios](../automation/bdd/features/live_login.feature) and [live steps](../automation/live/test_login.py). Fifteen scenarios map to seven IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 212 have no explicit binding.
 
 | Ref | Scenario | pytest function |
 |---|---|---|
@@ -20,6 +20,9 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | B10 | Owner signs in and reaches the academy dashboard | `test_owner_login` |
 | B11 | Inspect the new subject form without saving | `test_subject_form` |
 | B12 | Inspect batch management without creating a batch | `test_batch_page` |
+| B13 | Inspect owner dashboard navigation destinations | `test_owner_links` |
+| B14 | Prepare a named subject without saving | `test_subject_draft` |
+| B15 | Inspect the batch creation form without submitting | `test_batch_form` |
 
 ## M01 academy creation onboarding
 
@@ -96,7 +99,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 | Case | Title | Priority | Binding | Main hold |
 |---|---|---|---|---|
-| [EVA-TC0201](test-inventory/features/M03_roles_approvals.md#L34) | Owner can access owner functions | P1 — proposed | — | Role and approval fixtures |
+| [EVA-TC0201](test-inventory/features/M03_roles_approvals.md#L34) | Owner can access owner functions | P1 — proposed | B13 | Static destination checks only. Interactive owner actions pending |
 | [EVA-TC0202](test-inventory/features/M03_roles_approvals.md#L35) | Teacher requests access and remains pending | P1 — proposed | — | Role and approval fixtures |
 | [EVA-TC0203](test-inventory/features/M03_roles_approvals.md#L36) | Owner/authorized role approves teacher | P1 — proposed | — | Role and approval fixtures |
 | [EVA-TC0204](test-inventory/features/M03_roles_approvals.md#L37) | Unauthorized role cannot approve teacher | P0 — proposed | — | Access denial, revocation, unauthorized visibility, adversarial prompts or sensitive-data checks |
@@ -115,7 +118,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | [EVA-TC0304](test-inventory/features/M04_enrollment_batches.md#L37) | Handle expired, revoked or reused code | P1 — proposed | — | Manual validation pending classification |
 | [EVA-TC0305](test-inventory/features/M04_enrollment_batches.md#L38) | Prevent duplicate enrollment | P1 — proposed | — | Manual validation pending classification |
 | [EVA-TC0306](test-inventory/features/M04_enrollment_batches.md#L39) | Approve and reject enrollment | P1 — proposed | — | Enrollment or batch changes |
-| [EVA-TC0307](test-inventory/features/M04_enrollment_batches.md#L40) | Create batch/class | P1 — proposed | B9, B12 | Partial live page inspection pending. Creation blocked |
+| [EVA-TC0307](test-inventory/features/M04_enrollment_batches.md#L40) | Create batch/class | P1 — proposed | B9, B12, B15 | Partial live page inspection pending. Creation blocked |
 | [EVA-TC0308](test-inventory/features/M04_enrollment_batches.md#L41) | Validate batch fields and duplicate names | P1 — proposed | — | Manual validation pending classification |
 | [EVA-TC0309](test-inventory/features/M04_enrollment_batches.md#L42) | Assign and move student between batches | P1 — proposed | — | Enrollment or batch changes |
 | [EVA-TC0310](test-inventory/features/M04_enrollment_batches.md#L43) | Unenroll student with required reason | P1 — proposed | — | Unenrollment, deletion/archive, cancellation and final submissions risk irreversible changes |
@@ -333,7 +336,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 | Case | Title | Priority | Binding | Main hold |
 |---|---|---|---|---|
-| [EVA-TC1801](test-inventory/features/M19_subjects.md#L14) | Create a named subject | P1 — proposed | B8, B11 | Partial live form inspection pending. Save and persistence blocked |
+| [EVA-TC1801](test-inventory/features/M19_subjects.md#L14) | Create a named subject | P1 — proposed | B8, B11, B14 | Partial live form inspection pending. Save and persistence blocked |
 
 ## Sprint 04
 
