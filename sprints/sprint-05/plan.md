@@ -11,3 +11,7 @@ Map EVA-TC0101 once using the existing Python, Playwright and pytest-bdd stack. 
 Collect one new scenario. Exercise it in isolated Chromium without tenant access. Prove incorrect data fails and preserve the live hold. A live milestone requires the full approved oracle, reviewed host and submission path, synthetic owner, shared lock and accounting, verified stop controls and a human operator. No simulated result earns live credit.
 
 Capacity, duration and committed hours are unconfirmed. Revisit estimates with the owner. Carry forward Sprint 04's record checklist and check the CSV at each session end.
+
+## 2026-12-26 · TC0101 data variation
+
+Rehearse an academy with no subjects or registered students. Verify successful login and no subject cards without assuming an empty-state message. Preserve populated coverage and test subjects without enrollment separately.

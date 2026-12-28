@@ -4,7 +4,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 ## Scenario bindings
 
-[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). Seven scenarios map to four IDs. The other 214 have no explicit binding.
+[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). Seven scenarios map to four IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 214 have no explicit binding.
 
 | Ref | Scenario | pytest function |
 |---|---|---|

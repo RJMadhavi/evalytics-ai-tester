@@ -26,6 +26,14 @@ Applied the [eight-stage lifecycle](sprint-working-guide.md#6-required-sprint-li
 
 PR #52 now selects checks by path on opening, reopening or marking a PR ready. Later commits require local validation or a fresh manual CI dispatch against the updated branch. Manual CI runs all offline groups.
 
+## 2026-12-25 · Sprint 05 menus
+
+Updated the isolated dashboard and [menu contracts](automation/OWNER-DASHBOARD-PILOT.md) in PR #55. Recorded role ambiguity and added a check for missing profile Logout despite a matching main menu item. No tenant contact.
+
+## 2026-12-25 · Sprint 05 dashboard follow-up
+
+Updated the [pilot](automation/OWNER-DASHBOARD-PILOT.md) with operator-provided routes and labels. Kept owner-specific verification synthetic. Recorded no credentials or personal data. Live preflight remains blocked.
+
 ## 2026-12-25 · Sprint 05
 
 Opened sprint-05 with baseline cd3a367. Added the [framework design](automation/OWNER-DASHBOARD-PILOT.md), isolated B7, component tests, selective browser CI, updated mapping and handover. [Interim review](sprints/sprint-05.md) records the runtime dependency fix and outstanding live controls. No live execution.
@@ -35,3 +43,7 @@ Opened sprint-05 with baseline cd3a367. Added the [framework design](automation/
 After PR #53 merged, checked nine open issues against main at 8d54e85. Closed #5 as completed and #7 and #14 as not planned. Those two retain unchecked or partial evidence and use Backlog with disposition not_planned under the existing status vocabulary. Exclude them from sprint selection. No history was deleted.
 
 Keep #4 open for Projects verification, #8–10 for approved walkthrough and evidence work, and #15 for estimate revision. [Defect #32](https://github.com/RJMadhavi/evalytics-ai-tester/issues/32) remains open until a fix and documented manual retest under the [defect workflow](defect-management-workflow.md). TC0101 does not cover TC0109.
+
+## 2026-12-26 · Sprint 05 empty dashboard
+
+Added independent subject and enrollment expectations to B7 in PR #55. Preserved one inventory ID and one scenario. See the [fixture assumptions](automation/OWNER-DASHBOARD-PILOT.md#empty-academy).

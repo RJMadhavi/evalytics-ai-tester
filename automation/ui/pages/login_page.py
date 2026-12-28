@@ -26,6 +26,14 @@ class LoginPage(BasePage):
         self.password.fill(password)
         self.sign_in.click()
 
+    def assert_owner_form(self):
+        expect(self.page.get_by_text("Sign in to your academy account", exact=True)).to_be_visible()
+        expect(self.email).to_have_accessible_name("Email Address")
+        expect(self.password).to_have_accessible_name("Password")
+        remember = self.page.get_by_role("checkbox", name="Keep me logged in for 30 days")
+        expect(remember).to_be_visible()
+        expect(remember).not_to_be_checked()
+
     def refresh(self) -> None:
         """Reload the current page for the unauthenticated-state check."""
         self.page.reload()
