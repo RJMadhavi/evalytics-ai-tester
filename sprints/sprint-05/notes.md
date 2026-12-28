@@ -40,3 +40,7 @@ Added single and sequential report selections, durations, IST start and explicit
 ### 2026-12-28 · OwnerFlows
 
 Verified #55, #57 and #58 landed on main. Added three partial checks with the existing paced request sequence. New destination expectations come from the provisional sitemap. Interactive menu behavior, the actual batch field name and persistence remain unverified.
+
+### 2026-12-28 · Manual question drafts
+
+Added an optional QuestionBank batch after OwnerFlows. The subject and section names are synthetic conventions. The sitemap provides route shapes only. A single draft is shared in order and discarded on teardown. Live controls and persistence remain unverified.

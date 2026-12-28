@@ -90,3 +90,6 @@ def test_manual_login_only(tmp_path, setup):
     for node in pilot.SUITES["OwnerFlows"][1:]:
         assert pilot.blockers(node, env=setup | {"EVA_SUITE": "ReadOnly"}, root=tmp_path, now=NOW)
         assert not pilot.blockers(node, env=setup | {"EVA_SUITE": "OwnerFlows"}, root=tmp_path, now=NOW)
+    for node in pilot.SUITES["QuestionBank"][1:]:
+        assert pilot.blockers(node, env=setup | {"EVA_SUITE": "OwnerFlows"}, root=tmp_path, now=NOW)
+        assert not pilot.blockers(node, env=setup | {"EVA_SUITE": "QuestionBank"}, root=tmp_path, now=NOW)

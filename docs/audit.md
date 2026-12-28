@@ -75,3 +75,7 @@ Three partial live bindings share one login. The remaining 216 inventory IDs hav
 ### 2026-12-28 · OwnerFlows
 
 Six selectable smoke bindings now cover parts of four inventory IDs. The other 215 IDs have no live binding. No write access was added.
+
+### 2026-12-28 · Manual question drafts
+
+QuestionBank brings the selectable smoke coverage to nine checks across seven inventory IDs. 212 IDs have no live binding. No full question creation result has been recorded.

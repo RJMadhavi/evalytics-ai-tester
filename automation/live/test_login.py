@@ -134,3 +134,60 @@ def verify_draft(session, draft):
 @then("the page contains a batch creation form with a name field")
 def batch_form(session):
     CreationPage(session.page).verify_batch_form(session.origin)
+
+
+@scenario(FEATURE, "Draft a manual multiple choice question")
+def test_question_draft():
+    pass
+
+
+@scenario(FEATURE, "Select exactly one correct answer in a draft")
+def test_correct_answer():
+    pass
+
+
+@scenario(FEATURE, "Choose difficulty and section in a draft")
+def test_question_metadata():
+    pass
+
+
+@when("the owner opens the synthetic subject question editor")
+def open_question(session):
+    session.open_question_editor()
+
+
+@when("fills a synthetic question and four distinct options")
+def fill_question(session):
+    session.editor.fill()
+
+
+@then("the editor retains the question and ordered options without saving")
+def verify_question(session):
+    session.editor.verify_draft()
+
+
+@given("the synthetic question draft is open")
+def draft_open(session):
+    session.check()
+    assert session.authenticated and not session.stopped
+    session.editor.verify_draft()
+
+
+@when("the owner selects the correct answer after changing the selection")
+def select_answer(session):
+    session.editor.choose_correct()
+
+
+@then("only the correct option is selected")
+def verify_answer(session):
+    session.editor.verify_answer()
+
+
+@when("the owner cycles through the difficulty levels and selects the synthetic section")
+def select_metadata(session):
+    session.editor.choose_metadata()
+
+
+@then("the section, difficulty and correct answer remain selected in the draft")
+def verify_metadata(session):
+    session.editor.verify_metadata()

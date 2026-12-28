@@ -10,8 +10,9 @@ from ui.pages.creation_page import CreationPage
 from rehearsal.site import FORM
 
 
-@pytest.mark.parametrize("valid", [True, False])
-def test_transport(rehearsal_browser, valid):
+@pytest.mark.parametrize("flow", ["owner", "bad_redirect", "question"])
+def test_transport(rehearsal_browser, flow):
+    valid = flow != "bad_redirect"
     requests = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -29,6 +30,16 @@ def test_transport(rehearsal_browser, valid):
                 <p>Welcome back, Owner</p><button>New Subject</button>"""
                 for label in ("Subjects", "Total Questions", "Students Enrolled", "Students Tested"):
                     html += f"<div><b>0</b><span>{label}</span></div>"
+            elif self.path == "/teacher/subjects":
+                html = '<a href="/teacher/subjects/42/questions">QA_Automation</a>'
+            elif self.path == "/teacher/subjects/42/questions/new":
+                html = """<form method="post"><label>Question<textarea></textarea></label>
+                    <label>Difficulty<select><option>E</option><option>M</option><option>H</option></select></label>
+                    <label>Section<select><option>Other</option><option>QA_Practice</option></select></label>"""
+                for key in "ABCD":
+                    html += f"""<label>Option {key}<input></label>
+                    <label>Correct answer {key}<input type="radio" name="correct"></label>"""
+                html += '<button>Save</button></form>'
             elif self.path == "/teacher/subjects/new":
                 html = """<h1>Create New Subject</h1><form method="post"><label>Subject Name<input name="name"></label>
                 <label>Description<textarea name="description"></textarea></label>
@@ -62,6 +73,19 @@ def test_transport(rehearsal_browser, valid):
             if valid:
                 session.submit("owner@example.invalid", "fixture")
                 session.verify("QA Academy")
+                if flow == "question":
+                    session.open_question_editor()
+                    editor = session.editor
+                    editor.fill()
+                    editor.verify_draft()
+                    editor.choose_correct()
+                    editor.verify_answer()
+                    editor.choose_metadata()
+                    editor.verify_metadata()
+                    assert requests == ["/login", "/login", "/teacher/dashboard",
+                                        "/teacher/subjects", "/teacher/subjects/42/questions/new"]
+                    assert session.completed == 5 and not session.stopped
+                    return
                 session.dashboard.menus.verify_owner_destinations(session.origin)
                 controls = CreationPage(session.page)
                 session.inspect(SUBJECT)
@@ -104,3 +128,17 @@ def test_wrong_batch_form(isolated_page, method, path):
         <input name="name"></form>""")
     with pytest.raises(AssertionError, match="batch creation form"):
         CreationPage(isolated_page).verify_batch_form("https://academy.invalid")
+
+
+@pytest.mark.parametrize("target", [
+    "https://other.invalid/teacher/subjects/42/questions",
+    "https://academy.invalid/teacher/subjects/42/questions?other=1",
+    "https://academy.invalid/teacher/subjects/42/edit",
+    "https://academy.invalid/teacher/subjects/0/questions",
+])
+def test_reject_unexpected_question_link(isolated_page, target):
+    from ui.pages.question_editor import QuestionEditor
+
+    isolated_page.set_content(f'<a href="{target}">QA_Automation</a>')
+    with pytest.raises(ValueError, match="Unexpected synthetic subject"):
+        QuestionEditor(isolated_page).editor_path("https://academy.invalid")

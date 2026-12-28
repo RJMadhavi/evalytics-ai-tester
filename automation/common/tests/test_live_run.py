@@ -71,3 +71,18 @@ def test_owner_flow_report(monkeypatch, tmp_path):
     workflow = yaml.load((ROOT / ".github/workflows/live-functional.yml").read_text(),
                          Loader=yaml.BaseLoader)
     assert set(workflow["on"]["workflow_dispatch"]["inputs"]["suite"]["options"]) == set(run.SUITES)
+
+
+def test_question_bank_report(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("EVA_SUITE", "QuestionBank")
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(run, "blockers", lambda _: [])
+    monkeypatch.setattr(run, "execute", lambda nodes: (1, {
+        nodes[0]: {"status": "Passed"}, nodes[1]: {"status": "Passed"},
+        nodes[2]: {"status": "Failed"}}))
+    assert run.main() == 1
+    report = json.loads(Path("live-results/results.json").read_text())
+    assert [(r["case"], r["status"]) for r in report["checks"]] == [
+        ("EVA-TC0101", "Passed"), ("EVA-TC0401", "Passed"),
+        ("EVA-TC0404", "Failed"), ("EVA-TC0405", "Not run")]

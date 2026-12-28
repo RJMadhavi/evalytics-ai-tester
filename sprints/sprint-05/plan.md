@@ -35,3 +35,7 @@ Start with TC0101, TC1801 and TC0307. Reuse one login across selected read-only 
 ### 2026-12-28 · Owner flows
 
 Add an opt-in OwnerFlows selection for TC0201 navigation links, TC1801 draft entry and TC0307 form inspection. Reuse the login and existing GET paths. Require no additional writes and distinct report rows.
+
+### 2026-12-28 · Question bank
+
+Prepare manual MCQ drafts (TC0401), verify a single correct answer (TC0404) and change difficulty and section (TC0405). Use only the named synthetic subject and section. Verify no submission, record partial outcomes separately and keep persistence blocked.
