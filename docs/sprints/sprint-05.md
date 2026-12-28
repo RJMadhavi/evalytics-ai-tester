@@ -23,3 +23,7 @@ B10–B12 share one supervised login. [Selection and reports](../handover.md#sel
 ### 2026-12-28 · OwnerFlows
 
 TC0201, TC1801 and TC0307 now have dedicated navigation, draft and form checks in the optional [OwnerFlows suite](../handover.md#ownerflows). Live evidence remains pending.
+
+### Question bank
+
+B16–B18 cover TC0401, TC0404 and TC0405 through one unsaved MCQ draft. Review the [fixture and editor assumptions](../handover.md#questionbank) before supervised dispatch.

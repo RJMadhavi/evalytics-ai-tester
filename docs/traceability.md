@@ -4,7 +4,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 ## Scenario bindings
 
-[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). B8 and B9 use [creation scenarios](../automation/bdd/features/creation.feature) and [offline steps](../automation/rehearsal/test_creation.py). B10–B15 use the [manual smoke scenarios](../automation/bdd/features/live_login.feature) and [live steps](../automation/live/test_login.py). Fifteen scenarios map to seven IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 212 have no explicit binding.
+[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). B8 and B9 use [creation scenarios](../automation/bdd/features/creation.feature) and [offline steps](../automation/rehearsal/test_creation.py). B10–B18 use the [manual smoke scenarios](../automation/bdd/features/live_login.feature) and [live steps](../automation/live/test_login.py). Eighteen scenarios map to ten IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 209 have no explicit binding.
 
 | Ref | Scenario | pytest function |
 |---|---|---|
@@ -23,6 +23,9 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | B13 | Inspect owner dashboard navigation destinations | `test_owner_links` |
 | B14 | Prepare a named subject without saving | `test_subject_draft` |
 | B15 | Inspect the batch creation form without submitting | `test_batch_form` |
+| B16 | Draft a manual multiple choice question | `test_question_draft` |
+| B17 | Select exactly one correct answer in a draft | `test_correct_answer` |
+| B18 | Choose difficulty and section in a draft | `test_question_metadata` |
 
 ## M01 academy creation onboarding
 
@@ -127,11 +130,11 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 | Case | Title | Priority | Binding | Main hold |
 |---|---|---|---|---|
-| [EVA-TC0401](test-inventory/features/M05a_manual_question_management.md#L34) | Create a valid manual MCQ | P1 — proposed | — | Question edits or reuse |
+| [EVA-TC0401](test-inventory/features/M05a_manual_question_management.md#L34) | Create a valid manual MCQ | P1 — proposed | B16 | Draft only. Save and listing pending |
 | [EVA-TC0402](test-inventory/features/M05a_manual_question_management.md#L35) | Require question text | P1 — proposed | — | Manual validation pending classification |
 | [EVA-TC0403](test-inventory/features/M05a_manual_question_management.md#L36) | Validate option count and empty options | P1 — proposed | — | Manual validation pending classification |
-| [EVA-TC0404](test-inventory/features/M05a_manual_question_management.md#L37) | Set correct answer | P0 — proposed | — | Question edits or reuse |
-| [EVA-TC0405](test-inventory/features/M05a_manual_question_management.md#L38) | Set difficulty and section/chapter | P1 — proposed | — | Question edits or reuse |
+| [EVA-TC0404](test-inventory/features/M05a_manual_question_management.md#L37) | Set correct answer | P0 — proposed | B17 | Draft only. Reopen pending |
+| [EVA-TC0405](test-inventory/features/M05a_manual_question_management.md#L38) | Set difficulty and section/chapter | P1 — proposed | B18 | Draft only. Persistence and filtering pending |
 | [EVA-TC0406](test-inventory/features/M05a_manual_question_management.md#L39) | Edit existing question | P1 — proposed | — | Question edits or reuse |
 | [EVA-TC0407](test-inventory/features/M05a_manual_question_management.md#L40) | Prevent or govern editing a question used in an exam | P0 — proposed | — | Question edits or reuse |
 | [EVA-TC0408](test-inventory/features/M05a_manual_question_management.md#L41) | Attach image to question | P1 — proposed | — | Question edits or reuse |

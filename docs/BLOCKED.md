@@ -58,3 +58,7 @@ B11 and B12 extend B10 in the same supervised session. Only direct GETs to the n
 ### OwnerFlows · 2026-12-28
 
 B13–B15 are supervised partial checks under the same gate as B10. TC0201 does not check other roles or prove the permission matrix. The subject and batch POST destinations are inspected only. Write operations remain blocked.
+
+### QuestionBank · 2026-12-28
+
+B16–B18 inspect only unsaved editor state with the [synthetic prerequisites](handover.md#questionbank). TC0401, TC0404 and TC0405 still require save, listing, reopen and filtering evidence as applicable. Keep writes disabled until the form, save route, persistence and test data lifecycle are reviewed.

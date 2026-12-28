@@ -67,3 +67,7 @@ Extended PR #58 with a fixed suite catalog, B11 and B12 read-only checks, per-ch
 ### 2026-12-28 · Owner navigation and creation preparation
 
 Added OwnerFlows to the manual workflow, catalog, feature and page objects. Verified selection order for ReadOnly and OwnerFlows, four distinct result rows, rejected mismatched destinations and validated sprint records. 173 local tests passed. No live run or record creation. Review the provisional DOM mappings after the pilot.
+
+### 2026-12-28 · QuestionBank
+
+Added B16–B18, the editor page object, manual selection and batch reporting coverage. The initial run exposed an exact-label mismatch for the dropdowns. Selecting by combobox role and accessible name fixed it. All 179 local checks passed, including loopback transport and rejection of unexpected destinations. Sprint records and collection order validated. No tenant contact. Verify fixture availability and live controls before dispatch.

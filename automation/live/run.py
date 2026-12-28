@@ -49,7 +49,7 @@ def publish(report):
 table{{border-collapse:collapse;width:100%}}td{{padding:12px;border-bottom:1px solid #ccd}}
 tr:first-child{{background:#183252;color:white}}</style>
 <h1>{title}</h1><p>{meta}</p><p>{counts}</p><table>{table}</table>
-<p>Partial coverage only. No subject or batch saves.</p>""")
+<p>Partial coverage only. No records saved.</p>""")
     print(title, meta, counts)
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:

@@ -35,3 +35,22 @@ Feature: Supervised owner login smoke check
     Given the shared owner login succeeded
     When the owner opens batch management
     Then the page contains a batch creation form with a name field
+
+  @EVA-TC0401
+  Scenario: Draft a manual multiple choice question
+    Given the shared owner login succeeded
+    When the owner opens the synthetic subject question editor
+    And fills a synthetic question and four distinct options
+    Then the editor retains the question and ordered options without saving
+
+  @EVA-TC0404
+  Scenario: Select exactly one correct answer in a draft
+    Given the synthetic question draft is open
+    When the owner selects the correct answer after changing the selection
+    Then only the correct option is selected
+
+  @EVA-TC0405
+  Scenario: Choose difficulty and section in a draft
+    Given the synthetic question draft is open
+    When the owner cycles through the difficulty levels and selects the synthetic section
+    Then the section, difficulty and correct answer remain selected in the draft

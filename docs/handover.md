@@ -58,6 +58,7 @@ The pilot reads the login form, submits once, checks the real 302 Location and e
 | Batches | Login, then TC0307 management page |
 | ReadOnly | All three in the order above |
 | OwnerFlows | Login, owner link destinations, subject draft and static batch form |
+| QuestionBank | Login, MCQ draft, correct answer and metadata in the same unsaved form |
 
 Use ReadOnly for the first supervised batch. The subject and batch checks navigate directly to reviewed paths. They do not click Save, create data or test menu navigation. Stop after the first error. Do not rerun a failed login without investigating.
 
@@ -68,3 +69,11 @@ Open the Actions run summary for each check and batch counts. With report retent
 Select OwnerFlows in a separate supervised dispatch after the initial ReadOnly pilot. It reuses the same request budget. B13 inspects the rendered dashboard links, including hidden menu markup, without following those links. B14 fills synthetic QA_ data locally and checks the subject form target and line breaks. B15 looks for a POST form with one editable name input in the batch page markup. Neither creation request is sent.
 
 The [route inventory](recon/sitemap.md) supplies provisional destinations. The form field names, button types and link markup still require live verification. A JavaScript-only menu or dialog can fail these checks because scripts remain disabled. Investigate the markup before classifying an application defect. Do not infer owner permissions or saved data from a passing result.
+
+### QuestionBank
+
+Select this manual suite only when the approved academy has one synthetic subject named `QA_Automation` with section `QA_Practice`. These are fixture conventions, not confirmed tenant records. Keep the existing exam, operator, concurrency and time checks. The run uses one login POST and four page reads including the subject list and editor.
+
+The subject list must contain one visible link with that exact accessible name and a same-origin destination matching `/teacher/subjects/<positive integer>/questions`. Only that link supplies the ID for the new question page. No IDs are guessed. A missing fixture or different markup stops the run. Verify setup before classifying a failure as an application defect.
+
+The [editor page object](../automation/ui/pages/question_editor.py) expects English labels for Question, Option A through D, Correct answer A through D, Difficulty and Section. It checks the four options, switches the radio selection from A to C, cycles E/M/H and selects the synthetic section. These selectors and values need confirmation on the actual editor. Script-dependent controls may be unavailable with scripts disabled. Closing the browser discards the draft. No save, AI generation or upload is attempted.

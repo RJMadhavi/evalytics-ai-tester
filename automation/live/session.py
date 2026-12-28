@@ -5,6 +5,7 @@ from urllib.parse import urljoin
 from playwright.sync_api import expect
 
 from live.catalog import SUBJECT, BATCH
+from ui.pages.question_editor import QuestionEditor
 from ui.pages.login_page import LoginPage
 from ui.pages.owner_dashboard import OwnerDashboard
 
@@ -90,6 +91,17 @@ class Session:
         if not self.authenticated or self.stopped:
             raise RuntimeError("Login prerequisite failed")
         path = {SUBJECT: "/teacher/subjects/new", BATCH: "/teacher/batches"}[node]
+        self._read(path)
+
+    def open_question_editor(self):
+        if not self.authenticated or self.stopped:
+            raise RuntimeError("Login prerequisite failed")
+        self._read("/teacher/subjects")
+        editor = QuestionEditor(self.page)
+        self._read(editor.editor_path(self.origin))
+        self.editor = editor
+
+    def _read(self, path):
         url = self.origin + path
         self.pace(len(self.sequence))
         self.sequence.append(("GET", url, 200))
