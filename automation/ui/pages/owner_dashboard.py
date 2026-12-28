@@ -32,3 +32,17 @@ class OwnerDashboard(BasePage):
         if expected:
             expect(section).to_be_visible()
             assert sorted(cards.all_inner_texts()) == sorted(expected)
+
+    def verify_smoke(self, origin, academy):
+        """Visible landing signals only. Record reconciliation is a separate check."""
+        import re
+
+        expect(self.page).to_have_url(origin + self.path)
+        expect(self.page.get_by_role("heading", name="Teacher Dashboard", exact=True)).to_be_visible()
+        name = re.escape(academy).replace("'", "['’]")
+        expect(self.page.get_by_text(re.compile(f"^{name}$"))).to_be_visible()
+        expect(self.page.get_by_text(re.compile(r"^Welcome back,\s*\S"))).to_be_visible()
+        expect(self.page.get_by_text("New Subject", exact=True)).to_be_visible()
+        for label in ("Subjects", "Total Questions", "Students Enrolled", "Students Tested"):
+            card = self.page.get_by_text(label, exact=True).filter(visible=True).locator("..")
+            expect(card).to_have_text(re.compile(r"^\s*[0-9]+\s*" + label + r"\s*$"))

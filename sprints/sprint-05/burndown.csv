@@ -7,3 +7,5 @@ date,planned_hours,actual_hours,hours_remaining,tasks_completed,tasks_remaining,
 2026-12-26,,,,Empty and populated data variations,Verify real empty presentation,No live evidence,Hours unknown.
 2026-12-26,,,,Subject and batch BDD scenarios,Review and live integration,Real creation forms and data lifecycle pending,Hours unknown.
 2026-12-27,,,,Three subject entry examples,Verify real DOM and save response,Live integration pending,Hours unknown.
+2026-12-27,,,,Manual login workflow and transport tests,Review and supervised dispatch,Environment review and operating window,Hours unknown.
+2026-12-27,,,,Read-only BDD conversion and reporting,Review and supervised batch,Main deployment and operator checks pending,Hours unknown.

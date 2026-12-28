@@ -26,7 +26,7 @@ def setup(tmp_path):
 def test_real_scope_words_and_no_live_selection(tmp_path, setup):
     assert pilot.configuration_problems(setup, tmp_path, NOW.date()) == []
     assert pilot.blockers("EVA-TC0101", env=setup, root=tmp_path, now=NOW)
-    assert not pilot.APPROVED_NODE_IDS
+    assert pilot.APPROVED_NODE_IDS == set(pilot.SUITES["ReadOnly"])
 
 
 @pytest.mark.parametrize("key,value", [
@@ -68,3 +68,22 @@ def test_report_omits_values(monkeypatch, capsys):
     assert pilot.main() == 2
     output = capsys.readouterr().out
     assert "BLOCKED" in output and "redaction-marker" not in output
+
+
+def test_manual_login_only(tmp_path, setup):
+    (tmp_path / "config/approved_login_path.txt").write_text("/login")
+    setup.update(EVA_LOGIN_POST_PATH="/login", GITHUB_EVENT_NAME="workflow_dispatch",
+                 GITHUB_REF="refs/heads/main", GITHUB_RUN_ATTEMPT="1",
+                 GITHUB_REPOSITORY="RJMadhavi/evalytics-ai-tester",
+                 EVA_EXCLUSIVE_SESSION="1", EVA_OPERATOR_DATE="2026-12-14")
+    def check(**changes):
+        return pilot.blockers(pilot.LOGIN_NODE, env=setup | changes, root=tmp_path, now=NOW)
+    assert check() == []
+    for key in setup:
+        assert check(**{key: ""}), key
+    assert check(GITHUB_RUN_ATTEMPT="2")
+    assert check(EVA_EXAM_DATES="2026-12-14")
+    assert pilot.blockers("live/test_creation.py", env=setup, root=tmp_path, now=NOW)
+    for node in pilot.SUITES["ReadOnly"][1:]:
+        assert pilot.blockers(node, env=setup, root=tmp_path, now=NOW)
+        assert not pilot.blockers(node, env=setup | {"EVA_SUITE": "ReadOnly"}, root=tmp_path, now=NOW)

@@ -14,7 +14,7 @@ If the environment is missing, create an isolated Python environment outside the
 
 Compare collected names with [the six bindings](traceability.md#scenario-bindings). Collection verifies discovery only. Read the [sprint record](sprints/sprint-03.md) for case outcomes. Investigate any change in IDs or scenario counts before updating totals.
 
-Live startup remains unavailable. For a tenant change, obtain written scope, review the exact HTTPS origin with the maintainer and reconcile the profile and both allowlists before offline validation. Never substitute credentials for authorization. See [holds](BLOCKED.md).
+Only the supervised smoke suite below has a live entry point. For a tenant change, obtain written scope, review the exact HTTPS origin with the maintainer and reconcile the profile and both allowlists before offline validation. Never substitute credentials for authorization. See [holds](BLOCKED.md).
 
 ## Sprint 04 rehearsal
 
@@ -37,4 +37,27 @@ PYTHONPATH=automation python -m pytest automation/rehearsal -q
 
 Expect three runs of one synthetic BDD scenario and seven component checks. No tenant credentials are required. A fixture discovery error mentioning _arg2fixturedefs indicates a pytest compatibility problem. Refresh the pinned requirements and rerun the scenario. See the [component contracts](automation/OWNER-DASHBOARD-PILOT.md).
 
-The full rehearsal now includes three subject examples and one batch example (14 checks total). Run only these with `PYTHONPATH=automation python -m pytest automation/rehearsal/test_creation.py -q`. All four start from an assumed owner session and use intercepted forms on academy.invalid. Their synthetic routes and selectors are unsuitable for live submission.
+The full rehearsal now includes three subject examples and one batch example (16 checks total including two loopback transport checks). Run only these with `PYTHONPATH=automation python -m pytest automation/rehearsal/test_creation.py -q`. All four start from an assumed owner session and use intercepted forms on academy.invalid. Their synthetic routes and selectors are unsuitable for live submission.
+
+## Manual owner login pilot
+
+1. After review and merge to main, verify the evalytics-functional environment allows only protected main deployments, requires operator review and contains EVALYTICS_BASE_URL (exact HTTPS origin without trailing slash), EVALYTICS_USERNAME and EVALYTICS_PASSWORD for the synthetic owner. Do not provide these in dispatch fields.
+2. Before dispatch, reserve the single tenant session in the shared operator log, exclude overlap with all other tools and confirm exam dates and emergency contact availability. Reserve one UI login and up to four page reads. This pilot calls no application APIs, AI, email or audit endpoints. The Actions concurrency group serializes only participating jobs. Operators coordinate other work. Do not proceed without that coordination or an available operator.
+3. During Monday–Saturday 22:00–07:00 IST, excluding Sundays and exam dates, use Actions → Evalytics — Live Functional Tests → Run workflow → main → Login or ReadOnly. Choose one browser (start with Chromium), enter today's IST date, list exam dates and confirm the three checks. Leave time to finish before the window closes. A rerun is disabled.
+4. Watch the run. Cancel immediately on a stop request, unexpected data, slow page or impact. Notify the owner privately with the time in IST and case on any stop condition. EVA_KILL=1 blocks new runs when set as an environment variable in GitHub Actions settings. It cannot cancel an active job. Use Cancel workflow for that.
+5. Record the run link, actual usage and outcome in the shared log before releasing the reservation. The summary and optional one-day HTML and JSON contain fixed check labels, outcomes, durations and counts. A blocked or failed run requires investigation before another attempt. Never attach unredacted browser artifacts.
+
+The pilot reads the login form, submits once, checks the real 302 Location and explicitly loads the dashboard with the same cookie jar after pacing. Scripts and subresources are disabled. The browser receives a 204 for the intercepted POST to prevent automatic redirect following. This checks the server redirect contract and static dashboard content only. It cannot establish native redirect behavior, JavaScript interactions, owner-only menus, absence of foreign records or agreement with independent totals. Do not promote a smoke pass to a full case pass.
+
+### Selecting a batch and reading results
+
+| Selection | Sequential checks in one session |
+|---|---|
+| Login | TC0101 landing |
+| Subjects | Login, then TC1801 form inspection |
+| Batches | Login, then TC0307 management page |
+| ReadOnly | All three in the order above |
+
+Use ReadOnly for the first supervised batch. The subject and batch checks navigate directly to reviewed paths. They do not click Save, create data or test menu navigation. Stop after the first error. Do not rerun a failed login without investigating.
+
+Open the Actions run summary for each check and batch counts. With report retention enabled, download live-results and open index.html or import results.json. Blocked means preflight refused dispatch. Not run means no completed result arrived, including checks after an earlier failure. A runner crash or missing result fails the batch even if previous checks passed. No raw exception, page content or credentials are copied to reports.

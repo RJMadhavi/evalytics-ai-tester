@@ -38,7 +38,7 @@ The [flow template](../recon/academy-flows.md) associates academy settings with 
 
 ## Live boundary
 
-Keep the synthetic origin and renderer isolated. Never switch this fixture to a tenant URL. No live mapping has been added. A human reviewer must verify the complete case, owner control, dashboard route, current-data source and permitted observation of academy context without probing another tenant. Keep the case blocked if any expectation lacks evidence. See [remaining controls](../BLOCKED.md) before any separate human-run pilot.
+Keep the synthetic origin and renderer isolated. Never switch this fixture to a tenant URL. The separate [manual smoke check](../handover.md#manual-owner-login-pilot) covers only sign-in and static landing signals. A human reviewer must verify the complete case, owner control, dashboard route, current-data source and permitted observation of academy context without probing another tenant. Keep the case blocked if any expectation lacks evidence. See [remaining controls](../BLOCKED.md) before any separate human-run pilot.
 
 ## Empty academy
 

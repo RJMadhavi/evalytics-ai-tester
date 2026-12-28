@@ -1,0 +1,85 @@
+name: Evalytics — Live Functional Tests
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Reviewed live coverage
+        type: choice
+        options: [Login, Subjects, Batches, ReadOnly]
+        required: true
+      browser:
+        description: Run one browser
+        type: choice
+        options: [chromium, firefox, webkit]
+        required: true
+      date_ist:
+        description: Today's date in IST (YYYY-MM-DD)
+        required: true
+        type: string
+      exam_dates:
+        description: Comma-separated exam dates in IST (YYYY-MM-DD), empty if none
+        type: string
+      exams_checked:
+        description: I checked the academy exam schedule for this run
+        type: boolean
+        default: false
+      contact_ready:
+        description: I am monitoring and can immediately contact the owner
+        type: boolean
+        default: false
+      exclusive:
+        description: I reserved the only session and checked shared usage and synthetic account
+        type: boolean
+        default: false
+      report:
+        description: Retain HTML and JSON reports for one day
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+concurrency:
+  group: evalytics-functional-pilot
+  cancel-in-progress: false
+
+jobs:
+  login:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: evalytics-functional
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONPATH: automation
+      EVA_BROWSER: ${{ inputs.browser }}
+      EVA_SUITE: ${{ inputs.suite }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r automation/requirements.txt
+      - run: python -m playwright install --with-deps "$EVA_BROWSER"
+      - name: Run sequential live checks
+        timeout-minutes: 2
+        env:
+          EVALYTICS_BASE_URL: ${{ secrets.EVALYTICS_BASE_URL }}
+          EVALYTICS_USERNAME: ${{ secrets.EVALYTICS_USERNAME }}
+          EVALYTICS_PASSWORD: ${{ secrets.EVALYTICS_PASSWORD }}
+          EVA_LOGIN_POST_PATH: /login
+          EVA_LIVE_TESTS_ENABLED: "1"
+          EVA_OPERATOR_DATE: ${{ inputs.date_ist }}
+          EVA_EXAM_DATES: ${{ inputs.exam_dates }}
+          EVA_EXAM_DATES_CONFIRMED: ${{ inputs.exams_checked && '1' || '0' }}
+          EVA_EMERGENCY_CONTACT_CONFIRMED: ${{ inputs.contact_ready && '1' || '0' }}
+          EVA_EXCLUSIVE_SESSION: ${{ inputs.exclusive && '1' || '0' }}
+          EVA_KILL: ${{ vars.EVA_KILL }}
+        run: python -m live.run
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.report
+        with:
+          name: live-results
+          path: live-results/
+          retention-days: 1
+          if-no-files-found: warn

@@ -63,3 +63,11 @@ Sprint 05 adds [B7](traceability.md#scenario-bindings) in an isolated suite. The
 ### 2026-12-26 · Inventory change
 
 The Markdown inventory now contains 219 cases including the approved M19 subject addition. The historical workbook predates this change. Creation coverage is offline only.
+
+### 2026-12-27 · Manual login
+
+One manual workflow targets the allowlisted academy through evalytics-functional. Environment protections remain unverified. See the [operator checklist](handover.md#manual-owner-login-pilot) for boundaries.
+
+### 2026-12-27 · Reporting
+
+Three partial live bindings share one login. The remaining 216 inventory IDs have no enabled live binding. See [traceability](traceability.md) for the per-case hold, including exclusions.

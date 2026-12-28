@@ -52,3 +52,9 @@ Revisit these dashboard variations only after the other inventory tests are auto
 - [ ] New Subject and Create First Subject open the same workflow.
 
 Sprint 05 now exercises the first-subject transition and both dashboard entry buttons offline under EVA-TC1801. Retain the checklist for live regression.
+
+### Live conversion order
+
+1. Review the three smoke bindings and run the supervised batch.
+2. Verify the two actual save contracts, synthetic inputs and success views before adding writes.
+3. Work through remaining eligible functional cases by priority in [traceability](../traceability.md). Keep manual-only and out-of-scope cases outside live automation.
