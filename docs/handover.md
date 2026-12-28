@@ -36,3 +36,5 @@ PYTHONPATH=automation python -m pytest automation/rehearsal -q
 ```
 
 Expect three runs of one synthetic BDD scenario and seven component checks. No tenant credentials are required. A fixture discovery error mentioning _arg2fixturedefs indicates a pytest compatibility problem. Refresh the pinned requirements and rerun the scenario. See the [component contracts](automation/OWNER-DASHBOARD-PILOT.md).
+
+The full rehearsal now includes three subject examples and one batch example (14 checks total). Run only these with `PYTHONPATH=automation python -m pytest automation/rehearsal/test_creation.py -q`. All four start from an assumed owner session and use intercepted forms on academy.invalid. Their synthetic routes and selectors are unsuitable for live submission.

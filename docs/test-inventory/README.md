@@ -6,7 +6,7 @@
 
 This folder contains the feature-based test inventory proposed for the Evalytics application.
 
-**Inventory count:** 18 in-scope feature modules, one deferred module (M05b), and 217 candidate test cases across the in-scope feature documents. These are design candidates, not executed tests.
+**Inventory count:** 19 in-scope feature modules, one deferred module (M05b), and 219 candidate test cases across the in-scope feature documents. These are design candidates, not executed tests.
 
 ## How to use this inventory
 
@@ -39,6 +39,7 @@ This folder contains the feature-based test inventory proposed for the Evalytics
 | M16 | [Bug Reporting](features/M16_bug_reporting.md) | In | P3 proposed |
 | M17 | [Pricing and Billing](features/M17_pricing_billing.md) | In | P3 |
 | M18 | [Multi-tenancy and Data Isolation](features/M18_multitenancy_isolation.md) | In | P0 |
+| M19 | [Subject Management](features/M19_subjects.md) | In | P1 proposed |
 
 ## Inventory status vocabulary
 

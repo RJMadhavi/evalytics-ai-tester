@@ -4,7 +4,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 
 ## Scenario bindings
 
-[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). Seven scenarios map to four IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 214 have no explicit binding.
+[Gherkin](../automation/bdd/features/m02_authentication.feature) binds through [pytest-bdd scenarios()](../automation/ui/tests/test_m02_authentication_bdd.py). B1–B6 are collected UI bindings. B7 is the separate [offline scenario](../automation/bdd/features/owner_dashboard.feature) and [binding](../automation/rehearsal/test_owner_dashboard.py). B8 and B9 use [creation scenarios](../automation/bdd/features/creation.feature) and [offline steps](../automation/rehearsal/test_creation.py). Nine scenarios map to six IDs. B7 runs with populated, empty and no-enrollment fixtures while retaining one mapping. The other 213 have no explicit binding.
 
 | Ref | Scenario | pytest function |
 |---|---|---|
@@ -15,6 +15,8 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | B5 | Reject an incorrect password with a generic response | `test_reject_an_incorrect_password_with_a_generic_response` |
 | B6 | Reject an unregistered email with the same generic response | `test_reject_an_unregistered_email_with_the_same_generic_response` |
 | B7 | Owner reaches the current academy dashboard | `test_owner_dashboard` |
+| B8 | Create a named subject (three entry points) | `test_create_subject` |
+| B9 | Create a batch | `test_create_batch` |
 
 ## M01 academy creation onboarding
 
@@ -110,7 +112,7 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | [EVA-TC0304](test-inventory/features/M04_enrollment_batches.md#L37) | Handle expired, revoked or reused code | P1 — proposed | — | Manual validation pending classification |
 | [EVA-TC0305](test-inventory/features/M04_enrollment_batches.md#L38) | Prevent duplicate enrollment | P1 — proposed | — | Manual validation pending classification |
 | [EVA-TC0306](test-inventory/features/M04_enrollment_batches.md#L39) | Approve and reject enrollment | P1 — proposed | — | Enrollment or batch changes |
-| [EVA-TC0307](test-inventory/features/M04_enrollment_batches.md#L40) | Create batch/class | P1 — proposed | — | Enrollment or batch changes |
+| [EVA-TC0307](test-inventory/features/M04_enrollment_batches.md#L40) | Create batch/class | P1 — proposed | B9 | Enrollment or batch changes |
 | [EVA-TC0308](test-inventory/features/M04_enrollment_batches.md#L41) | Validate batch fields and duplicate names | P1 — proposed | — | Manual validation pending classification |
 | [EVA-TC0309](test-inventory/features/M04_enrollment_batches.md#L42) | Assign and move student between batches | P1 — proposed | — | Enrollment or batch changes |
 | [EVA-TC0310](test-inventory/features/M04_enrollment_batches.md#L43) | Unenroll student with required reason | P1 — proposed | — | Unenrollment, deletion/archive, cancellation and final submissions risk irreversible changes |
@@ -323,6 +325,12 @@ Each case links to its source row. Priorities retain [Sprint 01](../sprints/spri
 | [EVA-TC1708](test-inventory/features/M18_multitenancy_isolation.md#L42) | Isolate results and analytics | P0 — proposed | — | Production isolation tests are excluded, including same-host isolation probes |
 | [EVA-TC1709](test-inventory/features/M18_multitenancy_isolation.md#L43) | Isolate activity logs and uploaded files | P0 — proposed | — | Production isolation tests are excluded, including same-host isolation probes |
 | [EVA-TC1710](test-inventory/features/M18_multitenancy_isolation.md#L44) | Verify AI assistant tenant grounding | P0 — proposed | — | Production isolation tests are excluded, including same-host isolation probes |
+
+## M19 Subject Management
+
+| Case | Title | Priority | Binding | Main hold |
+|---|---|---|---|---|
+| [EVA-TC1801](test-inventory/features/M19_subjects.md#L14) | Create a named subject | P1 — proposed | B8 | Offline only. Real form and write controls pending |
 
 ## Sprint 04
 

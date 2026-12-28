@@ -42,3 +42,7 @@ B7 is an offline binding only. No reviewed real dashboard selectors, independent
 S05 follow-up recorded the operator-observed login POST path. The synthetic account and positive workflow were confirmed by the tester. Human host review, verified markup, owner-only evidence, independent current totals and operational controls remain outstanding.
 
 TC0101 menu evidence shows Teacher and Academy Settings together. The [role notes](automation/OWNER-DASHBOARD-PILOT.md#dashboard-menu-evidence) conflict on exclusivity. Keep the live hold.
+
+### Creation rehearsals
+
+EVA-TC0307 and EVA-TC1801 remain blocked for live writes. Confirm the two forms, mandatory inputs, save requests, return views and disposition of synthetic records before live integration. The subject rehearsal models the screenshot fields. The batch form models a name only.

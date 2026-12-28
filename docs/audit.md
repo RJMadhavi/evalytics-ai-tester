@@ -59,3 +59,7 @@ The historical scope and setup findings above describe Phase 0. [Sprint 04](spri
 [Lifecycle records](../sprints/) now cover S00–04. See the [guide](sprint-working-guide.md) for the closure checks and limits of reconstructed evidence.
 
 Sprint 05 adds [B7](traceability.md#scenario-bindings) in an isolated suite. The historical six-scenario audit predates this change. No live mapping was added.
+
+### 2026-12-26 · Inventory change
+
+The Markdown inventory now contains 219 cases including the approved M19 subject addition. The historical workbook predates this change. Creation coverage is offline only.
