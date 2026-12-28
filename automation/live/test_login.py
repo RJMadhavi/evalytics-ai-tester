@@ -95,3 +95,42 @@ def open_batches(session):
 @then("New Batch is available")
 def batch_controls(session):
     CreationPage(session.page).verify_batch_page()
+
+
+@scenario(FEATURE, "Inspect owner dashboard navigation destinations")
+def test_owner_links():
+    pass
+
+
+@scenario(FEATURE, "Prepare a named subject without saving")
+def test_subject_draft():
+    pass
+
+
+@scenario(FEATURE, "Inspect the batch creation form without submitting")
+def test_batch_form():
+    pass
+
+
+@then("dashboard markup links to Academy Settings, Subjects and Batches")
+def owner_links(session):
+    session.dashboard.menus.verify_owner_destinations(session.origin)
+
+
+@when("the owner fills a synthetic subject draft with two topics", target_fixture="draft")
+def fill_draft(session):
+    from uuid import uuid4
+
+    values = (f"QA_Physics_{uuid4().hex[:8]}", "QA_Practice", ("Motion", "Energy"))
+    CreationPage(session.page).fill_subject_draft(*values)
+    return values
+
+
+@then("the form retains the draft and targets the subject creation path")
+def verify_draft(session, draft):
+    CreationPage(session.page).verify_subject_draft(session.origin, *draft)
+
+
+@then("the page contains a batch creation form with a name field")
+def batch_form(session):
+    CreationPage(session.page).verify_batch_form(session.origin)

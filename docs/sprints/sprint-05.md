@@ -19,3 +19,7 @@ Review [B10](../traceability.md) and the [dispatch checklist](../handover.md#man
 ### Live batch reporting
 
 B10–B12 share one supervised login. [Selection and reports](../handover.md#selecting-a-batch-and-reading-results) describe coverage. A passing batch leaves full case acceptance open.
+
+### 2026-12-28 · OwnerFlows
+
+TC0201, TC1801 and TC0307 now have dedicated navigation, draft and form checks in the optional [OwnerFlows suite](../handover.md#ownerflows). Live evidence remains pending.

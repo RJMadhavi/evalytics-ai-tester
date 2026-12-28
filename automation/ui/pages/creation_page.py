@@ -66,3 +66,36 @@ class CreationPage(BasePage):
         expect(self.page.get_by_role("heading", name="Batch Management", exact=True)).to_be_visible()
         expect(self.button("New Batch")).to_be_visible()
         expect(self.button("New Batch")).to_be_enabled()
+
+    def fill_subject_draft(self, name, description, topics):
+        self.verify_subject_form()
+        for label, value in (("Subject Name", name), ("Description", description),
+                             ("Sections / Topics (one per line)", "\n".join(topics))):
+            self.page.get_by_label(label, exact=True).fill(value)
+
+    def verify_subject_draft(self, origin, name, description, topics):
+        expect(self.page).to_have_url(origin + "/teacher/subjects/new")
+        save = self.button("Save Subject")
+        assert save.evaluate("""button => {
+            const form = button.form;
+            return !!form && button.type === 'submit' &&
+                (button.getAttribute('formmethod') || form.method).toLowerCase() === 'post' &&
+                (button.hasAttribute('formaction') ? button.formAction : form.action) === location.href;
+        }""")
+        for label, value in (("Subject Name", name), ("Description", description),
+                             ("Sections / Topics (one per line)", "\n".join(topics))):
+            field = self.page.get_by_label(label, exact=True)
+            expect(field).to_have_value(value)
+            assert field.evaluate("(field, button) => field.form === button.form && !!field.name",
+                                  save.element_handle())
+
+    def verify_batch_form(self, origin):
+        self.verify_batch_page()
+        # A closed dialog can contain the form. Do not open it or read existing records.
+        forms = self.page.locator("form").evaluate_all("""(forms, target) => forms
+            .filter(form => form.method === 'post' && form.action === target)
+            .map(form => Array.from(form.elements).filter(el =>
+                el.tagName === 'INPUT' && el.type === 'text' &&
+                ['name', 'batch_name'].includes(el.name) && !el.disabled && !el.readOnly
+            ).length)""", origin + "/teacher/batches/new")
+        assert forms == [1], "Expected one batch creation form with one name input"

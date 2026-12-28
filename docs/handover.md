@@ -57,7 +57,14 @@ The pilot reads the login form, submits once, checks the real 302 Location and e
 | Subjects | Login, then TC1801 form inspection |
 | Batches | Login, then TC0307 management page |
 | ReadOnly | All three in the order above |
+| OwnerFlows | Login, owner link destinations, subject draft and static batch form |
 
 Use ReadOnly for the first supervised batch. The subject and batch checks navigate directly to reviewed paths. They do not click Save, create data or test menu navigation. Stop after the first error. Do not rerun a failed login without investigating.
 
 Open the Actions run summary for each check and batch counts. With report retention enabled, download live-results and open index.html or import results.json. Blocked means preflight refused dispatch. Not run means no completed result arrived, including checks after an earlier failure. A runner crash or missing result fails the batch even if previous checks passed. No raw exception, page content or credentials are copied to reports.
+
+### OwnerFlows
+
+Select OwnerFlows in a separate supervised dispatch after the initial ReadOnly pilot. It reuses the same request budget. B13 inspects the rendered dashboard links, including hidden menu markup, without following those links. B14 fills synthetic QA_ data locally and checks the subject form target and line breaks. B15 looks for a POST form with one editable name input in the batch page markup. Neither creation request is sent.
+
+The [route inventory](recon/sitemap.md) supplies provisional destinations. The form field names, button types and link markup still require live verification. A JavaScript-only menu or dialog can fail these checks because scripts remain disabled. Investigate the markup before classifying an application defect. Do not infer owner permissions or saved data from a passing result.

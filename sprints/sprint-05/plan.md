@@ -31,3 +31,7 @@ Enable one supervised owner login and dashboard smoke check under EVA-TC0101. En
 ### 2026-12-27 · Live conversion and reporting
 
 Start with TC0101, TC1801 and TC0307. Reuse one login across selected read-only checks. Require per-check outcomes and batch totals without tenant data. Keep manual-only and unverified write cases outside dispatch.
+
+### 2026-12-28 · Owner flows
+
+Add an opt-in OwnerFlows selection for TC0201 navigation links, TC1801 draft entry and TC0307 form inspection. Reuse the login and existing GET paths. Require no additional writes and distinct report rows.

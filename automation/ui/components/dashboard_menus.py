@@ -43,3 +43,16 @@ class DashboardMenus:
             expect(menu.get_by_text(value, exact=True)).to_be_visible()
         self._verify_items(menu, ("Settings", "Activity Log", "Report an Issue", "Logout"))
         self._close(menu)
+
+    def verify_owner_destinations(self, origin):
+        """Check static destinations even when the responsive menu is collapsed."""
+        import re
+
+        for label, path in (("Academy Settings", "/teacher/academy-settings"),
+                            ("Subjects", "/teacher/subjects"),
+                            ("Batches", "/teacher/batches")):
+            links = self.page.locator("a[href]").filter(
+                has_text=re.compile(r"^[^\w]*" + re.escape(label) + r"\s*$")
+            )
+            targets = links.evaluate_all("(links) => links.map(link => link.href)")
+            assert targets and all(url == origin + path for url in targets)

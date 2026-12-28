@@ -54,3 +54,7 @@ B10 has a separate manual route subject to the [operator checklist](handover.md#
 ### Read-only additions
 
 B11 and B12 extend B10 in the same supervised session. Only direct GETs to the new subject form and batch management page are eligible after sign-in. Keep TC1801 and TC0307 creation outcomes blocked until actual submission and persistence checks are implemented. All other live restrictions remain in force.
+
+### OwnerFlows · 2026-12-28
+
+B13–B15 are supervised partial checks under the same gate as B10. TC0201 does not check other roles or prove the permission matrix. The subject and batch POST destinations are inspected only. Write operations remain blocked.

@@ -71,3 +71,7 @@ One manual workflow targets the allowlisted academy through evalytics-functional
 ### 2026-12-27 · Reporting
 
 Three partial live bindings share one login. The remaining 216 inventory IDs have no enabled live binding. See [traceability](traceability.md) for the per-case hold, including exclusions.
+
+### 2026-12-28 · OwnerFlows
+
+Six selectable smoke bindings now cover parts of four inventory IDs. The other 215 IDs have no live binding. No write access was added.

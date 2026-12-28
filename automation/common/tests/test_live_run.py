@@ -54,3 +54,20 @@ def test_batch(monkeypatch, tmp_path, code, results, expected):
     assert sum(report["counts"].values()) == 3
     assert "private" not in str(report)
     assert "EVA-TC0307" in Path("summary").read_text()
+
+
+def test_owner_flow_report(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("EVA_SUITE", "OwnerFlows")
+    monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    monkeypatch.setattr(run, "blockers", lambda _: [])
+    monkeypatch.setattr(run, "execute", lambda nodes: (0, {
+        n: {"status": "Passed", "seconds": 1} for n in nodes}))
+    assert run.main() == 0
+    report = json.loads(Path("live-results/results.json").read_text())
+    assert [r["case"] for r in report["checks"]] == [
+        "EVA-TC0101", "EVA-TC0201", "EVA-TC1801", "EVA-TC0307"]
+    assert report["counts"]["Passed"] == 4
+    workflow = yaml.load((ROOT / ".github/workflows/live-functional.yml").read_text(),
+                         Loader=yaml.BaseLoader)
+    assert set(workflow["on"]["workflow_dispatch"]["inputs"]["suite"]["options"]) == set(run.SUITES)
